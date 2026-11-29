@@ -1,0 +1,6 @@
+﻿eqdisco.expr.VAR
+================
+
+.. currentmodule:: eqdisco.expr
+
+.. autodata:: VAR

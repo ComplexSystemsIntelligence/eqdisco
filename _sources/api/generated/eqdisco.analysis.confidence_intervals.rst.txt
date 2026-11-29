@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.confidence\_intervals
+======================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: confidence_intervals
+
+.. include:: eqdisco.analysis.confidence_intervals.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.simplify.simplify\_sympy
+================================
+
+.. currentmodule:: eqdisco.simplify
+
+.. autofunction:: simplify_sympy
+
+.. include:: eqdisco.simplify.simplify_sympy.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

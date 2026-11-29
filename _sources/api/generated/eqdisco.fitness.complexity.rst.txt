@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.complexity
+==========================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: complexity
+
+.. include:: eqdisco.fitness.complexity.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

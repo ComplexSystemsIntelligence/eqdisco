@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.max\_error
+==========================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: max_error
+
+.. include:: eqdisco.fitness.max_error.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

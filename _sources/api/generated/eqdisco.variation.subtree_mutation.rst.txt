@@ -1,0 +1,12 @@
+﻿eqdisco.variation.subtree\_mutation
+===================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: subtree_mutation
+
+.. include:: eqdisco.variation.subtree_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

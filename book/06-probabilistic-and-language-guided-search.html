@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>6 Probabilistic and language-guided search · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/06-probabilistic-and-language-guided-search.html" />
+<meta property="og:title" content="6 Probabilistic and language-guided search · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/06-probabilistic-and-language-guided-search.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li class='current'><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 6</span><br/><a id="x8-860006"></a>Probabilistic and language-guided search</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Genetic programming returns a few good equations but says little about how
+certain the identification is. This chapter presents three methods that treat the
+search as sampling from a distribution over expressions. The Bayesian machine
+scientist samples structures in proportion to their approximate posterior
+probability; the grammar cross-entropy search, new in <span class="ec-lmtt-10x-x-109">eqdisco</span>, learns a
+probabilistic grammar from the best expressions it has seen; and language-model
+proposers draw candidates from the knowledge of the scientific literature that
+large language models have absorbed. The chapter ends with the safety
+measures that are needed when text written by a model becomes an
+equation.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">6.1   </span> <a id="x8-870006.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Twenty measured rates of an enzyme reaction are explained almost equally well by the
+Michaelis–Menten law <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>V</mi> </mrow><mrow><mstyle mathvariant="normal"><mi>max</mi></mstyle></mrow></msub><mi>S</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>K</mi></mrow><mrow><mi>m</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>S</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+[<a id="x8-87001"></a><a href="bibliography.html#cite.0@michaelis:1913">73</a>], by <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>a</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">bS</mi></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+and by a dozen larger equations. A search that returns one of them hides
+this ambiguity. A Bayesian view makes it explicit: every structure
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> has a posterior
+probability <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">∣</mo><mstyle mathvariant="script"><mi>D</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">∝</mo><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="script"><mi>D</mi></mstyle><mo class="MathClass-rel" stretchy="false">∣</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+the product of the evidence of the data for the structure and a prior that encodes
+which equations are plausible before seeing the data. Sampling structures in
+proportion to their posterior shows which equations compete and how much the
+data prefer one over the others [<a id="x8-87002"></a><a href="bibliography.html#cite.0@guimera:2020:bms">74</a>].
+</p><!-- l. 10 --><p class="indent">   The three methods of this chapter differ in where the distribution over
+expressions comes from (fig. <a href="#x8-87008r1">6.1</a>). The Bayesian machine scientist defines it
+explicitly by an energy and samples it by Markov chain Monte Carlo. The
+grammar cross-entropy search learns a sampling distribution from the best
+expressions found so far, as probabilistic incremental program evolution [<a id="x8-87003"></a><a href="bibliography.html#cite.0@salustowicz:1997:pipe">75</a>] and
+deep symbolic regression [<a id="x8-87004"></a><a href="bibliography.html#cite.0@petersen:2021:dsr">76</a>] do. A language model brings a distribution
+learned from text, which knows that rates saturate, that forces fall with
+the square of the distance, and that physical laws respect units [<a id="x8-87005"></a><a href="bibliography.html#cite.0@grayeli:2024:lasr">55</a>, <a id="x8-87006"></a><a href="bibliography.html#cite.0@merler:2024:icsr">77</a>,
+                                                                     
+
+                                                                     
+<a id="x8-87007"></a><a href="bibliography.html#cite.0@shojaee:2025:llmsr">78</a>].
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 6.1" src="main_web11x.svg"/>
+<a id="x8-87008r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.1. </span></span><span class="content"><span class="ec-lmr-10">Three ways of sampling equations. The Bayesian machine scientist
+samples an explicit posterior; the grammar cross-entropy search learns its sampling
+distribution from the best expressions; a language model proposes skeletons from
+scientific context and receives the best fits as feedback.</span>
+</span></figcaption><!-- tex4ht:label?: x8-87008r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">6.2   </span> <a id="x8-880006.2"></a>Theory</h3>
+<!-- l. 41 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.1   </span> <a id="x8-890006.2.1"></a>The Bayesian machine scientist</h4>
+<!-- l. 43 --><p class="noindent">Guimerà et al. [<a id="x8-89001"></a><a href="bibliography.html#cite.0@guimera:2020:bms">74</a>] define the energy of an expression
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> with
+fitted parameters as </p><table class="equation"><tr><td>
+<!-- l. 44 --><p class="indent">
+</p><!-- l. 44 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x8-89002r1"></mstyle><!-- endlabel --><mi>E</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="normal"><mi>BIC</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow><mo> ∑</mo>
+</mrow><mrow><mi>o</mi><mo class="MathClass-rel" stretchy="false">∈</mo><mi>f</mi></mrow></msub><msub><mrow><mi>λ</mi></mrow><mrow><mi>o</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(6.1)</td></tr></table>
+<!-- l. 48 --><p class="indent">   where the BIC approximates <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>p</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="script"><mi>D</mi></mstyle><mo class="MathClass-rel" stretchy="false">∣</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+the marginal likelihood of the structure, and
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>λ</mi></mrow><mrow><mi>o</mi></mrow></msub></math> is the prior cost
+of each operation <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>o</mi></math>
+in <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>; at unit
+temperature <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>E</mi></mrow></msup></math>
+is then proportional to the posterior probability of the structure. In the original
+work the prior costs were estimated from a corpus of equations; <span class="ec-lmtt-10x-x-109">eqdisco </span>uses a
+common cost <span class="ec-lmtt-10x-x-109">prior_penalty </span>per operation or a dictionary of costs. The
+structures are sampled by a Metropolis chain whose moves replace a node by
+another of the same arity, regrow a subtree, add a new root or remove the root.
+The posterior landscape is rugged, so several chains run at temperatures
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>T</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <msub><mrow><mi>T</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mi>…</mi><mspace class="thinspace" width="0.17em"></mspace></mrow></math> and
+                                                                     
+
+                                                                     
+exchange their states every few steps (parallel tempering); the hot chains cross
+barriers and pass good structures to the cold one.
+</p><!-- l. 50 --><p class="indent"> <span class="ec-lmtt-10x-x-109">eqdisco </span>reports the visited structures with two estimates of their posterior
+probability. The <span class="ec-lmri-10x-x-109">share </span>of the unit-temperature chain converges to the
+posterior only for long chains. The <span class="ec-lmri-10x-x-109">energy-based </span>estimate normalizes
+<!-- l. 50 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>E</mi></mrow></msup></math> over
+the visited structures, a BIC approximation of Bayesian model averaging that is
+reliable as soon as the competitive structures have been visited. The proposal
+distribution of the moves is not exactly symmetric, so the chain targets the
+posterior only approximately; the sample serves to rank structures and to
+measure how decisive the data are.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web12x.svg"/><a id="x8-89003r1"></a><a id="x8-89004r1"></a><a id="x8-89005r2"></a><a id="x8-89006r3"></a><a id="x8-89007r4"></a>
+</p><!-- l. 62 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.2   </span> <a id="x8-900006.2.2"></a>Grammar cross-entropy search (new)</h4>
+<!-- l. 64 --><p class="noindent">The cross-entropy method [<a id="x8-90001"></a><a href="bibliography.html#cite.0@rubinstein:2004:ce">79</a>] optimizes by sampling: it draws candidates from a
+parametric distribution, keeps the best fraction, and refits the distribution to them.
+Applied to expressions, the distribution is a probabilistic grammar. <span class="ec-lmtt-10x-x-109">eqdisco </span>uses a table
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>s</mi><mo class="MathClass-rel" stretchy="false">∣</mo><mi>c</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> that gives the
+probability of the symbol <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>
+(a function, a variable or a constant) in the context
+                                                                     
+
+                                                                     
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>parent symbol</mtext></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle class="text"><mtext>argument position</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+so that the table can learn, for example, that the first argument of a
+product is often a sine. Each iteration samples a batch of expressions
+top-down from the table, fits their constants, scores them by the reward
+<!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="normal"><mi>NRMSE</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> after linear scaling,
+keeps the <span class="ec-lmri-10x-x-109">elite </span>above the <!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>𝜀</mi></mrow></math>
+quantile of the rewards, and moves every row of the table toward the symbol
+frequencies of the elite with a learning rate; a floor on the probabilities keeps
+every symbol reachable. Keeping only the best few percent is the <span class="ec-lmri-10x-x-109">risk-seeking</span>
+principle of deep symbolic regression [<a id="x8-90002"></a><a href="bibliography.html#cite.0@petersen:2021:dsr">76</a>]: what matters is the best expression,
+not the average one. Petersen et al. train a recurrent network by policy gradients
+for this purpose; the tabular version of <span class="ec-lmtt-10x-x-109">eqdisco</span>, <span class="ec-lmbx-10x-x-109">new in this package</span>, needs no
+network, converges in a few dozen iterations on small problems, and its table
+can be read: the probabilities show which structure the search believes
+in.
+</p><!-- l. 66 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">6.2.3   </span> <a id="x8-910006.2.3"></a>Language models as proposers</h4>
+<!-- l. 68 --><p class="noindent">Large language models have read a large share of the scientific literature and can
+propose equations that fit a verbal description of a problem. Merler et al. [<a id="x8-91001"></a><a href="bibliography.html#cite.0@merler:2024:icsr">77</a>] let
+a model refine a functional form iteratively from the data and the errors of earlier
+proposals, with an external optimizer for the coefficients (in-context symbolic
+regression); Shojaee et al. [<a id="x8-91002"></a><a href="bibliography.html#cite.0@shojaee:2025:llmsr">78</a>] represent equations as programs, let the model
+propose skeletons from the scientific context, and evolve them with a numerical
+optimizer (LLM-SR); Grayeli et al. [<a id="x8-91003"></a><a href="bibliography.html#cite.0@grayeli:2024:lasr">55</a>] abstract the best hypotheses of a genetic
+programming run into textual concepts that guide later proposals (LaSR);
+FunSearch [<a id="x8-91004"></a><a href="bibliography.html#cite.0@romeraparedes:2024:funsearch">80</a>] pairs a model with an evaluator to discover programs.
+Common to all is a loop of prompt, proposals, numerical fitting and
+feedback.
+</p><!-- l. 70 --><p class="indent"> <span class="ec-lmtt-10x-x-109">eqdisco </span>implements this loop without depending on any provider. A <span class="ec-lmri-10x-x-109">proposer</span>
+is any Python callable that maps a prompt to text, so it can wrap the client
+library of any model. The prompt (<span class="ec-lmtt-10x-x-109">llm.build_prompt</span>) states the task and the
+meaning and units of the variables, summarizes the data, lists sample rows
+and the best equations found so far with their errors, and asks for new
+candidates with constants written as <span class="ec-lmtt-10x-x-109">c0</span>, <span class="ec-lmtt-10x-x-109">c1</span>, …. The answer is parsed line
+by line into expressions whose constants become free parameters, the
+                                                                     
+
+                                                                     
+parameters are fitted by Levenberg–Marquardt with restarts, and the pool of
+evaluated equations is updated. Proposals can also be injected into the
+population of genetic programming every few generations (<span class="ec-lmtt-10x-x-109">llm_proposer </span>of
+<span class="ec-lmtt-10x-x-109">SymbolicRegressor</span>). An offline <span class="ec-lmtt-10x-x-109">TemplateProposer</span>, which draws from a list
+of templates, makes the loop testable and serves as a knowledge-based
+baseline.
+</p>
+<!-- l. 72 --><p class="noindent"><span class="paragraphHead"><a id="x8-92000"></a><span class="ec-lmbx-10x-x-109">Safety.</span></span>
+   Text written by a model is untrusted input. SymPy’s parser evaluates its
+input as Python code, so passing the answer of a model directly to it would let
+the model execute arbitrary code. <span class="ec-lmtt-10x-x-109">eqdisco </span>therefore screens every proposal
+before parsing: the text may contain only digits, letters, arithmetic operators,
+parentheses, commas, dots and spaces, no double underscores and at
+most 2 000 characters, and every identifier must be a variable name, a
+constant name <span class="ec-lmtt-10x-x-109">c0</span>, <span class="ec-lmtt-10x-x-109">c1</span>, …, or a known function. Lines that fail the check
+are discarded silently, and every prompt sent is kept in <span class="ec-lmtt-10x-x-109">prompts_ </span>for
+auditing.
+</p>
+<div class="box summarybox">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Probabilistic and language-guided search</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">The  Bayesian  machine  scientist  (algorithm <a href="#x8-89003r1">6.1</a>)  samples  structures
+     with energy <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mstyle mathvariant="normal"><mi>BIC</mi></mstyle></mrow></math>
+     plus a prior; the normalized <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>E</mi></mrow></msup></math>
+     over the visited structures estimates their posterior and shows how
+     decisive the data are.
+     </li>
+<li class="itemize">The grammar cross-entropy search (new) learns a context-dependent
+     symbol table from the best few percent of each batch; its table can be
+     read.
+     </li>
+<li class="itemize">Language  models  propose  equation  skeletons  from  context  and
+     feedback; <span class="ec-lmtt-10x-x-109">eqdisco </span>accepts any callable as proposer, fits the constants,
+     and screens every proposal before parsing.
+     </li>
+<li class="itemize">Main         parameters:         <span class="ec-lmtt-10x-x-109">prior_penalty</span>,         <span class="ec-lmtt-10x-x-109">temperatures</span>,
+     <span class="ec-lmtt-10x-x-109">n_steps</span>; <span class="ec-lmtt-10x-x-109">elite_fraction</span>, <span class="ec-lmtt-10x-x-109">batch_size</span>, <span class="ec-lmtt-10x-x-109">learning_rate</span>; <span class="ec-lmtt-10x-x-109">proposer</span>,
+     <span class="ec-lmtt-10x-x-109">n_proposals</span>, <span class="ec-lmtt-10x-x-109">n_iterations</span>.</li></ul>
+</div>
+<!-- l. 83 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.3   </span> <a id="x8-930006.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmtk-10x-x-109">BayesianSymbolicRegressor(functions=..., n_steps=2000,
+temperatures=(1.0, 1.6, 2.6, 4.2), prior_penalty=1.0, prior=None,
+...)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Results</span> </dt><dd class="description">
+<!-- l. 87 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">equation_ </span>(the  maximum  a  posteriori  structure),  <span class="ec-lmtt-10x-x-109">posterior_</span>
+     (equation, posterior, share, energy, BIC, size), <span class="ec-lmtt-10x-x-109">trace_</span>, <span class="ec-lmtt-10x-x-109">acceptance_</span>,
+     <span class="ec-lmtt-10x-x-109">pareto_front_</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 88 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">GrammarCERegressor(n_iterations, batch_size,
+     elite_fraction, learning_rate, ...) </span>with <span class="ec-lmtt-10x-x-109">probabilities_ </span>and
+     <span class="ec-lmtt-10x-x-109">history_</span>;            <span class="ec-lmtt-10x-x-109">LLMGuidedRegressor(proposer, n_iterations,
+     n_proposals,
+     description, ...) </span>with <span class="ec-lmtt-10x-x-109">prompts_</span>; <span class="ec-lmtt-10x-x-109">TemplateProposer(templates,
+     n)</span>;               <span class="ec-lmtt-10x-x-109">llm.build_prompt</span>,               <span class="ec-lmtt-10x-x-109">llm.parse_proposals</span>,
+     <span class="ec-lmtt-10x-x-109">llm.propose_expressions</span>; <span class="ec-lmtt-10x-x-109">viz.plot_posterior</span>.</p></dd></dl>
+</div>
+<!-- l. 92 --><p class="indent">   A real model is connected by a function of a few lines. With the client library
+of Anthropic, for example (the model name is an example):
+</p>
+<!-- l. 94 -->
+<pre class="lstlisting" id="listing-21"><span class="label"><a id="x8-93001r1"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">import</span></span><span style="color:#000000"> <span class="ec-lmtt-9">anthropic</span> 
+</span><span class="label"><a id="x8-93002r2"></a></span><span style="color:#000000"><span class="ec-lmtt-9">client</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= anthropic.Anthropic()</span> 
+</span><span class="label"><a id="x8-93003r3"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">def</span></span><span style="color:#000000"> <span class="ec-lmtt-9">proposer(prompt):</span> 
+</span><span class="label"><a id="x8-93004r4"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">msg = client.messages.create(model=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">claude</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">sonnet</span></span><span style="color:#008662"><span class="ec-lmtt-9">-5-5</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">max_tokens=400,</span> 
+</span><span class="label"><a id="x8-93005r5"></a></span><span style="color:#000000">                                 <span class="ec-lmtt-9">messages=[{</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">role</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">user</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">content</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prompt}])</span> 
+</span><span class="label"><a id="x8-93006r6"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">return</span></span><span style="color:#000000"> <span class="ec-lmtt-9">msg.content[0].text</span> 
+</span><span class="label"><a id="x8-93007r7"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.LLMGuidedRegressor(proposer, n_iterations=5, description=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">...</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span></span></pre>
+<!-- l. 104 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">6.4   </span> <a id="x8-940006.4"></a>Examples</h3>
+<!-- l. 106 --><p class="noindent"><span class="paragraphHead"><a id="x8-95000"></a><span class="ec-lmbx-10x-x-109">How certain is Michaelis–Menten?</span></span>
+   Twenty rates of an enzyme reaction with 3% noise are sampled with four
+chains at temperatures 1, 1.6, 2.6 and 4.2 for 2 500 steps:
+</p>
+<!-- l. 108 --><pre class="lstinputlisting" id="listing-22"><span class="label"><a id="x8-95002r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">bms</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.BayesianSymbolicRegressor(functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n_steps=2500, temperatures=(1.0, 1.6, 2.6, 4.2), feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">S</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x8-95003r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">bms</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">v)</span> 
+</span><span class="label"><a id="x8-95004r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bms</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">posterior_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(6)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">equation</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">posterior</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">share</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">energy</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">size</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]])</span></span> 
+<span class="label"><a id="x8-95005r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MAP</span></span><span style="color:#008662"> <span class="ec-lmtt-9">model:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">bms.equation_,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">acceptance:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">np.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">bms</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">acceptance_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2))</span></span>
+   </pre>
+<!-- l. 110 --><p class="indent">   The maximum a posteriori model is </p><table class="equation-star"><tr><td>
+<!-- l. 111 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.0023</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1.003</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo> <mfrac><mrow><mn>2</mn><mi>S</mi></mrow>
+<mrow><mn>0.6088</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>S</mi></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td></tr></table>
+<!-- l. 114 --><p class="indent">   the Michaelis–Menten law with <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>V</mi> </mrow><mrow><mstyle mathvariant="normal"><mi>max</mi></mstyle></mrow></msub> <mo class="MathClass-rel" stretchy="false">≈</mo><mn>2.0</mn></mrow></math>
+and <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>K</mi></mrow><mrow><mi>m</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≈</mo><mn>0.61</mn></mrow></math> (true values
+2.0 and 0.6). It carries an estimated posterior probability of 0.29 (fig. <a href="#x8-95008r2">6.2</a>). The second
+                                                                     
+
+                                                                     
+structure, <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>0.7345</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>S</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+with probability 0.26, is the same three-parameter family written differently: with linear
+scaling, <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>S</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><mi mathvariant="italic">bS</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>K</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>S</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+describe the same curves, so the data cannot prefer one form
+over the other. Its slightly higher energy and its different
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math> come
+from a less converged parameter fit, a reminder that the posterior of structures
+inherits the errors of the parameter estimation. The next four structures are
+again Michaelis–Menten forms with a redundant exponential or logarithm, so
+most of the posterior mass lies on one law. The acceptance rates of the four
+chains are between 0.31 and 0.35.
+</p><!-- l. 116 --><p class="indent">   The prior decides how much complexity the posterior tolerates. Without a
+prior cost per operation (penalty 0), the posterior mass is spread over sizes 6 to
+11; with the default penalty 1, 58% of the mass lies on structures of size 8 and
+21% on size 9; with penalty 3 the prior dominates and 82% of the mass lies on
+trivial structures of size 2.
+</p>
+<figure class="figure">
+<!-- l. 118 --><p class="noindent"><img alt="Figure 6.2" class="exfig" src="figures/05_probabilistic/plot_19_bayesian_1.png"/> <a id="x8-95008r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.2.   </span></span><span class="content"><span class="ec-lmr-10">Posterior   sampling   of   enzyme   kinetics.   Left:   energy   of   the
+unit-temperature chain. Middle: the structures with the highest estimated posterior
+probability. Right: the data with the three most probable models.</span> </span></figcaption><!-- tex4ht:label?: x8-95008r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/05_probabilistic/plot_19_bayesian.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/05_probabilistic/plot_19_bayesian.html" target="_blank" rel="noopener">Example <code>plot_19_bayesian.py</code> in the gallery</a></p></figure>
+<!-- l. 120 --><p class="noindent"><span class="paragraphHead"><a id="x8-96000"></a><span class="ec-lmbx-10x-x-109">Learning a grammar.</span></span>
+   Nguyen-10, <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>y</mi></mrow></math>,
+is searched by the grammar cross-entropy method with batches of 300 expressions
+and an elite of 5%:
+</p>
+<!-- l. 122 --><pre class="lstinputlisting" id="listing-23"><span class="label"><a id="x8-96002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gce</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.GrammarCERegressor(functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n_iterations=40, batch_size=300, elite_fraction=0.05, random_state=0, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x8-96003r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gce</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_train</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_train)</span> 
+</span><span class="label"><a id="x8-96004r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">gce</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-96005r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">root</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= gce.probabilities_[(-1, 0)]</span> 
+</span><span class="label"><a id="x8-96006r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">root</span></span><span style="color:#008662"> <span class="ec-lmtt-9">symbol probabilities:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">{k:</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">p</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, p</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">root</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">items</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">key=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">kv: -kv[1])[:4]})</span></span>
+   </pre>
+<!-- l. 124 --><p class="indent">   After 40 iterations the best expression is exactly
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>y</mi></mrow></math>, and
+the learned table puts probability 0.97 on a product at the root (fig. <a href="#x8-96009r3">6.3</a>): the
+search distribution has concentrated on the right structure. The entropy of the
+table falls as the elite becomes homogeneous. The elite fraction is the main
+parameter, and its effect is not monotone: with elites of 1, 5, 20 and 50%, the
+mean best reward after 25 iterations is 0.949, 0.996, 0.949 and 0.983 in three runs
+each. A very small elite learns from too few examples, a large one from mediocre
+ones.
+</p>
+<figure class="figure">
+<!-- l. 126 --><p class="noindent"><img alt="Figure 6.3" class="exfig" src="figures/05_probabilistic/plot_20_grammar_ce_1.png"/> <a id="x8-96009r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.3. </span></span><span class="content"><span class="ec-lmr-10">Grammar cross-entropy search on Nguyen-10. Left: best and mean
+elite reward (blue) and the mean entropy of the table (vermilion) over the iterations.
+Right: the learned probabilities of the root symbol.</span> </span></figcaption><!-- tex4ht:label?: x8-96009r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/05_probabilistic/plot_20_grammar_ce.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/05_probabilistic/plot_20_grammar_ce.html" target="_blank" rel="noopener">Example <code>plot_20_grammar_ce.py</code> in the gallery</a></p></figure>
+<!-- l. 128 --><p class="noindent"><span class="paragraphHead"><a id="x8-97000"></a><span class="ec-lmbx-10x-x-109">Proposals from domain knowledge.</span></span>
+   Thirty enzyme rates are given to the proposer loop together with a
+description of the task and the variable. The offline template proposer
+stands in for a language model, so the example runs without network
+access:
+</p>
+<!-- l. 130 --><pre class="lstinputlisting" id="listing-24"><span class="label"><a id="x8-97002r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">templates</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">/(</span></span><span style="color:#008662"><span class="ec-lmtt-9">c1</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x0)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*(1</span></span><span style="color:#008662"> <span class="ec-lmtt-9">- exp(-c1*x0))"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">^</span></span><span style="color:#008662"><span class="ec-lmtt-9">c1</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">(1</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ c1*x0)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">^2/(</span></span><span style="color:#008662"><span class="ec-lmtt-9">c1</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x0^2)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">/(</span></span><span style="color:#008662"><span class="ec-lmtt-9">c1</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x0 + c2*x0^2)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x8-97003r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">proposer</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.TemplateProposer(templates, n=3, random_state=1)</span> 
+</span><span class="label"><a id="x8-97004r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">llm</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.LLMGuidedRegressor(proposer, n_iterations=5, n_proposals=3, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">S</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span> 
+<span class="label"><a id="x8-97005r32"></a></span><span style="color:#000000">                            <span class="ec-lmtt-9">description=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">initial</span></span><span style="color:#008662"> <span class="ec-lmtt-9">rate of an enzyme reaction as a function of the substrate concentration"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x8-97006r33"></a></span><span style="color:#000000">                            <span class="ec-lmtt-9">variable_descriptions={</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">S</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">substrate</span></span><span style="color:#008662"> <span class="ec-lmtt-9">concentration, mmol/L"</span></span><span style="color:#000000"><span class="ec-lmtt-9">})</span></span> 
+<span class="label"><a id="x8-97007r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">llm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">v)</span> 
+</span><span class="label"><a id="x8-97008r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">llm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x8-97009r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">llm</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">prompts_</span></span><span style="color:#000000"><span class="ec-lmtt-9">[0][:500])</span></span>
+   </pre>
+<!-- l. 132 --><p class="indent">   The first prompt states the task, the meaning and unit of
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>S</mi></math>, a summary
+of the data and eight sample rows, and asks for three candidates; the script prints it. The
+loop returns <!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.993</mn><mspace class="thinspace" width="0.17em"></mspace><mi>S</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>S</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.5868</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+Michaelis–Menten with the right constants (fig. <a href="#x8-97012r4">6.4</a>). Given to genetic
+programming as an injection source, the same proposer leads to
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.0022</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1.994</mn><mspace class="thinspace" width="0.17em"></mspace><mi>S</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>S</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.585</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> after ten
+generations. With this offline proposer, one proposal per iteration reaches a final error of
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.1</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>, three or six
+proposals <!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.9</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>,
+the level of the noise. A real language model brings a much larger repertoire than
+seven templates, and its value lies precisely in proposing forms that a generic
+search would reach only by chance; its proposals must be checked by the same
+fitting and validation as any other.
+</p>
+<figure class="figure">
+<!-- l. 134 --><p class="noindent"><img alt="Figure 6.4" class="exfig" src="figures/05_probabilistic/plot_21_llm_proposals_1.png"/> <a id="x8-97012r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 6.4.  </span></span><span class="content"><span class="ec-lmr-10">An  iterative  proposal  loop  for  enzyme  kinetics.  Left:  best  mean
+squared error of the pool over the iterations. Right: the data with the three largest
+equations of the final Pareto front.</span> </span></figcaption><!-- tex4ht:label?: x8-97012r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/05_probabilistic/plot_21_llm_proposals.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/05_probabilistic/plot_21_llm_proposals.html" target="_blank" rel="noopener">Example <code>plot_21_llm_proposals.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">6.5   </span> <a id="x8-980006.5"></a>Further reading</h3>
+<!-- l. 138 --><p class="noindent">Guimerà et al. [<a id="x8-98001"></a><a href="bibliography.html#cite.0@guimera:2020:bms">74</a>] introduced the Bayesian machine scientist and discuss priors
+learned from corpora of equations. Sałustowicz and Schmidhuber [<a id="x8-98002"></a><a href="bibliography.html#cite.0@salustowicz:1997:pipe">75</a>] proposed
+probabilistic incremental program evolution, an early estimation-of-distribution
+algorithm for programs; Rubinstein and Kroese [<a id="x8-98003"></a><a href="bibliography.html#cite.0@rubinstein:2004:ce">79</a>] describe the cross-entropy
+method; McKay et al. [<a id="x8-98004"></a><a href="bibliography.html#cite.0@mckay:2010:grammar">81</a>] survey grammar-based GP. Petersen et al. [<a id="x8-98005"></a><a href="bibliography.html#cite.0@petersen:2021:dsr">76</a>]
+introduced risk-seeking policy gradients for symbolic regression; Biggio et al. [<a id="x8-98006"></a><a href="bibliography.html#cite.0@biggio:2021:nesymres">29</a>]
+and Kamienny et al. [<a id="x8-98007"></a><a href="bibliography.html#cite.0@kamienny:2022:e2e">30</a>] pretrain transformers to map data to equations.
+Merler et al. [<a id="x8-98008"></a><a href="bibliography.html#cite.0@merler:2024:icsr">77</a>], Shojaee et al. [<a id="x8-98009"></a><a href="bibliography.html#cite.0@shojaee:2025:llmsr">78</a>] and Grayeli et al. [<a id="x8-98010"></a><a href="bibliography.html#cite.0@grayeli:2024:lasr">55</a>] represent
+the first generation of methods that use language models for equation
+discovery.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch6.html"></a> </p>
+<nav class='pager'><a class='prev' href='05-sparse-regression-and-deterministic-search.html'><small>Previous</small>Sparse regression and deterministic search</a><a class='next' href='07-dynamic-systems.html'><small>Next</small>Dynamic systems</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x8-870006.1'>6.1 Problem and idea</a></li><li><a href='#x8-880006.2'>6.2 Theory</a></li><li><a href='#x8-930006.3'>6.3 Using it in eqdisco</a></li><li><a href='#x8-940006.4'>6.4 Examples</a></li><li><a href='#x8-980006.5'>6.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

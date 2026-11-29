@@ -1,0 +1,12 @@
+﻿eqdisco.benchmarks.run\_benchmark
+=================================
+
+.. currentmodule:: eqdisco.benchmarks
+
+.. autofunction:: run_benchmark
+
+.. include:: eqdisco.benchmarks.run_benchmark.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

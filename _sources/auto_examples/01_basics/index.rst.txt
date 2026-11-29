@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_auto_examples_01_basics:
+
+First steps: expressions, equations and a first search
+--------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An equation in eqdisco is an Expression, a tree stored in prefix (Polish) order. Functions are inner nodes, variables and constants are leaves; the constants are the parameters \boldsymbol\theta of the model. The same object is evaluated on data, differentiated with respect to its parameters, bounded over boxes by interval arithmetic, and converted to SymPy, LaTeX and source code. This example builds the Arrhenius-type rate r = k_0\,c\,e^{-E/T} and looks at it from all these angles.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_basics/images/thumb/sphx_glr_plot_01_expressions_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_basics/plot_01_expressions`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Expressions: trees, evaluation, derivatives and bounds</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The eight planets of the solar system give eight pairs of semi-major axis a (astronomical units) and orbital period T (years). Johannes Kepler found in 1619 that T^2\propto a^3. Can genetic programming rediscover the law from the eight data points? SymbolicRegressor searches over expressions built from a, a few functions and constants, and returns a Pareto front of models of increasing complexity.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_basics/images/thumb/sphx_glr_plot_02_kepler_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_basics/plot_02_kepler`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A first search: Kepler's third law from the planets</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Why is equation discovery hard? The number of distinct expressions grows exponentially with their size. enumerate_expressions counts the canonical expressions -- with commutative arguments ordered and constant-only subtrees merged -- for two variables and growing function sets. The second part compares the complexity measures of eqdisco.fitness.complexity on a few textbook formulas: node count, weighted node count, and the recursive measure of Kommenda et al. (2015), which charges nested nonlinear functions much more than additions.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_basics/images/thumb/sphx_glr_plot_03_search_space_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_basics/plot_03_search_space`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The size of the search space and the meaning of complexity</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A target such as y = 120 + 35\,x_0 x_1 has the shape of x_0 x_1, but genetic programming has to build the constants 120 and 35 from random leaves before an otherwise perfect shape scores well. Keijzer (2003) proposed to evaluate every candidate f as a + b f with the least-squares a and b, which cost one pass over the data. The search then rewards shapes, not constants. This example compares ten runs with and without linear scaling.">
+
+.. only:: html
+
+  .. image:: /auto_examples/01_basics/images/thumb/sphx_glr_plot_04_linear_scaling_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/01_basics/plot_04_linear_scaling`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Linear scaling: let regression handle offset and scale</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/01_basics/plot_01_expressions
+   /auto_examples/01_basics/plot_02_kepler
+   /auto_examples/01_basics/plot_03_search_space
+   /auto_examples/01_basics/plot_04_linear_scaling
+

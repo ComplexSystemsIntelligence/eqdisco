@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>10 Analysis of discovered models · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/10-analysis-of-discovered-models.html" />
+<meta property="og:title" content="10 Analysis of discovered models · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/10-analysis-of-discovered-models.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li class='current'><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 10</span><br/><a id="x12-13600010"></a>Analysis of discovered models</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   A search ends with an equation; the work of the analyst begins there. This
+chapter collects the tools that turn an evolved expression into a model one
+can trust and explain. Simplification removes introns and redundant
+parameters; validation checks the search, not only the final equation, and
+inspects the residuals; uncertainty quantification gives intervals for the
+parameters and bands for the predictions; sensitivity analysis says which inputs
+matter and how they interact. Three tools look beyond one equation:
+building blocks and variable interaction networks summarize what many
+good models have in common, model families group equivalent equations,
+and bootstrap ensembles show which parts of a model the data really
+support.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">10.1   </span> <a id="x12-13700010.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">An equation found by genetic programming is rarely in its simplest form. It
+contains subtrees that compute constants, additions of terms that cancel,
+parameters whose product alone is identifiable, and divisions by expressions that
+vanish. Even after simplification, the equation is one sample of a stochastic
+search on one sample of data: a different seed, or a different subset of the data,
+could have produced a different equation of the same accuracy. And even a
+correct equation has parameters estimated from noisy data, with uncertainties
+that must be reported.
+</p><!-- l. 10 --><p class="indent">   Because the model is an explicit formula, all these questions can be answered
+more completely than for a black-box model (fig. <a href="#x12-137001r1">10.1</a>). The formula can be
+rewritten exactly; its derivatives are available symbolically; its parameter
+covariance follows from the Jacobian of section <a href="02-expressions-search-spaces-and-parameters.html#x4-200002.2.3">2.2.3</a>; its sensitivity indices can
+be computed with as many evaluations as needed; and the archive of a run, or
+the equations of several runs, form a population of models whose common parts
+are evidence in themselves.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 10.1" src="main_web19x.svg"/>
+<a id="x12-137001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.1. </span></span><span class="content"><span class="ec-lmr-10">The analysis of discovered models. A single equation is simplified,
+validated, given uncertainties and probed for sensitivities; a population of equations
+reveals the building blocks and families on which many good models agree.</span>
+</span></figcaption><!-- tex4ht:label?: x12-137001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">10.2   </span> <a id="x12-13800010.2"></a>Theory</h3>
+<!-- l. 30 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.1   </span> <a id="x12-13900010.2.1"></a>Simplification</h4>
+<!-- l. 32 --><p class="noindent">The simplifier of <span class="ec-lmtt-10x-x-109">eqdisco </span>rewrites an expression in four stages, each
+of which leaves the computed function unchanged except where noted.
+<span class="ec-lmri-10x-x-109">Constant folding </span>evaluates every subtree without variables and replaces it
+by a single node. <span class="ec-lmri-10x-x-109">Rewrite rules </span>apply algebraic identities bottom-up:
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">±</mo><mn>0</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>x</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>x</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><mi>x</mi></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><msup><mrow>
+<mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></msqrt> <mo class="MathClass-rel" stretchy="false">=</mo> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>x</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msup><mrow><mi>e</mi></mrow><mrow><mi>x</mi></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi></mrow></math>,
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi></mrow></math>, a
+division by a numerically zero constant equals 1 (the protected value), and
+others; identities that hold for protected operators only away from a
+singular point are applied, which changes the function on a set of
+measure zero. <span class="ec-lmri-10x-x-109">Parameter merging </span>flattens every chain of additions and
+every chain of multiplications, combines their constants into one, cancels
+identical operands of opposite sign or exponent, and combines like terms
+(<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>g</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>3</mn><mi>g</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5</mn><mi>g</mi></mrow></math>),
+which removes redundant parameters in the sense of de França and Kronberger
+[<a id="x12-139001"></a><a href="bibliography.html#cite.0@defranca:2023:eqsat">42</a>]. These three stages are repeated to a fixed point. Optionally, <span class="ec-lmri-10x-x-109">SymPy </span>[<a id="x12-139002"></a><a href="bibliography.html#cite.0@meurer:2017:sympy">11</a>]
+simplifies the result, and its output is kept only if it is not larger and evaluates to
+the same values on the data. Finally, the parameters can be <span class="ec-lmri-10x-x-109">refitted </span>and <span class="ec-lmri-10x-x-109">rounded</span>
+to the fewest significant digits (or simple fractions) that keep the mean squared
+error within a tolerance.
+</p><!-- l. 34 --><p class="indent">   The rank of the parameter Jacobian (section <a href="02-expressions-search-spaces-and-parameters.html#x4-260002.2.9">2.2.9</a>) counts the identifiable
+parameters of an expression before and after simplification; a rank below
+                                                                     
+
+                                                                     
+the number of parameters signals redundancy that the rules did not
+catch.
+</p><!-- l. 36 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.2   </span> <a id="x12-14000010.2.2"></a>Validation</h4>
+<!-- l. 38 --><p class="noindent">An equation selected on the training data must be validated on data it has not
+seen. Three levels are useful. <span class="ec-lmri-10x-x-109">Holdout validation </span>of the final equation is the
+minimum. <span class="ec-lmri-10x-x-109">Cross-validation of the search </span>[<a id="x12-140001"></a><a href="bibliography.html#cite.0@arlot:2010:cv">93</a>] repeats the whole search on
+<!-- l. 38 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> folds
+and reports the mean and spread of the test error and the <span class="ec-lmri-10x-x-109">structural
+agreement </span>of the fold equations, the mean pairwise Jaccard similarity of their
+sets of building blocks; a search that returns very different equations
+on different folds has not identified a structure, whatever its test error.
+<span class="ec-lmri-10x-x-109">Extrapolation splits </span>put the samples above a quantile of one variable into the test
+set and test the model where it will be used beyond the data. Learning
+curves show how accuracy and equation size change with the amount of
+data.
+</p><!-- l. 40 --><p class="indent">   The residuals <!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>e</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mo accent="true">^</mo></mover></mrow></math>
+of a good model are unstructured. <span class="ec-lmtt-10x-x-109">eqdisco </span>reports the Shapiro–Wilk test of
+normality [<a id="x12-140002"></a><a href="bibliography.html#cite.0@shapiro:1965">94</a>], the Durbin–Watson statistic and the Ljung–Box test of
+autocorrelation in a given order of the samples [<a id="x12-140003"></a><a href="bibliography.html#cite.0@durbin:1950">95</a>, <a id="x12-140004"></a><a href="bibliography.html#cite.0@ljung:1978:box">96</a>], and the Breusch–Pagan
+test of heteroscedasticity [<a id="x12-140005"></a><a href="bibliography.html#cite.0@breusch:1979">97</a>]. Structure in the residuals points to a missing term,
+a wrong error model, or a dynamic effect.
+</p><!-- l. 42 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.3   </span> <a id="x12-14100010.2.3"></a>Uncertainty</h4>
+<!-- l. 44 --><p class="noindent">With the residual variance <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>s</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="normal"><mi>RSS</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>p</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and the Jacobian <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>J</mi></mstyle></math>
+at the estimate, the asymptotic covariance of the parameters is
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">Cov</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">≈</mo><msup><mrow><mi>s</mi></mrow><mrow><mn>2</mn></mrow></msup><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold"><mi>J</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>J</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msup></mrow></math> [<a id="x12-141001"></a><a href="bibliography.html#cite.0@bates:1988">43</a>].
+Three kinds of intervals are computed from it or around it. <span class="ec-lmri-10x-x-109">Wald intervals</span>
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mover accent="true"><mrow><mi>𝜃</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">±</mo><msub><mrow><mi>t</mi></mrow><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>p</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mstyle mathvariant="normal"><mi>se</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow></math> are symmetric
+and exact only for models linear in the parameters. <span class="ec-lmri-10x-x-109">Profile-likelihood intervals </span>collect the
+                                                                     
+
+                                                                     
+values of <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>𝜃</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+for which the residual sum of squares, re-minimized over the other parameters, stays
+below <!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>RSS</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>F</mi></mrow><mrow><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>N</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>p</mi><mo class="MathClass-punc" stretchy="false">;</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">−</mo><mi>α</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>p</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>;
+they follow the curvature of the model and are asymmetric where it is. <span class="ec-lmri-10x-x-109">Bootstrap
+intervals </span>[<a id="x12-141002"></a><a href="bibliography.html#cite.0@efron:1993:bootstrap">98</a>] refit the parameters on resampled data and take percentiles. The
+<span class="ec-lmri-10x-x-109">delta method </span>propagates the covariance to the output: the variance of
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mtext class="qopname"> Cov</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mover accent="true"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow><mo accent="true">^</mo></mover><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow></math> with
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>g</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi class="MathClass-op">∇</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo></mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></msub><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+which gives the confidence band of the mean response; adding
+<!-- l. 44 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>s</mi></mrow><mrow><mn>2</mn></mrow></msup></math> gives
+the prediction band of a new observation.
+</p><!-- l. 46 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.4   </span> <a id="x12-14200010.2.4"></a>Sensitivity</h4>
+<!-- l. 48 --><p class="noindent">The partial derivatives <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">∂f</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>
+of an equation are themselves equations, obtained by SymPy; local sensitivities
+average their absolute values over the data. Global, variance-based sensitivity
+treats the inputs as independent random variables on given ranges and
+decomposes the variance of the output [<a id="x12-142001"></a><a href="bibliography.html#cite.0@sobol:2001">99</a>]. The <span class="ec-lmri-10x-x-109">first-order index</span>
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">∣</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mtext class="qopname">Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is the share of the
+variance explained by <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+alone; the <span class="ec-lmri-10x-x-109">total index </span><!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi mathvariant="italic">Tj</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>𝔼</mi><mo class="MathClass-open" stretchy="false">[</mo><mtext class="qopname">Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">∣</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mtext class="qopname">Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+includes all interactions of <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></math>.
+<span class="ec-lmtt-10x-x-109">eqdisco </span>estimates both with the sample designs of Saltelli et
+al. [<a id="x12-142002"></a><a href="bibliography.html#cite.0@saltelli:2010:sobol">100</a>] and the total-index estimator of Jansen [<a id="x12-142003"></a><a href="bibliography.html#cite.0@jansen:1999">101</a>], at a cost of
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>d</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> model evaluations
+for <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> inputs and base
+sample size <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>; an explicit
+equation makes large <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+cheap. A gap <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mi mathvariant="italic">Tj</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>
+reveals that <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+interacts with other inputs.
+</p><!-- l. 50 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.5   </span> <a id="x12-14300010.2.5"></a>Building blocks and variable interactions</h4>
+<!-- l. 52 --><p class="noindent">The final population or the archive of a run contains many good equations, and
+the subtrees they share are evidence of useful structure. <span class="ec-lmtt-10x-x-109">eqdisco </span>canonicalizes
+every subtree (constants replaced by a placeholder, commutative arguments
+ordered), counts in how many equations each occurs (its <span class="ec-lmri-10x-x-109">support</span>), and keeps the
+frequent ones. A co-occurrence network links two blocks that appear together in
+more equations than independence predicts (lift above one). The <span class="ec-lmri-10x-x-109">variable
+interaction network </span>of Kronberger et al. [<a id="x12-143001"></a><a href="bibliography.html#cite.0@kronberger:2011:vin">102</a>] links two variables whenever they
+occur together below a nonlinear function in a model; the edge weight is the
+share of models in which they interact, and isolated or rarely linked variables are
+candidates for removal. The same mining feeds the library learning of
+section <a href="03-genetic-programming.html#x5-430003.2.8">3.2.8</a>.
+</p><!-- l. 54 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.6   </span> <a id="x12-14400010.2.6"></a>Model families (new)</h4>
+<!-- l. 56 --><p class="noindent">Ten runs of genetic programming on the same data typically return dozens of
+accurate equations that look different but compute nearly the same function on
+the data. <span class="ec-lmtt-10x-x-109">eqdisco </span>groups them into <span class="ec-lmri-10x-x-109">families </span>by their behavior rather than their
+syntax, a method <span class="ec-lmbx-10x-x-109">new in this package</span>: the semantic distance of two
+equations is the root-mean-square difference of their predictions on the data
+divided by the mean standard deviation of the two prediction vectors
+(or one minus the absolute correlation, which ignores offset and scale),
+and average-linkage hierarchical clustering cut at a threshold gives the
+families. Each family is represented by its simplest member. A metric
+multidimensional scaling of the distance matrix [<a id="x12-144001"></a><a href="bibliography.html#cite.0@borg:2005:mds">88</a>] draws the equations as
+a map. Families answer two questions that a single equation cannot:
+how many genuinely different explanations fit the data, and whether
+they agree outside the range of the data, where the families typically
+diverge.
+</p><!-- l. 58 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">10.2.7   </span> <a id="x12-14500010.2.7"></a>Bootstrap ensembles</h4>
+<!-- l. 60 --><p class="noindent">Bagging [<a id="x12-145001"></a><a href="bibliography.html#cite.0@breiman:1996:bagging">103</a>] repeats the search on bootstrap samples of the data. The median
+of the member predictions is a robust ensemble prediction, and the spread of the
+members, given as a percentile band, measures model uncertainty, which
+includes the uncertainty of the structure and is largest where the data are
+sparse. The frequency with which each variable and each building block
+occurs among the members shows which parts of the model the data
+support.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web20x.svg"/><a id="x12-145002r1"></a><a id="x12-145003r1"></a><a id="x12-145004r2"></a><a id="x12-145005r3"></a><a id="x12-145006r4"></a>
+</p><div class="box summarybox">
+<!-- l. 72 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Analysis of discovered models</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Simplification folds constants, applies identities, merges parameters
+     and like terms, optionally calls SymPy, refits and rounds; the Jacobian
+     rank counts identifiable parameters.
+     </li>
+<li class="itemize">Validate the search by cross-validation with structural agreement and
+     extrapolation splits; test the residuals for normality, autocorrelation
+     and heteroscedasticity.
+     </li>
+<li class="itemize">Wald, profile and bootstrap intervals of the parameters; delta-method
+     confidence and prediction bands.
+     </li>
+<li class="itemize">Sobol indices <!-- l. 77 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+     and <!-- l. 77 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi mathvariant="italic">Tj</mi></mrow></msub></math>
+     quantify main effects and interactions.
+     </li>
+<li class="itemize">Building   blocks   and   variable   interaction   networks   summarize
+     populations of models; model families (algorithm <a href="#x12-145002r1">10.1</a>, new) group
+     equivalent equations; bootstrap ensembles show model uncertainty and
+     stable structure.</li></ul>
+</div>
+<!-- l. 82 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">10.3   </span> <a id="x12-14600010.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmtk-10x-x-109">simplify(model, X=None, y=None, sympy=False, refit=False,
+round_digits=False, tolerance=0.01)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Simplification</span> </dt><dd class="description">
+<!-- l. 86 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">simplify.apply_rules</span>,   <span class="ec-lmtt-10x-x-109">fold_constants</span>,   <span class="ec-lmtt-10x-x-109">merge_parameters</span>,
+     <span class="ec-lmtt-10x-x-109">simplify_sympy</span>,        <span class="ec-lmtt-10x-x-109">round_coefficients</span>,        <span class="ec-lmtt-10x-x-109">canonical_form</span>;
+     <span class="ec-lmtt-10x-x-109">optimize.jacobian_rank</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Validation</span> </dt><dd class="description">
+<!-- l. 87 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">analysis.cross_validate_search(estimator, X, y, cv)</span>,
+     <span class="ec-lmtt-10x-x-109">extrapolation_split</span>,                                     <span class="ec-lmtt-10x-x-109">learning_curve</span>,
+     <span class="ec-lmtt-10x-x-109">residual_diagnostics(y, yhat, order)</span>,  <span class="ec-lmtt-10x-x-109">term_table(equation,
+     X, y)</span>, <span class="ec-lmtt-10x-x-109">structure_agreement</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Uncertainty</span> </dt><dd class="description">
+<!-- l. 88 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">analysis.confidence_intervals(equation, X, y, method) </span>with
+                                                                     
+
+                                                                     
+     <span class="ec-lmtt-10x-x-109">"wald"</span>,
+     <span class="ec-lmtt-10x-x-109">"profile"</span>,   <span class="ec-lmtt-10x-x-109">"bootstrap"</span>;   <span class="ec-lmtt-10x-x-109">prediction_intervals(equation, X,
+     y, X_new, kind)</span>; <span class="ec-lmtt-10x-x-109">parameter_covariance</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Sensitivity</span> </dt><dd class="description">
+<!-- l. 89 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">analysis.partial_derivatives</span>,         <span class="ec-lmtt-10x-x-109">local_sensitivity</span>,
+     <span class="ec-lmtt-10x-x-109">sobol_indices(model, bounds, n)</span>, <span class="ec-lmtt-10x-x-109">permutation_importance</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Populations</span> </dt><dd class="description">
+<!-- l. 90 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">analysis.frequent_building_blocks</span>, <span class="ec-lmtt-10x-x-109">building_block_network</span>,
+     <span class="ec-lmtt-10x-x-109">variable_interaction_network</span>,                          <span class="ec-lmtt-10x-x-109">mine_library</span>,
+     <span class="ec-lmtt-10x-x-109">semantic_distance_matrix</span>,                  <span class="ec-lmtt-10x-x-109">model_families(models,
+     X, y, threshold)</span>,   <span class="ec-lmtt-10x-x-109">family_map</span>;   <span class="ec-lmtt-10x-x-109">SymbolicEnsemble(estimator,
+     n_estimators)</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Figures</span> </dt><dd class="description">
+<!-- l. 91 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">viz.plot_residuals</span>,               <span class="ec-lmtt-10x-x-109">plot_prediction_band</span>,
+     <span class="ec-lmtt-10x-x-109">plot_partial_dependence</span>,      <span class="ec-lmtt-10x-x-109">plot_sensitivity</span>,      <span class="ec-lmtt-10x-x-109">plot_sobol</span>,
+     <span class="ec-lmtt-10x-x-109">plot_building_blocks</span>,                 <span class="ec-lmtt-10x-x-109">plot_variable_interactions</span>,
+     <span class="ec-lmtt-10x-x-109">plot_families</span>.</p></dd></dl>
+</div>
+<!-- l. 95 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">10.4   </span> <a id="x12-14700010.4"></a>Examples</h3>
+<!-- l. 97 --><p class="noindent"><span class="paragraphHead"><a id="x12-148000"></a><span class="ec-lmbx-10x-x-109">Simplification.</span></span>
+   The largest equation on the front of a run on Keijzer-12,
+<!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math>, with
+1% noise has 45 nodes and three parameters:
+</p>
+<!-- l. 99 --><pre class="lstinputlisting" id="listing-35"><span class="label"><a id="x12-148002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">raw</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">pareto_front_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">key=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">lambda</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e: e.complexity)</span> 
+</span><span class="label"><a id="x12-148003r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">clean</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= simplify(raw, prob.X_train, prob.y_train, sympy=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">refit=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">round_digits=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-148004r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">before</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">raw.complexity,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nodes</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">raw.n_params,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">parameters</span></span><span style="color:#008662"> <span class="ec-lmtt-9">(rank"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">jacobian_rank(raw.expr, prob.X_train),</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-148005r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">   <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">raw)</span> 
+</span><span class="label"><a id="x12-148006r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">after</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"> <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">clean.complexity,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nodes</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">clean.n_params,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">parameters</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-148007r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662">   <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">clean)</span></span>
+   </pre>
+<!-- l. 101 --><p class="indent">   Its denominator <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></math>
+is zero, so the protected division returns 1 and a large part of the tree
+collapses; additions and subtractions cancel, and the rest expands to
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>4</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.99</mn><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.89</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1.7</mn></mrow></math> after
+refitting and rounding, 16 nodes. The simplified form has four parameters
+instead of three, because the original tree forced the coefficients of
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>4</mn></mrow></msubsup></math> and
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow><mrow><mn>3</mn></mrow></msubsup></math>
+to be nearly equal and the expanded form lets them be estimated
+separately; it also shows plainly that the model replaced the term
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math> of
+the target by a straight line, which is accurate on the training range only.
+Applied to 120 members of the final population, the rules reduce the mean size
+from 46.5 to 20.6 nodes (fig. <a href="#x12-148010r2">10.2</a>); of the 307 parameters in these equations, 254
+are identifiable by the rank of their Jacobian. Rounding trades digits for
+accuracy: with tolerances of 0, 0.1, 1 and 10% on the mean squared error, the
+refitted parameters keep on average 6.0, 2.75, 1.75 and 1.0 significant
+digits.
+</p>
+<figure class="figure">
+<!-- l. 103 --><p class="noindent"><img alt="Figure 10.2" class="exfig" src="figures/09_analysis/plot_32_simplification_1.png"/> <a id="x12-148010r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.2. </span></span><span class="content"><span class="ec-lmr-10">Simplification of a population. Left: size of 120 equations before
+and after the rewrite rules. Right: number of parameters against the rank of the
+parameter Jacobian; points below the diagonal have redundant parameters.</span> </span></figcaption><!-- tex4ht:label?: x12-148010r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_32_simplification.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_32_simplification.html" target="_blank" rel="noopener">Example <code>plot_32_simplification.py</code> in the gallery</a></p></figure>
+<!-- l. 105 --><p class="noindent"><span class="paragraphHead"><a id="x12-149000"></a><span class="ec-lmbx-10x-x-109">Validation and uncertainty.</span></span>
+   Forty rate constants follow the Arrhenius law
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>6</mn></mrow></msup><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>6000</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>T</mi> </mrow></msup></mrow></math> with
+6% multiplicative noise. The structure is refitted and checked:
+</p>
+<!-- l. 107 --><pre class="lstinputlisting" id="listing-36"><span class="label"><a id="x12-149002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">arr</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.Equation.from_string(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">1</span></span><span style="color:#008662"><span class="ec-lmtt-9">e6</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">(-5000/</span></span><span style="color:#008662"><span class="ec-lmtt-9">T</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">T</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">refit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, restarts=5, random_state=0)</span> 
+</span><span class="label"><a id="x12-149003r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">arr</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-149004r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">diag</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= residual_diagnostics(k, arr.predict(X), order=T)</span> 
+</span><span class="label"><a id="x12-149005r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">({</span></span><span style="color:#000000"><span class="ec-lmtt-9">key</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">v</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">3)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">key, v</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">diag.items()})</span></span>
+   </pre>
+<!-- l. 109 --><p class="indent">   The estimates are <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2.64</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>6</mn></mrow></msup></mrow></math>
+and <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>R</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>5946</mn></mrow></math> K.
+The residual diagnostics flag what the data generation
+built in: the Breusch–Pagan test detects heteroscedasticity
+(<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>0.001</mn></mrow></math>) and the Shapiro–Wilk
+test rejects normality (<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mn>0.001</mn></mrow></math>),
+as expected from multiplicative noise; fitting
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>k</mi></mrow></math> instead
+of <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+would be the right error model. The three interval methods agree for
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>R</mi></mrow></math>, whose 95%
+intervals are <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>5623</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>6270</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+(Wald), <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>5636</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>6280</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+(profile) and <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>5675</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>6228</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+(bootstrap), all containing the true 6000 (fig. <a href="#x12-149008r3">10.3</a>). For
+the pre-exponential factor they differ: the Wald interval
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0.56</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>4.73</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>6</mn></mrow></msup></mrow></math> is symmetric, while
+the profile interval <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>1.24</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>5.96</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>6</mn></mrow></msup></mrow></math> and
+the bootstrap interval <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>1.36</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>5.17</mn><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>6</mn></mrow></msup></mrow></math>
+are skewed to larger values, reflecting the strong nonlinearity of the model in
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub></math> and its correlation
+with <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>R</mi></mrow></math>. The width of
+the profile interval of <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>R</mi></mrow></math>
+is 768, 813, 588, 441 and 221 K with 10, 20, 40, 80 and 160 samples.
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 10.3" class="exfig" src="figures/09_analysis/plot_33_validation_uncertainty_1.png"/> <a id="x12-149008r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.3.  </span></span><span class="content"><span class="ec-lmr-10">Left:  rate  constants  with  the  fitted  Arrhenius  law  and  its  95%
+prediction band. Right: Wald, profile-likelihood and bootstrap intervals of the two
+parameters,            relative            to            the            estimates;            for</span>
+<!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+<span class="ec-lmr-10">the profile and bootstrap intervals are clearly asymmetric.</span> </span></figcaption><!-- tex4ht:label?: x12-149008r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_33_validation_uncertainty.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_33_validation_uncertainty.html" target="_blank" rel="noopener">Example <code>plot_33_validation_uncertainty.py</code> in the gallery</a></p></figure>
+<!-- l. 113 --><p class="noindent"><span class="paragraphHead"><a id="x12-150000"></a><span class="ec-lmbx-10x-x-109">Sensitivity.</span></span>
+   The Friedman-1 benchmark [<a id="x12-150001"></a><a href="bibliography.html#cite.0@friedman:1991:mars">65</a>], </p><table class="equation-star"><tr><td>
+<!-- l. 114 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>π</mi><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>20</mn><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.5</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>10</mn><msub><mrow><mi>x</mi></mrow><mrow>
+<mn>3</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>5</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td></tr></table>
+<!-- l. 117 --><p class="indent">   has five further inputs <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>5</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>9</mn></mrow></msub></mrow></math>
+that do not enter the function. A multi-gene model reaches a test
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of
+0.912:
+</p>
+<!-- l. 119 --><pre class="lstinputlisting" id="listing-37"><span class="label"><a id="x12-150003r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.MultiGeneRegressor(population_size=300, generations=40, max_genes=5, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">square</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x12-150004r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_train</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_train)</span> 
+</span><span class="label"><a id="x12-150005r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= model.equation_</span> 
+</span><span class="label"><a id="x12-150006r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">test R2"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">score</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_test</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_test), 4))</span> 
+</span><span class="label"><a id="x12-150007r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">partial_derivatives</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">get</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x3</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-150008r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">S</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= sobol_indices(eqn, bounds=[(0, 1)] * 10, n=8192)</span> 
+</span><span class="label"><a id="x12-150009r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">S</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 121 --><p class="indent">   The model is linear in <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub></math>,
+and its partial derivative with respect to
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub></math> is the
+constant 9.29 (the true coefficient is 10). The Sobol indices of the model rank the
+inputs as <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub></math>
+(<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>S</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.33</mn></mrow></math>),
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></math> (0.25),
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math> (0.18),
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math> (0.15)
+and <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>4</mn></mrow></msub></math>
+(0.08), and give exactly zero to the five irrelevant inputs, which the model does
+                                                                     
+
+                                                                     
+not use (fig. <a href="#x12-150012r4">10.4</a>). The gap between total and first-order index is largest for
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+(0.21 against 0.18), the input that interacts with
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></math> in the
+target. These are the indices of the model, not of the system; for the true Friedman-1
+function <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+and <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+have equal indices, and the difference shows where the model
+is approximate. The estimate is stable: the total index of
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+averages 0.21 to 0.21 for base sample sizes from 256 to 16 384, with a standard
+deviation that falls from 0.015 to 0.003.
+</p>
+<figure class="figure">
+<!-- l. 123 --><p class="noindent"><img alt="Figure 10.4" class="exfig" src="figures/09_analysis/plot_34_sensitivity_1.png"/> <a id="x12-150012r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.4. </span></span><span class="content"><span class="ec-lmr-10">Sobol indices (left) and scaled mean absolute partial derivatives
+on  the  test  data  (right)  of  a  multi-gene  model  of  Friedman-1.  The  five
+irrelevant inputs have zero indices; the gap between total and first-order index of</span>
+<!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+<span class="ec-lmr-10">shows its interaction.</span> </span></figcaption><!-- tex4ht:label?: x12-150012r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_34_sensitivity.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_34_sensitivity.html" target="_blank" rel="noopener">Example <code>plot_34_sensitivity.py</code> in the gallery</a></p></figure>
+<!-- l. 125 --><p class="noindent"><span class="paragraphHead"><a id="x12-151000"></a><span class="ec-lmbx-10x-x-109">Building blocks.</span></span>
+   The final population of a run on Vladislavleva-7,
+<!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, with an irrelevant
+third input <!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>
+added, is mined for frequent blocks:
+</p>
+<!-- l. 127 --><pre class="lstinputlisting" id="listing-38"><span class="label"><a id="x12-151002r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pop</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= sr.population_[:200]</span> 
+</span><span class="label"><a id="x12-151003r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">frequent_building_blocks</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">pop</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">min_support=0.25).head(8))</span> 
+</span><span class="label"><a id="x12-151004r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">G</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= building_block_network(pop, min_support=0.2, min_lift=1.05)</span> 
+</span><span class="label"><a id="x12-151005r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">V</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= variable_interaction_network(pop)</span> 
+</span><span class="label"><a id="x12-151006r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">({</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">d</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">weight</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">2)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e, d</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">((</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">tuple</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sorted</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">V.edges[e])</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">V.edges)})</span></span>
+   </pre>
+<!-- l. 129 --><p class="indent">   The blocks <!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi></mrow></math>,
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>y</mi></mrow></math>,
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi></mrow></math> and
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi></mrow></math>
+occur in all 200 analyzed equations, and the products
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>c</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> in
+98% and 97% of them: the population has settled on a common skeleton
+built from differences and sines, which is not the true structure but
+approximates it on the data (fig. <a href="#x12-151009r5">10.5</a>). In the variable interaction network,
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> and
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math> interact in
+every equation, <!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>
+with either of them in only 10%; the network identifies
+<!-- l. 129 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> as
+irrelevant. The minimum support controls the size of the block network: 30, 24,
+12 and 7 blocks at supports of 5, 10, 20 and 40%.
+</p>
+<figure class="figure">
+<!-- l. 131 --><p class="noindent"><img alt="Figure 10.5" class="exfig" src="figures/09_analysis/plot_35_building_blocks_1.png"/> <a id="x12-151009r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.5. </span></span><span class="content"><span class="ec-lmr-10">Left: the co-occurrence network of frequent building blocks of a final
+population on Vladislavleva-7. Right: the variable interaction network; edge widths
+are the share of equations in which two variables occur together below a nonlinear
+function.</span> </span></figcaption><!-- tex4ht:label?: x12-151009r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_35_building_blocks.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_35_building_blocks.html" target="_blank" rel="noopener">Example <code>plot_35_building_blocks.py</code> in the gallery</a></p></figure>
+<!-- l. 133 --><p class="noindent"><span class="paragraphHead"><a id="x12-152000"></a><span class="ec-lmbx-10x-x-109">Model families.</span></span>
+   Ten runs on 60 noisy samples of <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+in <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> produce 82
+equations with <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+above 0.9:
+</p>
+<!-- l. 135 --><pre class="lstinputlisting" id="listing-39"><span class="label"><a id="x12-152002r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x12-152003r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(10)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x12-152004r30"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">sr = eq.SymbolicRegressor(population_size=200, generations=20, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=s).fit(X, y)</span> 
+</span><span class="label"><a id="x12-152005r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">models += [e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sr.pareto_front_</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e.metrics[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">r2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> <span class="ec-lmtt-9">&gt; 0.9]</span> 
+</span><span class="label"><a id="x12-152006r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">labels</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">table, Z = model_families(models, X, y, threshold=0.05)</span> 
+</span><span class="label"><a id="x12-152007r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">models</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">families</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-152008r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(6)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_string</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 137 --><p class="indent">   At a distance threshold of 0.05 they form three families
+(fig. <a href="#x12-152011r6">10.6</a>). The largest, with 60 equations, is represented by
+<!-- l. 137 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.318</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.797</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>e</mi></mrow><mrow><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mi>x</mi></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+contains the most accurate equation; the second, with 12 equations, by
+<!-- l. 137 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.489</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.455</mn><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>; the third,
+with 10, by <!-- l. 137 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.131</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.078</mn><mtext class="qopname">cos</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi></mrow></math>.
+Inside the range of the data the representatives are nearly indistinguishable;
+outside it they diverge, so the data cannot decide between the families for
+extrapolation. The threshold sets the resolution: 0.01, 0.02, 0.05, 0.1 and 0.2 give
+19, 11, 3, 2 and 1 families.
+</p>
+<figure class="figure">
+<!-- l. 139 --><p class="noindent"><img alt="Figure 10.6" class="exfig" src="figures/09_analysis/plot_36_model_families_2.png"/> <a id="x12-152011r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.6. </span></span><span class="content"><span class="ec-lmr-10">Representatives of the three largest model families of 82 accurate
+equations from ten runs. They agree inside the range of the data (shaded) and
+diverge outside it.</span> </span></figcaption><!-- tex4ht:label?: x12-152011r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_36_model_families.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_36_model_families.html" target="_blank" rel="noopener">Example <code>plot_36_model_families.py</code> in the gallery</a></p></figure>
+<!-- l. 141 --><p class="noindent"><span class="paragraphHead"><a id="x12-153000"></a><span class="ec-lmbx-10x-x-109">Bootstrap ensembles.</span></span>
+   Fifty samples of <!-- l. 141 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup></mrow></math>
+in <!-- l. 141 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> and
+eight in <!-- l. 141 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>3.5</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>4</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>,
+with a gap between them, and an irrelevant input
+<!-- l. 141 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> are
+fitted by ten bootstrap members:
+</p>
+<!-- l. 143 --><pre class="lstinputlisting" id="listing-40"><span class="label"><a id="x12-153002r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ens</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicEnsemble(eq.SymbolicRegressor(population_size=200, generations=20, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">n_estimators=10, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">z</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x12-153003r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ens</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span> 
+</span><span class="label"><a id="x12-153004r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ens</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">variable_frequency</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x12-153005r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ens</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">structure_frequency</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">min_support</span></span><span style="color:#000000"><span class="ec-lmtt-9">=0.4)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 145 --><p class="indent">   All ten members use <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>,
+four of them also <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>;
+the blocks <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>x</mi></mrow></math>
+and <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-bin" stretchy="false">⋅</mo><mi>x</mi></mrow></math> occur in
+six members, <!-- l. 145 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>x</mi></mrow></math>
+in four. The percentile band of the members is narrow where the data are dense
+and widens in the gap (fig. <a href="#x12-153008r7">10.7</a>). The mean width of the band in the gap is
+0.075, 0.078, 0.076 and 0.092 with 3, 5, 10 and 20 members: more members do
+not narrow the band, they estimate it better, and the twentieth member
+happened to disagree more in the gap.
+</p>
+<figure class="figure">
+<!-- l. 147 --><p class="noindent"><img alt="Figure 10.7" class="exfig" src="figures/09_analysis/plot_37_ensemble_1.png"/> <a id="x12-153008r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 10.7. </span></span><span class="content"><span class="ec-lmr-10">A bootstrap ensemble of ten symbolic models. Left: the data, the
+member predictions and the median; the spread widens in the gap between 2 and
+3.5. Right: the share of members that use each variable.</span> </span></figcaption><!-- tex4ht:label?: x12-153008r7  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/09_analysis/plot_37_ensemble.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/09_analysis/plot_37_ensemble.html" target="_blank" rel="noopener">Example <code>plot_37_ensemble.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">10.5   </span> <a id="x12-15400010.5"></a>Further reading</h3>
+<!-- l. 151 --><p class="noindent">De França and Kronberger [<a id="x12-154001"></a><a href="bibliography.html#cite.0@defranca:2023:eqsat">42</a>] study redundant parameters of evolved models
+and remove them by equality saturation. Bates and Watts [<a id="x12-154002"></a><a href="bibliography.html#cite.0@bates:1988">43</a>] treat inference for
+nonlinear regression models, including profile intervals and parameter curvature;
+Efron and Tibshirani [<a id="x12-154003"></a><a href="bibliography.html#cite.0@efron:1993:bootstrap">98</a>] the bootstrap. Arlot and Celisse [<a id="x12-154004"></a><a href="bibliography.html#cite.0@arlot:2010:cv">93</a>] survey
+cross-validation for model selection. Sobol’ [<a id="x12-154005"></a><a href="bibliography.html#cite.0@sobol:2001">99</a>], Saltelli et al. [<a id="x12-154006"></a><a href="bibliography.html#cite.0@saltelli:2010:sobol">100</a>] and Jansen
+[<a id="x12-154007"></a><a href="bibliography.html#cite.0@jansen:1999">101</a>] developed the variance-based sensitivity indices and their estimators.
+Kronberger et al. [<a id="x12-154008"></a><a href="bibliography.html#cite.0@kronberger:2011:vin">102</a>] introduced variable interaction networks from symbolic
+regression runs; the book of Kronberger et al. [<a id="x12-154009"></a><a href="bibliography.html#cite.0@kronberger:2024:book">18</a>] discusses model inspection
+and simplification at length.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch10.html"></a> </p>
+<nav class='pager'><a class='prev' href='09-domain-knowledge.html'><small>Previous</small>Domain knowledge</a><a class='next' href='11-from-discovery-to-deployment.html'><small>Next</small>From discovery to deployment</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x12-13700010.1'>10.1 Problem and idea</a></li><li><a href='#x12-13800010.2'>10.2 Theory</a></li><li><a href='#x12-14600010.3'>10.3 Using it in eqdisco</a></li><li><a href='#x12-14700010.4'>10.4 Examples</a></li><li><a href='#x12-15400010.5'>10.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

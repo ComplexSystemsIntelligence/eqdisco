@@ -1,0 +1,12 @@
+﻿eqdisco.dynamics.lagged\_regressors
+===================================
+
+.. currentmodule:: eqdisco.dynamics
+
+.. autofunction:: lagged_regressors
+
+.. include:: eqdisco.dynamics.lagged_regressors.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

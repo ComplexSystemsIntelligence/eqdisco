@@ -1,0 +1,6 @@
+﻿eqdisco.expr.DEFAULT\_FUNCTIONS
+===============================
+
+.. currentmodule:: eqdisco.expr
+
+.. autodata:: DEFAULT_FUNCTIONS

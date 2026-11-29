@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.structure\_agreement
+=====================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: structure_agreement
+
+.. include:: eqdisco.analysis.structure_agreement.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

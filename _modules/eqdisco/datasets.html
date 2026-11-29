@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eqdisco.datasets &#8212; eqdisco</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=a2269192" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/eqdisco/datasets';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/new-tab.js?v=4c3773f5"></script>
+    <link rel="icon" href="../../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">eqdisco</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">eqdisco.datasets</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for eqdisco.datasets</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Benchmark problems, dynamic systems and everyday data for equation discovery.</span>
+
+<span class="sd">Ground-truth benchmark functions from the genetic-programming literature (the</span>
+<span class="sd">formulas as listed by McDermott et al., 2012; the sampling of eqdisco is uniform</span>
+<span class="sd">on the stated ranges and seeded, so that every problem is reproducible):</span>
+
+<span class="sd">* Nguyen-1..12 (Uy et al., 2011), Koza-1 (Koza, 1992), Koza-2, 3 (Koza, 1994), Keijzer-4, 11..15</span>
+<span class="sd">  (Keijzer, 2003), Vladislavleva-1, 4, 6, 7, 8 (Vladislavleva, Smits and den</span>
+<span class="sd">  Hertog, 2009), Pagie-1 (Pagie and Hogeweg, 1997), Friedman-1..3 (Friedman, 1991,</span>
+<span class="sd">  via scikit-learn);</span>
+<span class="sd">* a subset of physics equations of the Feynman lectures with units, as used by</span>
+<span class="sd">  AI Feynman (Udrescu and Tegmark, 2020) -- sampled on :math:`[1, 5]` unless noted.</span>
+
+<span class="sd">Data with a known law: the orbital periods of the planets (Kepler's third law)</span>
+<span class="sd">and the Semenov criterion of thermal runaway for symbolic classification.</span>
+
+<span class="sd">Dynamic systems: Lorenz, van der Pol, Lotka--Volterra, Duffing and pendulum ODEs;</span>
+<span class="sd">the NARX benchmark of Narendra and Parthasarathy (1990).</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Problem"</span><span class="p">,</span>
+    <span class="s2">"get_problem"</span><span class="p">,</span>
+    <span class="s2">"list_problems"</span><span class="p">,</span>
+    <span class="s2">"PROBLEMS"</span><span class="p">,</span>
+    <span class="s2">"FEYNMAN"</span><span class="p">,</span>
+    <span class="s2">"load_kepler"</span><span class="p">,</span>
+    <span class="s2">"make_runaway"</span><span class="p">,</span>
+    <span class="s2">"make_regression_problem"</span><span class="p">,</span>
+    <span class="s2">"lorenz"</span><span class="p">,</span>
+    <span class="s2">"van_der_pol"</span><span class="p">,</span>
+    <span class="s2">"lotka_volterra"</span><span class="p">,</span>
+    <span class="s2">"duffing"</span><span class="p">,</span>
+    <span class="s2">"pendulum"</span><span class="p">,</span>
+    <span class="s2">"narendra_parthasarathy"</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="Problem">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.Problem.html#eqdisco.datasets.Problem">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Problem</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A benchmark problem with training and test data and its ground truth.</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    name : str</span>
+<span class="sd">    X_train, y_train, X_test, y_test : ndarray</span>
+<span class="sd">    truth : str</span>
+<span class="sd">        The generating formula in the variable names of ``feature_names``.</span>
+<span class="sd">    feature_names : list of str</span>
+<span class="sd">    units : dict</span>
+<span class="sd">        Units of the variables and of the target (key ``"__target__"``); empty if unknown.</span>
+<span class="sd">    source : str</span>
+<span class="sd">    """</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">X_train</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">y_train</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">X_test</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">y_test</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+    <span class="n">truth</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">feature_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">units</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">truth_sympy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+
+        <span class="n">loc</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span><span class="p">}</span>
+        <span class="n">loc</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"pi"</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">E</span><span class="p">})</span>
+        <span class="k">return</span> <span class="n">sp</span><span class="o">.</span><span class="n">sympify</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">truth</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"^"</span><span class="p">,</span> <span class="s2">"**"</span><span class="p">),</span> <span class="nb">locals</span><span class="o">=</span><span class="n">loc</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"Problem(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">, n_train=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y_train</span><span class="p">)</span><span class="si">}</span><span class="s2">, n_test=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">y_test</span><span class="p">)</span><span class="si">}</span><span class="s2">, truth=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">truth</span><span class="si">!r}</span><span class="s2">)"</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_f</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">names</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">sympy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sp</span>
+
+    <span class="n">loc</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">Symbol</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">real</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
+    <span class="n">loc</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"pi"</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="s2">"e"</span><span class="p">:</span> <span class="n">sp</span><span class="o">.</span><span class="n">E</span><span class="p">})</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">sympify</span><span class="p">(</span><span class="n">expr</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"^"</span><span class="p">,</span> <span class="s2">"**"</span><span class="p">),</span> <span class="nb">locals</span><span class="o">=</span><span class="n">loc</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sp</span><span class="o">.</span><span class="n">lambdify</span><span class="p">([</span><span class="n">loc</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">],</span> <span class="n">e</span><span class="p">,</span> <span class="s2">"numpy"</span><span class="p">)</span>
+
+
+<span class="c1"># name: (formula, variables, (lo, hi), n_train, n_test, source)</span>
+<span class="n">_SPECS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"nguyen-1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^3 + x^2 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-2"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^4 + x^3 + x^2 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^5 + x^4 + x^3 + x^2 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^6 + x^5 + x^4 + x^3 + x^2 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-5"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"sin(x^2)*cos(x) - 1"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-6"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"sin(x) + sin(x + x^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-7"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"log(x + 1) + log(x^2 + 1)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-8"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"sqrt(x)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-9"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"sin(x) + sin(y^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-10"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"2*sin(x)*cos(y)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-11"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^y"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"nguyen-12"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^4 - x^3 + y^2/2 - y"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Uy et al. (2011)"</span><span class="p">),</span>
+    <span class="s2">"koza-1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^4 + x^3 + x^2 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Koza (1992)"</span><span class="p">),</span>
+    <span class="s2">"koza-2"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^5 - 2*x^3 + x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Koza (1994)"</span><span class="p">),</span>
+    <span class="s2">"koza-3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^6 - 2*x^4 + x^2"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"Koza (1994)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^3*exp(-x)*cos(x)*sin(x)*(sin(x)^2*cos(x) - 1)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-11"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x*y + sin((x - 1)*(y - 1))"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-12"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^4 - x^3 + y^2/2 - y"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-13"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"6*sin(x)*cos(y)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-14"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"8/(2 + x^2 + y^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"keijzer-15"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"x^3/5 + y^3/2 - y - x"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Keijzer (2003)"</span><span class="p">),</span>
+    <span class="s2">"vladislavleva-1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"exp(-(x - 1)^2)/(1.2 + (y - 2.5)^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Vladislavleva et al. (2009)"</span><span class="p">),</span>
+    <span class="s2">"vladislavleva-4"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"10/(5 + (x1 - 3)^2 + (x2 - 3)^2 + (x3 - 3)^2 + (x4 - 3)^2 + (x5 - 3)^2)"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"x1"</span><span class="p">,</span> <span class="s2">"x2"</span><span class="p">,</span> <span class="s2">"x3"</span><span class="p">,</span> <span class="s2">"x4"</span><span class="p">,</span> <span class="s2">"x5"</span><span class="p">],</span>
+        <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">6.05</span><span class="p">),</span>
+        <span class="mi">500</span><span class="p">,</span>
+        <span class="mi">1000</span><span class="p">,</span>
+        <span class="s2">"Vladislavleva et al. (2009)"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">"vladislavleva-6"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"6*sin(x)*cos(y)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">5.9</span><span class="p">),</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Vladislavleva et al. (2009)"</span><span class="p">),</span>
+    <span class="s2">"vladislavleva-7"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"(x - 3)*(y - 3) + 2*sin((x - 4)*(y - 4))"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">6.05</span><span class="p">),</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"Vladislavleva et al. (2009)"</span><span class="p">),</span>
+    <span class="s2">"vladislavleva-8"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"((x - 3)^4 + (y - 3)^3 - (y - 3))/((y - 2)^4 + 10)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">6.05</span><span class="p">),</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">400</span><span class="p">,</span> <span class="s2">"Vladislavleva et al. (2009)"</span><span class="p">),</span>
+    <span class="s2">"pagie-1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"1/(1 + x^(-4)) + 1/(1 + y^(-4))"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">],</span> <span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="mi">676</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"Pagie and Hogeweg (1997)"</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1"># Feynman equations: (formula, variables, units, target unit, range)</span>
+<span class="n">FEYNMAN</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"feynman-I.6.20a"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"exp(-theta^2/2)/sqrt(2*pi)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"theta"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"theta"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">},</span> <span class="s2">"1"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.12.1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"mu*Nn"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mu"</span><span class="p">,</span> <span class="s2">"Nn"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"mu"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"Nn"</span><span class="p">:</span> <span class="s2">"kg*m/s^2"</span><span class="p">},</span> <span class="s2">"kg*m/s^2"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.12.2"</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">"q1*q2/(4*pi*epsilon*r^2)"</span><span class="p">,</span>
+        <span class="p">[</span><span class="s2">"q1"</span><span class="p">,</span> <span class="s2">"q2"</span><span class="p">,</span> <span class="s2">"epsilon"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">],</span>
+        <span class="p">{</span><span class="s2">"q1"</span><span class="p">:</span> <span class="s2">"A*s"</span><span class="p">,</span> <span class="s2">"q2"</span><span class="p">:</span> <span class="s2">"A*s"</span><span class="p">,</span> <span class="s2">"epsilon"</span><span class="p">:</span> <span class="s2">"A^2*s^4/(kg*m^3)"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">},</span>
+        <span class="s2">"kg*m/s^2"</span><span class="p">,</span>
+        <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="p">),</span>
+    <span class="s2">"feynman-I.14.3"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"m*g*z"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"m"</span><span class="p">,</span> <span class="s2">"g"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"m"</span><span class="p">:</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"g"</span><span class="p">:</span> <span class="s2">"m/s^2"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">},</span> <span class="s2">"kg*m^2/s^2"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.14.4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"k_spring*x^2/2"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"k_spring"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"k_spring"</span><span class="p">:</span> <span class="s2">"kg/s^2"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">},</span> <span class="s2">"kg*m^2/s^2"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.18.4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"(m1*r1 + m2*r2)/(m1 + m2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"m1"</span><span class="p">,</span> <span class="s2">"m2"</span><span class="p">,</span> <span class="s2">"r1"</span><span class="p">,</span> <span class="s2">"r2"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"m1"</span><span class="p">:</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"m2"</span><span class="p">:</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"r1"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"r2"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">},</span> <span class="s2">"m"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.25.13"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"q/C"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"q"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"q"</span><span class="p">:</span> <span class="s2">"A*s"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">:</span> <span class="s2">"A^2*s^4/(kg*m^2)"</span><span class="p">},</span> <span class="s2">"kg*m^2/(A*s^3)"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.29.4"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"omega/c"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"omega"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"omega"</span><span class="p">:</span> <span class="s2">"1/s"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="s2">"m/s"</span><span class="p">},</span> <span class="s2">"1/m"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.34.27"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"h/(2*pi)*omega"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"h"</span><span class="p">,</span> <span class="s2">"omega"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"h"</span><span class="p">:</span> <span class="s2">"kg*m^2/s"</span><span class="p">,</span> <span class="s2">"omega"</span><span class="p">:</span> <span class="s2">"1/s"</span><span class="p">},</span> <span class="s2">"kg*m^2/s^2"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.39.1"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"3/2*pr*V"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pr"</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"pr"</span><span class="p">:</span> <span class="s2">"kg/(m*s^2)"</span><span class="p">,</span> <span class="s2">"V"</span><span class="p">:</span> <span class="s2">"m^3"</span><span class="p">},</span> <span class="s2">"kg*m^2/s^2"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.43.31"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"mob*kb*T"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"mob"</span><span class="p">,</span> <span class="s2">"kb"</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"mob"</span><span class="p">:</span> <span class="s2">"s/kg"</span><span class="p">,</span> <span class="s2">"kb"</span><span class="p">:</span> <span class="s2">"kg*m^2/(s^2*K)"</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">:</span> <span class="s2">"K"</span><span class="p">},</span> <span class="s2">"m^2/s"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-II.3.24"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"Pwr/(4*pi*r^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"Pwr"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"Pwr"</span><span class="p">:</span> <span class="s2">"kg*m^2/s^3"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">},</span> <span class="s2">"kg/s^3"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-II.8.31"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"epsilon*Ef^2/2"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"epsilon"</span><span class="p">,</span> <span class="s2">"Ef"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"epsilon"</span><span class="p">:</span> <span class="s2">"A^2*s^4/(kg*m^3)"</span><span class="p">,</span> <span class="s2">"Ef"</span><span class="p">:</span> <span class="s2">"kg*m/(A*s^3)"</span><span class="p">},</span> <span class="s2">"kg/(m*s^2)"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.10.7"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"m0/sqrt(1 - v^2/c^2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"m0"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"m0"</span><span class="p">:</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">:</span> <span class="s2">"m/s"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">:</span> <span class="s2">"m/s"</span><span class="p">},</span> <span class="s2">"kg"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+    <span class="s2">"feynman-I.27.6"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"1/(1/d1 + n/d2)"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"d1"</span><span class="p">,</span> <span class="s2">"d2"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">],</span> <span class="p">{</span><span class="s2">"d1"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"d2"</span><span class="p">:</span> <span class="s2">"m"</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">:</span> <span class="s2">"1"</span><span class="p">},</span> <span class="s2">"m"</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+<span class="p">}</span>
+
+<span class="n">PROBLEMS</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">_SPECS</span><span class="p">)</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">FEYNMAN</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"friedman-1"</span><span class="p">,</span> <span class="s2">"friedman-2"</span><span class="p">,</span> <span class="s2">"friedman-3"</span><span class="p">])</span>
+<span class="sd">"""Names accepted by :func:`get_problem`."""</span>
+
+
+<div class="viewcode-block" id="list_problems">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.list_problems.html#eqdisco.datasets.list_problems">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">list_problems</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Names of the problems; ``kind`` filters by prefix (``"nguyen"``, ``"feynman"``, ...)."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">PROBLEMS</span> <span class="k">if</span> <span class="n">kind</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">kind</span><span class="p">)]</span></div>
+
+
+
+<div class="viewcode-block" id="get_problem">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.get_problem.html#eqdisco.datasets.get_problem">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_problem</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n_train</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Problem</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A benchmark problem by name.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    noise : float, default=0.0</span>
+<span class="sd">        Gaussian noise added to the *training* target, with standard deviation</span>
+<span class="sd">        ``noise`` times the standard deviation of the noise-free target (the noise</span>
+<span class="sd">        convention of SRBench, La Cava et al., 2021).</span>
+<span class="sd">    n_train : int, optional</span>
+<span class="sd">        Override the default number of training samples.</span>
+<span class="sd">    """</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+    <span class="n">canon</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">_SPECS</span><span class="p">)</span> <span class="o">+</span> <span class="nb">list</span><span class="p">(</span><span class="n">FEYNMAN</span><span class="p">)}</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">canon</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"friedman"</span><span class="p">):</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_friedman1</span><span class="p">,</span> <span class="n">make_friedman2</span><span class="p">,</span> <span class="n">make_friedman3</span>
+
+        <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">gen</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">:</span> <span class="n">make_friedman1</span><span class="p">,</span> <span class="mi">2</span><span class="p">:</span> <span class="n">make_friedman2</span><span class="p">,</span> <span class="mi">3</span><span class="p">:</span> <span class="n">make_friedman3</span><span class="p">}[</span><span class="n">k</span><span class="p">]</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">n_train</span> <span class="ow">or</span> <span class="mi">200</span>
+        <span class="n">kw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"n_features"</span><span class="p">:</span> <span class="mi">10</span><span class="p">}</span> <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">{}</span>
+        <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span> <span class="o">=</span> <span class="n">gen</span><span class="p">(</span><span class="n">n_samples</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">noise</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="n">Xte</span><span class="p">,</span> <span class="n">yte</span> <span class="o">=</span> <span class="n">gen</span><span class="p">(</span><span class="n">n_samples</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">noise</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">random_state</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">random_state</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+        <span class="n">truths</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="mi">1</span><span class="p">:</span> <span class="s2">"10*sin(pi*x0*x1) + 20*(x2 - 0.5)^2 + 10*x3 + 5*x4"</span><span class="p">,</span>
+            <span class="mi">2</span><span class="p">:</span> <span class="s2">"sqrt(x0^2 + (x1*x2 - 1/(x1*x3))^2)"</span><span class="p">,</span>
+            <span class="mi">3</span><span class="p">:</span> <span class="s2">"atan((x1*x2 - 1/(x1*x3))/x0)"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">Xtr</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
+        <span class="k">if</span> <span class="n">noise</span><span class="p">:</span>
+            <span class="n">ytr</span> <span class="o">=</span> <span class="n">ytr</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">ytr</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">ytr</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">Problem</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span><span class="p">,</span> <span class="n">Xte</span><span class="p">,</span> <span class="n">yte</span><span class="p">,</span> <span class="n">truths</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">names</span><span class="p">,</span> <span class="p">{},</span> <span class="s2">"Friedman (1991)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FEYNMAN</span><span class="p">:</span>
+        <span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">units</span><span class="p">,</span> <span class="n">tunit</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="o">=</span> <span class="n">FEYNMAN</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">_f</span><span class="p">(</span><span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">n_train</span> <span class="ow">or</span> <span class="mi">500</span>
+        <span class="n">Xtr</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+        <span class="n">Xte</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"feynman-I.10.7"</span><span class="p">:</span>  <span class="c1"># v &lt; c</span>
+            <span class="k">for</span> <span class="n">X</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Xtr</span><span class="p">,</span> <span class="n">Xte</span><span class="p">):</span>
+                <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>
+        <span class="n">ytr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xtr</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Xtr</span><span class="p">))</span>
+        <span class="n">yte</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xte</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Xte</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">noise</span><span class="p">:</span>
+            <span class="n">ytr</span> <span class="o">=</span> <span class="n">ytr</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">ytr</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">ytr</span><span class="p">))</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">units</span><span class="p">)</span>
+        <span class="n">u</span><span class="p">[</span><span class="s2">"__target__"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tunit</span>
+        <span class="k">return</span> <span class="n">Problem</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span><span class="p">,</span> <span class="n">Xte</span><span class="p">,</span> <span class="n">yte</span><span class="p">,</span> <span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="n">u</span><span class="p">,</span> <span class="s2">"Feynman lectures, AI Feynman (Udrescu and Tegmark, 2020)"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SPECS</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown problem </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; see list_problems()"</span><span class="p">)</span>
+    <span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">),</span> <span class="n">ntr</span><span class="p">,</span> <span class="n">nte</span><span class="p">,</span> <span class="n">src</span> <span class="o">=</span> <span class="n">_SPECS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">ntr</span> <span class="o">=</span> <span class="n">n_train</span> <span class="ow">or</span> <span class="n">ntr</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">_f</span><span class="p">(</span><span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"pagie-1"</span><span class="p">:</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="mi">26</span><span class="p">)</span>
+        <span class="n">G</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">g</span><span class="p">))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+        <span class="n">Xtr</span> <span class="o">=</span> <span class="n">G</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">G</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">Xtr</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">ntr</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+    <span class="n">Xte</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">nte</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"pagie-1"</span><span class="p">:</span>
+        <span class="n">Xte</span> <span class="o">=</span> <span class="n">Xte</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">Xte</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">0.05</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span>
+    <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="nb">all</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">):</span>
+        <span class="n">ytr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xtr</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Xtr</span><span class="p">))</span>
+        <span class="n">yte</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xte</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">Xte</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">noise</span><span class="p">:</span>
+        <span class="n">ytr</span> <span class="o">=</span> <span class="n">ytr</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">ytr</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">ytr</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">Problem</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span><span class="p">,</span> <span class="n">Xte</span><span class="p">,</span> <span class="n">yte</span><span class="p">,</span> <span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">,</span> <span class="p">{},</span> <span class="n">src</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="make_regression_problem">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.make_regression_problem.html#eqdisco.datasets.make_regression_problem">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_regression_problem</span><span class="p">(</span><span class="n">formula</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">feature_names</span><span class="p">,</span> <span class="n">ranges</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">n_train</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="n">n_test</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">500</span><span class="p">,</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Problem</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A problem from any formula (string over ``feature_names``), sampled uniformly."""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">feature_names</span><span class="p">)</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">_f</span><span class="p">(</span><span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">]),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">]))</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">ranges</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">ranges</span>
+    <span class="n">Xtr</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n_train</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+    <span class="n">Xte</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="n">n_test</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)))</span>
+    <span class="n">ytr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xtr</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_train</span><span class="p">)</span>
+    <span class="n">yte</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">Xte</span><span class="o">.</span><span class="n">T</span><span class="p">),</span> <span class="nb">float</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_test</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">noise</span><span class="p">:</span>
+        <span class="n">ytr</span> <span class="o">=</span> <span class="n">ytr</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">ytr</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">n_train</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Problem</span><span class="p">(</span><span class="s2">"custom"</span><span class="p">,</span> <span class="n">Xtr</span><span class="p">,</span> <span class="n">ytr</span><span class="p">,</span> <span class="n">Xte</span><span class="p">,</span> <span class="n">yte</span><span class="p">,</span> <span class="n">formula</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_kepler">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.load_kepler.html#eqdisco.datasets.load_kepler">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_kepler</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Semi-major axis (AU) and sidereal orbital period (years) of the eight planets.</span>
+
+<span class="sd">    Rounded values of the NASA planetary fact sheet; Kepler's third law states</span>
+<span class="sd">    :math:`T^2\\propto a^3`, i.e. :math:`T = a^{1.5}` in these units.</span>
+<span class="sd">    """</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"Mercury"</span><span class="p">,</span> <span class="mf">0.387</span><span class="p">,</span> <span class="mf">0.241</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Venus"</span><span class="p">,</span> <span class="mf">0.723</span><span class="p">,</span> <span class="mf">0.615</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Earth"</span><span class="p">,</span> <span class="mf">1.000</span><span class="p">,</span> <span class="mf">1.000</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Mars"</span><span class="p">,</span> <span class="mf">1.524</span><span class="p">,</span> <span class="mf">1.881</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Jupiter"</span><span class="p">,</span> <span class="mf">5.203</span><span class="p">,</span> <span class="mf">11.86</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Saturn"</span><span class="p">,</span> <span class="mf">9.537</span><span class="p">,</span> <span class="mf">29.46</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Uranus"</span><span class="p">,</span> <span class="mf">19.19</span><span class="p">,</span> <span class="mf">84.01</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Neptune"</span><span class="p">,</span> <span class="mf">30.07</span><span class="p">,</span> <span class="mf">164.8</span><span class="p">),</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"planet"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">])</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"planet"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="make_runaway">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.make_runaway.html#eqdisco.datasets.make_runaway">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_runaway</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">600</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">label_noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Synthetic thermal-runaway data labeled by the Semenov criterion.</span>
+
+<span class="sd">    A first-order exothermic reaction in a cooled vessel runs away when the</span>
+<span class="sd">    Semenov number exceeds :math:`1/e`,</span>
+
+<span class="sd">    .. math:: \\Psi = \\frac{\\Delta H\\,k_0\\,c_0\\,V\\,E}{U A\\,R\\,T_0^2}\\,e^{-E/(R T_0)} &gt; e^{-1},</span>
+
+<span class="sd">    a classical critical equation of process safety (Semenov, 1928). The</span>
+<span class="sd">    variables are the coolant temperature ``T0`` (K), the initial concentration</span>
+<span class="sd">    ``c0`` (mol/m3) and the heat-transfer capacity ``UA`` (W/K); the other</span>
+<span class="sd">    constants are fixed. Returns the features and labels (1 = runaway).</span>
+<span class="sd">    """</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+    <span class="n">T0</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">290</span><span class="p">,</span> <span class="mi">350</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">c0</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">500</span><span class="p">,</span> <span class="mi">3000</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">UA</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">dH</span><span class="p">,</span> <span class="n">k0</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">E</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="mf">8.0e4</span><span class="p">,</span> <span class="mf">1.0e9</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">8.0e4</span><span class="p">,</span> <span class="mf">8.314</span>
+    <span class="n">psi</span> <span class="o">=</span> <span class="n">dH</span> <span class="o">*</span> <span class="n">k0</span> <span class="o">*</span> <span class="n">c0</span> <span class="o">*</span> <span class="n">V</span> <span class="o">*</span> <span class="n">E</span> <span class="o">/</span> <span class="p">(</span><span class="n">UA</span> <span class="o">*</span> <span class="n">R</span> <span class="o">*</span> <span class="n">T0</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">E</span> <span class="o">/</span> <span class="p">(</span><span class="n">R</span> <span class="o">*</span> <span class="n">T0</span><span class="p">))</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">psi</span> <span class="o">&gt;</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">label_noise</span><span class="p">:</span>
+        <span class="n">flip</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">label_noise</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">flip</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">y</span><span class="p">[</span><span class="n">flip</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"T0"</span><span class="p">:</span> <span class="n">T0</span><span class="p">,</span> <span class="s2">"c0"</span><span class="p">:</span> <span class="n">c0</span><span class="p">,</span> <span class="s2">"UA"</span><span class="p">:</span> <span class="n">UA</span><span class="p">}),</span> <span class="n">y</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># dynamic systems</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_integrate</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">z0</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.integrate</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ivp</span>
+
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">solve_ivp</span><span class="p">(</span><span class="k">lambda</span> <span class="n">tau</span><span class="p">,</span> <span class="n">z</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="n">z</span><span class="p">),</span> <span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="n">z0</span><span class="p">,</span> <span class="n">t_eval</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">rtol</span><span class="o">=</span><span class="mf">1e-10</span><span class="p">,</span> <span class="n">atol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"LSODA"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="o">.</span><span class="n">T</span>
+
+
+<div class="viewcode-block" id="lorenz">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.lorenz.html#eqdisco.datasets.lorenz">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">lorenz</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.002</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span> <span class="n">rho</span><span class="o">=</span><span class="mf">28.0</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">8.0</span> <span class="o">/</span> <span class="mf">3.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">7.0</span><span class="p">,</span> <span class="mf">27.0</span><span class="p">),</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Lorenz system :math:`\\dot x=\\sigma(y-x),\\ \\dot y=x(\\rho-z)-y,\\ \\dot z=xy-\\beta z`. Returns ``(t, Z)``."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_integrate</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="p">[</span><span class="n">sigma</span> <span class="o">*</span> <span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">rho</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">2</span><span class="p">]],</span> <span class="nb">list</span><span class="p">(</span><span class="n">z0</span><span class="p">),</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="van_der_pol">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.van_der_pol.html#eqdisco.datasets.van_der_pol">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">van_der_pol</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">mu</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Van der Pol oscillator :math:`\\dot x=y,\\ \\dot y=\\mu(1-x^2)y-x`. Returns ``(t, Z)``."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_integrate</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="p">[</span><span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">mu</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="nb">list</span><span class="p">(</span><span class="n">z0</span><span class="p">),</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="lotka_volterra">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.lotka_volterra.html#eqdisco.datasets.lotka_volterra">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">lotka_volterra</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.02</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="p">(</span><span class="mf">10.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Predator--prey model :math:`\\dot x=ax-bxy,\\ \\dot y=dxy-cy`. Returns ``(t, Z)``."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_integrate</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="p">[</span><span class="n">a</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">d</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="nb">list</span><span class="p">(</span><span class="n">z0</span><span class="p">),</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="duffing">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.duffing.html#eqdisco.datasets.duffing">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">duffing</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=-</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Unforced Duffing oscillator :math:`\\dot x=y,\\ \\dot y=-\\delta y-\\alpha x-\\beta x^3`. Returns ``(t, Z)``."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_integrate</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="p">[</span><span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">delta</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">beta</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">**</span> <span class="mi">3</span><span class="p">],</span> <span class="nb">list</span><span class="p">(</span><span class="n">z0</span><span class="p">),</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="pendulum">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.pendulum.html#eqdisco.datasets.pendulum">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">pendulum</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span> <span class="n">dt</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.01</span><span class="p">,</span> <span class="n">g_over_l</span><span class="o">=</span><span class="mf">9.81</span><span class="p">,</span> <span class="n">damping</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="p">(</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Damped pendulum :math:`\\dot\\varphi=\\omega,\\ \\dot\\omega=-(g/l)\\sin\\varphi-c\\,\\omega`. Returns ``(t, Z)``."""</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+    <span class="n">Z</span> <span class="o">=</span> <span class="n">_integrate</span><span class="p">(</span><span class="k">lambda</span> <span class="n">z</span><span class="p">:</span> <span class="p">[</span><span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">g_over_l</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">-</span> <span class="n">damping</span> <span class="o">*</span> <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="nb">list</span><span class="p">(</span><span class="n">z0</span><span class="p">),</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">,</span> <span class="n">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_noisy</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="n">noise</span><span class="p">,</span> <span class="n">random_state</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">noise</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">Z</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Z</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">Z</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">Z</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="narendra_parthasarathy">
+<a class="viewcode-back" href="../../api/generated/eqdisco.datasets.narendra_parthasarathy.html#eqdisco.datasets.narendra_parthasarathy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">narendra_parthasarathy</span><span class="p">(</span><span class="n">T</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">600</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">noise</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">u</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""NARX benchmark :math:`y(k+1)=\\dfrac{y(k)}{1+y(k)^2}+u(k)^3` (Narendra and Parthasarathy, 1990).</span>
+
+<span class="sd">    The input is uniform on :math:`[-1, 1]` unless given. Returns ``(u, y)``.</span>
+<span class="sd">    """</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">T</span><span class="p">)</span> <span class="k">if</span> <span class="n">u</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">u</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">y</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">y</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">u</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">**</span> <span class="mi">3</span>
+    <span class="k">if</span> <span class="n">noise</span><span class="p">:</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">y</span> <span class="o">+</span> <span class="n">noise</span> <span class="o">*</span> <span class="n">y</span><span class="o">.</span><span class="n">std</span><span class="p">()</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">u</span><span class="p">,</span> <span class="n">y</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

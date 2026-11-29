@@ -1,0 +1,12 @@
+﻿eqdisco.selection.crowding\_distance
+====================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: crowding_distance
+
+.. include:: eqdisco.selection.crowding_distance.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

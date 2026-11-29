@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.variable\_interaction\_network
+===============================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: variable_interaction_network
+
+.. include:: eqdisco.analysis.variable_interaction_network.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

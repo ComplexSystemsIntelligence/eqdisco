@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.information\_criterion
+======================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: information_criterion
+
+.. include:: eqdisco.fitness.information_criterion.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

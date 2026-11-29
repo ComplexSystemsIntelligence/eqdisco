@@ -1,0 +1,12 @@
+﻿eqdisco.variation.hoist\_mutation
+=================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: hoist_mutation
+
+.. include:: eqdisco.variation.hoist_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

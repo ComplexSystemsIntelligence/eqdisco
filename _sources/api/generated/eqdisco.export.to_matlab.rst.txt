@@ -1,0 +1,12 @@
+﻿eqdisco.export.to\_matlab
+=========================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: to_matlab
+
+.. include:: eqdisco.export.to_matlab.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

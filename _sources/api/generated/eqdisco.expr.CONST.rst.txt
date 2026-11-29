@@ -1,0 +1,6 @@
+﻿eqdisco.expr.CONST
+==================
+
+.. currentmodule:: eqdisco.expr
+
+.. autodata:: CONST

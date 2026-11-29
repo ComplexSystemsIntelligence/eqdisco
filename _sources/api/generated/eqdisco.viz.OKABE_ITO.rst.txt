@@ -1,0 +1,6 @@
+﻿eqdisco.viz.OKABE\_ITO
+======================
+
+.. currentmodule:: eqdisco.viz
+
+.. autodata:: OKABE_ITO

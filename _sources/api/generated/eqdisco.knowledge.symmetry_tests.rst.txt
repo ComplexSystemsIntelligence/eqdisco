@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.symmetry\_tests
+=================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: symmetry_tests
+
+.. include:: eqdisco.knowledge.symmetry_tests.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

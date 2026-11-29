@@ -1,0 +1,12 @@
+﻿eqdisco.equation.scaled\_expression
+===================================
+
+.. currentmodule:: eqdisco.equation
+
+.. autofunction:: scaled_expression
+
+.. include:: eqdisco.equation.scaled_expression.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

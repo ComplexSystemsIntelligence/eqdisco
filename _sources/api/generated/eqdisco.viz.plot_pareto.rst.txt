@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_pareto
+========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_pareto
+
+.. include:: eqdisco.viz.plot_pareto.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

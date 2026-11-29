@@ -1,0 +1,12 @@
+﻿eqdisco.optimize.redundant\_parameters
+======================================
+
+.. currentmodule:: eqdisco.optimize
+
+.. autofunction:: redundant_parameters
+
+.. include:: eqdisco.optimize.redundant_parameters.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

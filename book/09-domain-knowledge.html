@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>9 Domain knowledge · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/09-domain-knowledge.html" />
+<meta property="og:title" content="9 Domain knowledge · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/09-domain-knowledge.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li class='current'><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 9</span><br/><a id="x11-1240009"></a>Domain knowledge</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Data alone rarely determine an equation, especially when they are few, noisy
+and cover a narrow range of the inputs. Physical knowledge narrows the
+search. This chapter shows three kinds of knowledge that <span class="ec-lmtt-10x-x-109">eqdisco </span>can use:
+physical units, which forbid adding quantities of different dimensions and
+reduce the variables to dimensionless groups; shape constraints, which
+require a model to be monotone, convex or bounded where it will be used,
+beyond the range of the data; and symmetries and separability, which are
+detected from the data before the search and suggest the form of the
+law.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">9.1   </span> <a id="x11-1250009.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A heat-transfer coefficient measured at fifteen flow rates between 0.5 and 3 can
+be fitted by many equations; most of them do something absurd at a flow rate of
+8, where the model will be used. A formula for the focal length of a lens that
+adds a distance to a refractive index may fit the data, but it is wrong. An
+equation for the center of mass of two bodies that does not depend on the
+ratio of their masses alone contradicts a symmetry of the problem. In
+each case the analyst knows something that the data do not show, and a
+search that ignores it wastes effort on equations that will be rejected
+anyway.
+</p><!-- l. 10 --><p class="indent"> <span class="ec-lmtt-10x-x-109">eqdisco </span>lets knowledge enter in three ways (fig. <a href="#x11-125001r1">9.1</a>). <span class="ec-lmri-10x-x-109">Units </span>are attached to the
+variables and the target; inconsistent candidates are penalized during the search, and the
+Buckingham <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+theorem reduces the inputs to dimensionless groups before it. <span class="ec-lmri-10x-x-109">Shape constraints</span>
+state monotonicity, convexity or bounds on a domain that may extend beyond
+the data; candidates that violate them are penalized. <span class="ec-lmri-10x-x-109">Symmetry tests </span>probe a
+smooth surrogate of the data for separability and invariances and suggest a
+simpler problem to search.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 9.1" src="main_web17x.svg"/>
+<a id="x11-125001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.1. </span></span><span class="content"><span class="ec-lmr-10">Three ways of bringing domain knowledge into the search. Units and
+shape constraints become penalties of the loss, symmetries detected on a surrogate
+model reduce the problem before the search.</span>
+</span></figcaption><!-- tex4ht:label?: x11-125001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">9.2   </span> <a id="x11-1260009.2"></a>Theory</h3>
+<!-- l. 30 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.1   </span> <a id="x11-1270009.2.1"></a>Physical units</h4>
+<!-- l. 32 --><p class="noindent">Every SI unit is a vector of exponents of the seven base dimensions;
+a unit string such as <span class="ec-lmtt-10x-x-109">"kg*m/s^2" </span>is parsed into such a vector. Units
+propagate through an expression bottom-up: multiplication and division add
+and subtract the vectors, integer powers scale them, the square root
+halves them. Addition and subtraction require equal units; transcendental
+functions (exponential, logarithm, trigonometric functions) require a
+dimensionless argument and return a dimensionless value. Keijzer and Babovic
+[<a id="x11-127001"></a><a href="bibliography.html#cite.0@keijzer:1999:dimension">89</a>] proposed to make genetic programming dimensionally aware in this
+way. <span class="ec-lmtt-10x-x-109">eqdisco </span>counts the violations of an expression (incompatible sums,
+dimensional arguments of transcendental functions, an output unit that differs
+from the unit of the target) and adds a penalty proportional to their
+number, scaled by the variance of the target and <span class="ec-lmtt-10x-x-109">constraint_weight</span>.
+Fitted constants may carry any unit, as the gravitational constant or
+the Boltzmann constant do, so a constant never causes a violation by
+itself.
+</p><!-- l. 34 --><p class="indent">   The <span class="ec-lmri-10x-x-109">Buckingham </span><!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+<span class="ec-lmri-10x-x-109">theorem </span>[<a id="x11-127002"></a><a href="bibliography.html#cite.0@buckingham:1914">90</a>] states that a physically meaningful relation between
+<!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> quantities whose
+units span <!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>
+independent dimensions can be written as a relation between
+<!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>r</mi></mrow></math>
+dimensionless products of them. The exponents of these products form a basis of the null
+space of the <!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-bin" stretchy="false">×</mo><mi>n</mi></mrow></math>
+dimension matrix; <span class="ec-lmtt-10x-x-109">eqdisco </span>computes a basis with small integer
+or half-integer exponents. Replacing the variables by the
+<!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+groups before the search reduces the number of inputs and guarantees
+dimensional consistency; it is the first step of AI Feynman [<a id="x11-127003"></a><a href="bibliography.html#cite.0@udrescu:2020:feynman">7</a>].
+                                                                     
+
+                                                                     
+</p><!-- l. 36 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.2   </span> <a id="x11-1280009.2.2"></a>Shape constraints</h4>
+<!-- l. 38 --><p class="noindent">A shape constraint states that the model, or one of its
+derivatives, has a sign on a domain: increasing in a variable
+(<!-- l. 38 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">∂f</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math>), decreasing,
+convex (<!-- l. 38 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>∂</mi></mrow><mrow><mn>2</mn></mrow></msup><mi>f</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msubsup><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-rel" stretchy="false">≥</mo><mn>0</mn></mrow></math>),
+concave, or bounded between two values. Kronberger et al. [<a id="x11-128001"></a><a href="bibliography.html#cite.0@kronberger:2022:shape">91</a>] showed that such
+constraints improve the extrapolation of symbolic regression models considerably,
+because they rule out the oscillations and turns that fit the data but not
+the physics. The derivatives are obtained symbolically by SymPy and
+converted back into expressions. Their sign is checked in two ways: by
+<span class="ec-lmri-10x-x-109">sampling </span>the domain on a grid or at random points, which is fast but can
+miss a short violation, or by <span class="ec-lmri-10x-x-109">interval arithmetic </span>(section <a href="02-expressions-search-spaces-and-parameters.html#x4-210002.2.4">2.2.4</a>), which
+bounds the derivative over the whole domain and is conservative but never
+misses one. The violation is the share of sampled points (or the extent
+of the interval) on the wrong side, and it is added to the loss with the
+weight <span class="ec-lmtt-10x-x-109">constraint_weight</span>. The domain can, and usually should, extend
+beyond the range of the data, since that is where the constraint has an
+effect.
+</p><!-- l. 40 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">9.2.3   </span> <a id="x11-1290009.2.3"></a>Separability and symmetries</h4>
+<!-- l. 42 --><p class="noindent">Many physical laws are separable or invariant:
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>h</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> or
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mi>h</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, or
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+depends on two variables only through their difference or their ratio.
+Udrescu and Tegmark [<a id="x11-129001"></a><a href="bibliography.html#cite.0@udrescu:2020:feynman">7</a>] detect these properties by fitting a neural
+network to the data and probing it, and use them to split a problem into
+smaller ones. <span class="ec-lmtt-10x-x-109">eqdisco </span>fits a smooth multilayer perceptron surrogate
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover></math> and
+tests:
+                                                                     
+
+                                                                     
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">additive separability</span> </dt><dd class="description">
+<!-- l. 45 --><p class="noindent"> of a group of variables <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi></math>
+     from the rest <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math>:
+     the mixed differences <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><msub><mrow><mi>′</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><msub><mrow><mi>′</mi></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><msub><mrow><mi>′</mi></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><msub><mrow><mi>′</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     vanish for random pairs of samples;
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">multiplicative separability</span> </dt><dd class="description">
+<!-- l. 46 --><p class="noindent"> the same test on <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math>;
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">translational symmetry</span> </dt><dd class="description">
+<!-- l. 47 --><p class="noindent"> of a pair <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>:
+     <!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover></math>
+     changes little when both are shifted by the same amount;
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">scaling symmetry</span> </dt><dd class="description">
+<!-- l. 48 --><p class="noindent"> of a pair: <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">^</mo></mover></math>
+     changes little when both are multiplied by the same factor.</p></dd></dl>
+<!-- l. 51 --><p class="indent">   The changes are compared with a reference, the change caused by shifting one
+variable alone. A pairwise additive interaction matrix summarizes which variables
+interact, and <span class="ec-lmtt-10x-x-109">suggest_structure </span>turns the passed tests into suggestions such as
+“<!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> depends
+on <!-- l. 51 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>”.
+The tests are only as good as the surrogate, so they need enough data to fit it
+well.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web18x.svg"/><a id="x11-129002r1"></a><a id="x11-129003r1"></a><a id="x11-129004r2"></a><a id="x11-129005r3"></a><a id="x11-129006r4"></a>
+</p><div class="box summarybox">
+<!-- l. 63 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Domain knowledge</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Units propagate through expressions; inconsistent sums, dimensional
+     arguments of transcendental functions and wrong output units are
+     penalized; constants may carry any unit.
+     </li>
+<li class="itemize">The Buckingham <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+     theorem reduces <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+     variables in <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math>
+     dimensions to <!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>r</mi></mrow></math>
+     dimensionless groups.
+     </li>
+<li class="itemize">Shape  constraints  (monotonicity,  convexity,  bounds)  on  a  domain
+     beyond the data are checked by sampling or by interval arithmetic and
+     penalized (algorithm <a href="#x11-129002r1">9.1</a>).
+     </li>
+<li class="itemize">Separability and translational or scaling symmetries are tested on a
+     neural surrogate and suggest a simpler problem.</li></ul>
+</div>
+<!-- l. 72 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.3   </span> <a id="x11-1300009.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmtk-10x-x-109">SymbolicRegressor(..., units=None, constraints=None,
+constraint_weight=10.0)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">units</span> </dt><dd class="description">
+<!-- l. 76 --><p class="noindent"> a dictionary from variable names (and <span class="ec-lmtt-10x-x-109">"__target__"</span>) to unit strings
+     such as <span class="ec-lmtt-10x-x-109">"m"</span>, <span class="ec-lmtt-10x-x-109">"kg*m/s^2"</span>, <span class="ec-lmtt-10x-x-109">"1"</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">constraints</span> </dt><dd class="description">
+<!-- l. 77 --><p class="noindent">   a     list     of     <span class="ec-lmtt-10x-x-109">knowledge.ShapeConstraint(kind, variable,
+     domain, lower, upper) </span>with <span class="ec-lmtt-10x-x-109">kind </span>in <span class="ec-lmtt-10x-x-109">"increasing"</span>, <span class="ec-lmtt-10x-x-109">"decreasing"</span>,
+     <span class="ec-lmtt-10x-x-109">"convex"</span>, <span class="ec-lmtt-10x-x-109">"concave"</span>, <span class="ec-lmtt-10x-x-109">"bounded"</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 78 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">knowledge.parse_unit</span>, <span class="ec-lmtt-10x-x-109">knowledge.check_units(model, units)</span>,
+     <span class="ec-lmtt-10x-x-109">knowledge.unit_violations</span>,    <span class="ec-lmtt-10x-x-109">knowledge.buckingham_pi(units,
+     target)</span>,                            <span class="ec-lmtt-10x-x-109">knowledge.dimensionless_features</span>;
+     <span class="ec-lmtt-10x-x-109">knowledge.check_constraints(model, constraints, method)</span>,
+     <span class="ec-lmtt-10x-x-109">knowledge.constraint_violation</span>;      <span class="ec-lmtt-10x-x-109">knowledge.fit_surrogate</span>,
+     <span class="ec-lmtt-10x-x-109">knowledge.separability</span>,           <span class="ec-lmtt-10x-x-109">knowledge.interaction_matrix</span>,
+     <span class="ec-lmtt-10x-x-109">knowledge.symmetry_tests</span>,         <span class="ec-lmtt-10x-x-109">knowledge.suggest_structure</span>;
+     <span class="ec-lmtt-10x-x-109">viz.plot_interaction_matrix</span>.</p></dd></dl>
+</div>
+<!-- l. 82 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">9.4   </span> <a id="x11-1310009.4"></a>Examples</h3>
+<!-- l. 84 --><p class="noindent"><span class="paragraphHead"><a id="x11-132000"></a><span class="ec-lmbx-10x-x-109">Units.</span></span>
+   The thin-lens equation of the Feynman collection,
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>d</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>n</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with
+distances <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>d</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>
+in metres and a dimensionless refractive index
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>, is
+sampled at 60 points with 5% noise. Five searches without and five with units are
+compared:
+</p>
+<!-- l. 86 --><pre class="lstinputlisting" id="listing-32"><span class="label"><a id="x11-132002r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x11-132003r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">use</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x11-132004r30"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">res[use] = [</span> 
+</span><span class="label"><a id="x11-132005r31"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">eq.SymbolicRegressor(population_size=200, generations=20, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">square</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">units=prob.units</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">use</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">else</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">None</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x11-132006r32"></a></span><span style="color:#000000">                             <span class="ec-lmtt-9">feature_names=prob.feature_names, random_state=s).fit(prob.X_train, prob.y_train)</span> 
+</span><span class="label"><a id="x11-132007r33"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(5)</span></span> 
+<span class="label"><a id="x11-132008r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x11-132009r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">use, rr</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">res.items():</span> 
+</span><span class="label"><a id="x11-132010r36"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">ok = [check_units(r.equation_, prob.units)[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">consistent</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rr]</span> 
+</span><span class="label"><a id="x11-132011r37"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">units</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">if</span></span><span style="color:#000000"> <span class="ec-lmtt-9">use</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">else</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">no</span></span><span style="color:#008662"> <span class="ec-lmtt-9">units"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">consistent</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">sum</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ok</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">of</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ok</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">e.g."</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rr[0].equation_)</span></span>
+   </pre>
+<!-- l. 88 --><p class="indent">   None of the five equations found without units is dimensionally consistent; a typical one
+adds the index <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+to the distance <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msub></math>.
+With units, three of the five are consistent, and the first of them,
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.00624</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.9965</mn><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>n</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>d</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>d</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, is
+the lens equation itself (fig. <a href="#x11-132014r2">9.2</a>). The unit penalty is a soft constraint, so some
+runs still return inconsistent equations; the parameter study shows that
+the share of consistent equations in four runs is 0 without the penalty
+and 0.75, 0.5 and 0.75 with weights 0.1, 1 and 10, so the weight matters
+less than the presence of the penalty. The second part of the example
+computes the Buckingham group of a pendulum from the units of its period
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>, length
+<!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>l</mi></math> and gravitational
+acceleration <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi></math>: the
+single group is <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Π</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>T</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>g</mi></mrow><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup><msup><mrow><mi>l</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup></mrow></math>, and
+the law <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><mi>π</mi><msqrt><mrow><mi>l</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>g</mi></mrow></msqrt></mrow></math> reduces to
+the statement that <!-- l. 88 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+is constant.
+</p>
+<figure class="figure">
+<!-- l. 90 --><p class="noindent"><img alt="Figure 9.2" class="exfig" src="figures/08_knowledge/plot_29_units_1.png"/> <a id="x11-132014r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.2.  </span></span><span class="content"><span class="ec-lmr-10">Searches  with  and  without  units  for  the  thin-lens  equation.
+Left:  test  error  against  size  of  the  selected  equations;  circled  equations  are
+dimensionally consistent. Right: periods of pendulums of different lengths against</span>
+<!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>g</mi></mrow></math><span class="ec-lmr-10">;
+the Buckingham group </span><!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Π</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>T</mi><msqrt><mrow><mi>g</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>l</mi></mrow></msqrt></mrow></math>
+<span class="ec-lmr-10">equals </span><!-- l. 90 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>π</mi></mrow></math>
+<span class="ec-lmr-10">for all of them.</span> </span></figcaption><!-- tex4ht:label?: x11-132014r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/08_knowledge/plot_29_units.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_knowledge/plot_29_units.html" target="_blank" rel="noopener">Example <code>plot_29_units.py</code> in the gallery</a></p></figure>
+<!-- l. 92 --><p class="noindent"><span class="paragraphHead"><a id="x11-133000"></a><span class="ec-lmbx-10x-x-109">Shape constraints and extrapolation.</span></span>
+   Fifteen measurements of a heat-transfer coefficient follow a power law
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>120</mn><msup><mrow><mi>F</mi></mrow><mrow><mn>0.6</mn></mrow></msup></mrow></math>
+with 5% noise in a narrow range of flow rates,
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>F</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>3</mn></mrow></math>; the
+model will be used between 0.1 and 8. One search is unconstrained, the other requires
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>h</mi></math> to be increasing
+and concave in <!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+on <!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0.1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>8</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>:
+</p>
+<!-- l. 94 --><pre class="lstinputlisting" id="listing-33"><span class="label"><a id="x11-133002r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">kw</span></span><span style="color:#000000"> <span class="ec-lmtt-9">=</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">dict</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">population_size</span></span><span style="color:#000000"><span class="ec-lmtt-9">=300,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">square</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">F</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x11-133003r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">free</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(random_state=1, **kw).fit(X, h)</span> 
+</span><span class="label"><a id="x11-133004r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">safe</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(constraints=cons, constraint_weight=500.0, random_state=1, **kw).fit(X, h)</span> 
+</span><span class="label"><a id="x11-133005r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">((</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">free</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">free), (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">constrained</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">safe)):</span> 
+</span><span class="label"><a id="x11-133006r34"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">name</span></span><span style="color:#008662"><span class="ec-lmtt-9">:12</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{m.equation_}   violations on [0.1, 8]:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">check_constraints(m.equation_, cons, method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sampling</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 96 --><p class="indent">   Inside the range of the data the two models agree; outside they differ
+(fig. <a href="#x11-133009r3">9.3</a>). The unconstrained model is concave at only 12.5% of the sampled
+points of the use domain and grows almost linearly beyond the data. The
+constrained model is increasing everywhere and concave at all but 0.4% of the
+points; it saturates beyond the data, below the true power law but with the right
+qualitative shape. A constraint guarantees the shape, not the values: with fifteen
+points in a narrow range, no method can know how fast the coefficient grows at
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn></mrow></math>.
+Repeated over six seeds, three of the unconstrained models but none of the
+constrained ones violate a constraint at more than 5% of the points.
+</p>
+<figure class="figure">
+<!-- l. 98 --><p class="noindent"><img alt="Figure 9.3" class="exfig" src="figures/08_knowledge/plot_30_shape_constraints_1.png"/> <a id="x11-133009r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.3.  </span></span><span class="content"><span class="ec-lmr-10">Shape  constraints  and  extrapolation.  Fifteen  measurements  (gray
+points) in the shaded range, the true power law (dotted), and the models found
+without constraints (vermilion) and with the constraints increasing and concave on</span>
+<!-- l. 98 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0.1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>8</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+<span class="ec-lmr-10">(blue).</span> </span></figcaption><!-- tex4ht:label?: x11-133009r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/08_knowledge/plot_30_shape_constraints.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_knowledge/plot_30_shape_constraints.html" target="_blank" rel="noopener">Example <code>plot_30_shape_constraints.py</code> in the gallery</a></p></figure>
+<!-- l. 100 --><p class="noindent"><span class="paragraphHead"><a id="x11-134000"></a><span class="ec-lmbx-10x-x-109">Symmetries.</span></span>
+   The center of mass of two bodies,
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub><msub><mrow><mi>r</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+(Feynman I.18.4), is sampled at 800 points, a surrogate network is fitted, and the
+symmetry tests are run on all pairs of variables:
+</p>
+<!-- l. 102 --><pre class="lstinputlisting" id="listing-34"><span class="label"><a id="x11-134002r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= fit_surrogate(prob.X_train, prob.y_train, random_state=0)</span> 
+</span><span class="label"><a id="x11-134003r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">M</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= interaction_matrix(f, prob.X_train)</span> 
+</span><span class="label"><a id="x11-134004r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= symmetry_tests(f, prob.X_train, names)</span> 
+</span><span class="label"><a id="x11-134005r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(4)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x11-134006r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">line</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">suggest_structure(f, prob.X_train, names, tol=0.03):</span> 
+</span><span class="label"><a id="x11-134007r31"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">line</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 104 --><p class="indent">   Scaling <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+and <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+together changes the surrogate by 0.6% on average, less than a
+third of the change caused by shifting one variable alone (2.1%);
+every other pair changes it by 7 to 37%. The test suggests that
+<!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> depends on the
+masses only through <!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>,
+which is correct and reduces the problem from four variables to
+three (fig. <a href="#x11-134010r4">9.4</a>). The test depends on the quality of the surrogate:
+with 100, 200, 400 and 800 samples the error of the scaling test for
+<!-- l. 104 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is
+1.4%, 0.7%, 0.5% and 0.6%.
+</p>
+<figure class="figure">
+<!-- l. 106 --><p class="noindent"><img alt="Figure 9.4" class="exfig" src="figures/08_knowledge/plot_31_symmetry_1.png"/> <a id="x11-134010r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 9.4.  </span></span><span class="content"><span class="ec-lmr-10">Symmetry  tests  on  a  neural  surrogate  of  the  center  of  mass.
+Left:  additive  interaction  of  the  variable  pairs.  Right:  relative  change  of  the
+surrogate under joint scaling and joint translation of each pair, compared with
+the change caused by one variable alone (black marks); only the joint scaling of</span>
+<!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+<span class="ec-lmr-10">and</span>
+<!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+<span class="ec-lmr-10">falls below the reference.</span> </span></figcaption><!-- tex4ht:label?: x11-134010r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/08_knowledge/plot_31_symmetry.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/08_knowledge/plot_31_symmetry.html" target="_blank" rel="noopener">Example <code>plot_31_symmetry.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">9.5   </span> <a id="x11-1350009.5"></a>Further reading</h3>
+<!-- l. 110 --><p class="noindent">Keijzer and Babovic [<a id="x11-135001"></a><a href="bibliography.html#cite.0@keijzer:1999:dimension">89</a>] introduced dimensionally aware genetic programming;
+Buckingham [<a id="x11-135002"></a><a href="bibliography.html#cite.0@buckingham:1914">90</a>] stated the theorem of dimensionless groups. Kronberger et
+al. [<a id="x11-135003"></a><a href="bibliography.html#cite.0@kronberger:2022:shape">91</a>] develop shape-constrained symbolic regression with interval arithmetic
+and compare it with sampling; Moore, Kearfott and Cloud [<a id="x11-135004"></a><a href="bibliography.html#cite.0@moore:2009:interval">33</a>] explain the
+interval methods. Udrescu and Tegmark [<a id="x11-135005"></a><a href="bibliography.html#cite.0@udrescu:2020:feynman">7</a>] combine dimensional analysis, neural
+surrogates and symmetry tests in AI Feynman and provide the Feynman
+equations used as benchmarks throughout this book. Cranmer et al. [<a id="x11-135006"></a><a href="bibliography.html#cite.0@cranmer:2020:inductive">92</a>]
+build inductive biases into neural networks and distill them into symbolic
+models.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch9.html"></a> </p>
+<nav class='pager'><a class='prev' href='08-beyond-regression-classifiers-and-projections.html'><small>Previous</small>Beyond regression: classifiers and projections</a><a class='next' href='10-analysis-of-discovered-models.html'><small>Next</small>Analysis of discovered models</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x11-1250009.1'>9.1 Problem and idea</a></li><li><a href='#x11-1260009.2'>9.2 Theory</a></li><li><a href='#x11-1300009.3'>9.3 Using it in eqdisco</a></li><li><a href='#x11-1310009.4'>9.4 Examples</a></li><li><a href='#x11-1350009.5'>9.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

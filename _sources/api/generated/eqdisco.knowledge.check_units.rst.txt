@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.check\_units
+==============================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: check_units
+
+.. include:: eqdisco.knowledge.check_units.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_sobol
+=======================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_sobol
+
+.. include:: eqdisco.viz.plot_sobol.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

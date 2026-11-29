@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.make\_regression\_problem
+==========================================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: make_regression_problem
+
+.. include:: eqdisco.datasets.make_regression_problem.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

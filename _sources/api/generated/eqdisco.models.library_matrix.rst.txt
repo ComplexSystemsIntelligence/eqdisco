@@ -1,0 +1,12 @@
+﻿eqdisco.models.library\_matrix
+==============================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: library_matrix
+
+.. include:: eqdisco.models.library_matrix.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.description\_length
+===================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: description_length
+
+.. include:: eqdisco.fitness.description_length.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

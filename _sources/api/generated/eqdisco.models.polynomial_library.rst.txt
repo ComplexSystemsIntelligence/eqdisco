@@ -1,0 +1,12 @@
+﻿eqdisco.models.polynomial\_library
+==================================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: polynomial_library
+
+.. include:: eqdisco.models.polynomial_library.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

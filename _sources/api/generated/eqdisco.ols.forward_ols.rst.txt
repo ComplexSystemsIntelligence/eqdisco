@@ -1,0 +1,12 @@
+﻿eqdisco.ols.forward\_ols
+========================
+
+.. currentmodule:: eqdisco.ols
+
+.. autofunction:: forward_ols
+
+.. include:: eqdisco.ols.forward_ols.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

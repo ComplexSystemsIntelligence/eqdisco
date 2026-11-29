@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_err\_path
+===========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_err_path
+
+.. include:: eqdisco.viz.plot_err_path.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

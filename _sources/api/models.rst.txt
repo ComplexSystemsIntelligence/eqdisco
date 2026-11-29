@@ -1,0 +1,48 @@
+Estimators
+==========
+
+.. currentmodule:: eqdisco.models
+
+.. automodule:: eqdisco.models
+   :no-members:
+
+All search methods with the scikit-learn API.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   SymbolicRegressor
+   SymbolicClassifier
+   MultiGeneRegressor
+   GPOLSRegressor
+   SymbolicTransformer
+   Genes
+   CooperativeOLSRegressor
+   SparseRegressor
+   FFXRegressor
+   ExhaustiveRegressor
+   BayesianSymbolicRegressor
+   GrammarCERegressor
+   LLMGuidedRegressor
+   SymbolicEnsemble
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   logistic_scaling
+   split_terms
+   polynomial_library
+   function_library
+   hinge_library
+   make_library
+   library_matrix
+   stlsq
+   enumerate_expressions

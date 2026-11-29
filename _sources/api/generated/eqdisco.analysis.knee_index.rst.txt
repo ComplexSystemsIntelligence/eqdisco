@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.knee\_index
+============================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: knee_index
+
+.. include:: eqdisco.analysis.knee_index.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

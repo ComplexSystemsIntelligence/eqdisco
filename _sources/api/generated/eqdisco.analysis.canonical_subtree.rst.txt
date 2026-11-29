@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.canonical\_subtree
+===================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: canonical_subtree
+
+.. include:: eqdisco.analysis.canonical_subtree.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

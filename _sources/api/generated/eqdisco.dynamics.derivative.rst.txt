@@ -1,0 +1,12 @@
+﻿eqdisco.dynamics.derivative
+===========================
+
+.. currentmodule:: eqdisco.dynamics
+
+.. autofunction:: derivative
+
+.. include:: eqdisco.dynamics.derivative.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

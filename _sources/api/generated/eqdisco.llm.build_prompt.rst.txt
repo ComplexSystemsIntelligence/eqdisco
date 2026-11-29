@@ -1,0 +1,12 @@
+﻿eqdisco.llm.build\_prompt
+=========================
+
+.. currentmodule:: eqdisco.llm
+
+.. autofunction:: build_prompt
+
+.. include:: eqdisco.llm.build_prompt.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.learning\_curve
+================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: learning_curve
+
+.. include:: eqdisco.analysis.learning_curve.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

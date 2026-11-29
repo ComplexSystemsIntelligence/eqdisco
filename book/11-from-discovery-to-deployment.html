@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>11 From discovery to deployment · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/11-from-discovery-to-deployment.html" />
+<meta property="og:title" content="11 From discovery to deployment · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/11-from-discovery-to-deployment.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li class='current'><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 11</span><br/><a id="x13-15500011"></a>From discovery to deployment</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   A discovered equation becomes useful when it runs where decisions are made:
+in a control system, a spreadsheet, a data platform or a report. This chapter
+covers the last steps of the workflow. It shows how equations are exported as
+source code and as PMML documents that compute exactly what the
+search evaluated, how they are versioned, documented and tracked, and
+how a deployed equation is monitored for changes in the process that
+would make it invalid. It ends with the benchmark tools that compare
+methods on problems with known solutions and with a one-page report of a
+search.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">11.1   </span> <a id="x13-15600011.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Machine learning systems accumulate technical debt: the model is a small part of
+a larger system of data pipelines, configuration, monitoring and serving, and
+most failures happen outside the model [<a id="x13-156001"></a><a href="bibliography.html#cite.0@sculley:2015:debt">104</a>]. MLOps applies the practices of
+software operations to these systems, with versioned models, reproducible
+training, automated deployment and continuous monitoring [<a id="x13-156002"></a><a href="bibliography.html#cite.0@kreuzberger:2023:mlops">105</a>]. A discovered
+equation simplifies several of these steps, because it is small, readable and needs
+no runtime library, but it does not remove them: an equation trained on last
+year’s operating range is as invalid as a neural network when the process moves,
+and an equation copied by hand into a control system can be copied
+wrongly.
+</p><!-- l. 10 --><p class="indent"> <span class="ec-lmtt-10x-x-109">eqdisco </span>provides the steps that an equation needs (fig. <a href="#x13-156003r1">11.1</a>): code
+generation and PMML export that preserve the protected operators of the
+search, a file-based registry with data fingerprints and stages, model cards that
+state the intended use and the validity domain, a run tracker with an optional
+MLflow back end, and a drift monitor that compares new data with the training
+data.
+</p>
+<figure class="figure">
+<!-- l. 13 --><p class="noindent"><img alt="Figure 11.1" src="main_web21x.svg"/>
+<a id="x13-156003r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.1. </span></span><span class="content"><span class="ec-lmr-10">The life cycle of a deployed equation. The selected model is exported,
+registered with its data fingerprint and model card, deployed, and monitored; a
+drift alarm triggers a new search on recent data.</span>
+</span></figcaption><!-- tex4ht:label?: x13-156003r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">11.2   </span> <a id="x13-15700011.2"></a>Theory</h3>
+<!-- l. 29 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">11.2.1   </span> <a id="x13-15800011.2.1"></a>Export</h4>
+<!-- l. 31 --><p class="noindent">The code generators translate the prefix sequence of an equation into the
+expression syntax of the target language, with parentheses placed by
+operator precedence and the protected primitives written as small helper
+functions (<span class="ec-lmtt-10x-x-109">pdiv</span>, <span class="ec-lmtt-10x-x-109">plog</span>, …) or inline conditionals in Excel. By default the
+generated code computes exactly what <span class="ec-lmtt-10x-x-109">Equation.predict </span>computes,
+including the protected values; with <span class="ec-lmtt-10x-x-109">protected=False </span>it writes the plain
+textbook formula, which is easier to read but undefined where a protected
+operator acts. Python (scalar or NumPy), C, MATLAB, Julia, Excel
+formulas with cell references and LaTeX are available; JSON stores an
+equation with its parameters, feature names and metadata and restores it
+exactly.
+</p><!-- l. 33 --><p class="indent">   The Predictive Model Markup Language (PMML) is an XML standard for
+exchanging models between analytics systems [<a id="x13-158001"></a><a href="bibliography.html#cite.0@guazzelli:2009:pmml">106</a>]. <span class="ec-lmtt-10x-x-109">eqdisco </span>writes an
+equation as a <span class="ec-lmtt-10x-x-109">DerivedField </span>of the transformation dictionary, built from
+nested <span class="ec-lmtt-10x-x-109">Apply </span>elements of PMML’s built-in functions, and uses it in a
+regression model with coefficient one. PMML has no protected division or
+logarithm, so the PMML document computes the plain formula; whether the
+equation needs its protection on the operating range can be checked, as
+in section <a href="#x13-16600011.4">11.4</a>, by comparing the plain and the protected code on the
+data.
+</p><!-- l. 35 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">11.2.2   </span> <a id="x13-15900011.2.2"></a>Registry, model cards and tracking</h4>
+<!-- l. 37 --><p class="noindent">The registry stores every version of a named equation as a JSON file together
+with a record: the metrics, the SHA-256 fingerprint of the training data, the
+                                                                     
+
+                                                                     
+range of every input (the validity domain), the software environment, free tags,
+and a stage (none, staging, production, archived). Versions can be listed,
+compared, promoted and loaded by stage, so that a deployment refers to “the
+production version of the quality sensor” rather than to a file. A <span class="ec-lmri-10x-x-109">model
+card </span>[<a id="x13-159001"></a><a href="bibliography.html#cite.0@mitchell:2019:cards">107</a>] documents an equation for its users: the formula, the method,
+the intended use and known limitations, the performance metrics, the
+validation results, the validity domain, and the prior knowledge used;
+it is written as Markdown, HTML or JSON. The run tracker appends
+the parameters, metrics and equations of every search to a JSON-lines
+file and, if MLflow [<a id="x13-159002"></a><a href="bibliography.html#cite.0@zaharia:2018:mlflow">108</a>] is installed, logs them to its tracking server as
+well.
+</p><!-- l. 39 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">11.2.3   </span> <a id="x13-16000011.2.3"></a>Drift monitoring</h4>
+<!-- l. 41 --><p class="noindent">A deployed equation becomes invalid when the inputs move outside the region it
+was trained on, or when the relation between inputs and output changes [<a id="x13-160001"></a><a href="bibliography.html#cite.0@gama:2014:drift">109</a>].
+The <span class="ec-lmtt-10x-x-109">DriftMonitor </span>compares each new batch of data with the training data in
+three ways.
+</p>
+<!-- l. 43 --><p class="noindent"><span class="paragraphHead"><a id="x13-161000"></a><span class="ec-lmbx-10x-x-109">Input distributions.</span></span>
+   For every input used by the equation, the <span class="ec-lmri-10x-x-109">population stability index </span>compares the
+shares <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>p</mi></mrow><mrow><mi>b</mi></mrow></msub></math> and
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>q</mi></mrow><mrow><mi>b</mi></mrow></msub></math> of the reference and the
+new samples in bins <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+defined by the deciles of the reference, </p><table class="equation"><tr><td>
+<!-- l. 44 --><p class="indent">
+</p><!-- l. 44 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x13-161001r1"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>PSI</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>b</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>B</mi></mrow></munderover><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>q</mi></mrow><mrow>
+<mi>b</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>p</mi></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mfrac><mrow><msub><mrow><mi>q</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow>
+<mrow><msub><mrow><mi>p</mi></mrow><mrow><mi>b</mi></mrow></msub></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(11.1)</td></tr></table>
+<!-- l. 48 --><p class="indent">   and a two-sample Kolmogorov–Smirnov test is reported
+alongside. The customary thresholds 0.1 (moderate shift) and 0.25
+(major shift) ignore the sample sizes. For two samples of sizes
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> and
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi></math> from
+the same distribution, a second-order expansion of the logarithm shows that
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>PSI</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>N</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>M</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is asymptotically
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>χ</mi></mrow><mrow><mn>2</mn></mrow></msup></math>-distributed
+with <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>
+degrees of freedom [<a id="x13-161002"></a><a href="bibliography.html#cite.0@yurdakul:2020:psi">110</a>]; with 300 reference and 100 new samples in ten
+bins, the 95% point of the PSI is 0.23, so the rule of thumb would raise
+false alarms on small batches. <span class="ec-lmtt-10x-x-109">eqdisco </span>therefore uses the larger of the
+customary threshold and the 95% (warning) or 99% (retraining) point of this
+distribution.
+</p>
+<!-- l. 50 --><p class="noindent"><span class="paragraphHead"><a id="x13-162000"></a><span class="ec-lmbx-10x-x-109">Extrapolation.</span></span>
+   The share of new samples outside the box of the training ranges measures
+how much the equation is asked to extrapolate.
+</p>
+<!-- l. 52 --><p class="noindent"><span class="paragraphHead"><a id="x13-163000"></a><span class="ec-lmbx-10x-x-109">Residuals.</span></span>
+   When the output is measured, the residuals of the equation are standardized by
+the reference residual spread, and the Page–Hinkley test [<a id="x13-163001"></a><a href="bibliography.html#cite.0@page:1954">111</a>, <a id="x13-163002"></a><a href="bibliography.html#cite.0@hinkley:1971">112</a>] accumulates
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mi>t</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>t</mi></mrow></msub> <mrow><mo fence="true" form="prefix"> (</mo><mrow><mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>z</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow> <mo class="MathClass-bin" stretchy="false">−</mo> <mi>𝔼</mi> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>Z</mi></mrow><mo fence="true" form="postfix">|</mo></mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mi>δ</mi></mrow><mo fence="true" form="postfix">)</mo></mrow></mrow></math>, where
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝔼</mi> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>Z</mi></mrow><mo fence="true" form="postfix">|</mo></mrow> <mo class="MathClass-rel" stretchy="false">=</mo> <msqrt><mrow><mn>2</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>π</mi></mrow></msqrt></mrow></math> for standard normal
+residuals and <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+is the tolerated drift; it raises an alarm when
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>m</mi></mrow><mrow><mi>t</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mi>i</mi><mo class="MathClass-rel" stretchy="false">≤</mo><mi>t</mi></mrow></msub><msub><mrow><mi>m</mi></mrow><mrow><mi>i</mi></mrow></msub></mrow></math> exceeds the
+threshold <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>.
+                                                                     
+
+                                                                     
+A small <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>
+detects a change quickly but also raises false alarms; a large one is safe but
+slow.
+</p><!-- l. 54 --><p class="indent">   The monitor combines these signals into the status <span class="ec-lmri-10x-x-109">ok</span>, <span class="ec-lmri-10x-x-109">warning </span>or <span class="ec-lmri-10x-x-109">retrain</span>
+with the reasons spelled out.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web22x.svg"/><a id="x13-163003r1"></a><a id="x13-163004r1"></a><a id="x13-163005r2"></a><a id="x13-163006r3"></a><a id="x13-163007r4"></a>
+</p><!-- l. 66 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">11.2.4   </span> <a id="x13-16400011.2.4"></a>Benchmarks</h4>
+<!-- l. 68 --><p class="noindent">Comparing methods requires problems with known solutions and a criterion for
+success. The SRBench study [<a id="x13-164001"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>] counts a run as an exact solution when the
+difference between the found and the true equation simplifies to a constant, or
+their ratio to a nonzero constant, after the constants of the found equation have
+been rounded. <span class="ec-lmtt-10x-x-109">eqdisco </span>implements this criterion with SymPy. Because symbolic
+simplification of large expressions can take minutes, a cheap numerical screen
+runs first: if neither the difference nor the ratio is nearly constant on sample
+points, the symbolic test is skipped. Since every equation of <span class="ec-lmtt-10x-x-109">eqdisco</span>
+carries the parameters of linear scaling, an optional relaxation also accepts
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></mrow></math> for the
+true <!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>f</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">∗</mo></mrow></msup></math>,
+tested numerically and reported separately. <span class="ec-lmtt-10x-x-109">run_benchmark </span>runs a dictionary of
+estimators on named problems with several seeds and records the test
+                                                                     
+
+                                                                     
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>, the
+size, the time and the solution flag; <span class="ec-lmtt-10x-x-109">summarize </span>reports medians and solution
+rates.
+</p>
+<div class="box summarybox">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: From discovery to deployment</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">Code generators for Python, NumPy, C, MATLAB, Julia, Excel and
+     LaTeX  reproduce  the  protected  operators;  PMML  4.4  uses  plain
+     built-in functions.
+     </li>
+<li class="itemize">The  registry  versions  equations  with  data  fingerprints,  validity
+     domains, environments and stages; model cards document intended
+     use, performance and limits; runs are tracked locally or in MLflow.
+     </li>
+<li class="itemize">The  drift  monitor  (algorithm <a href="#x13-163003r1">11.1</a>)  checks  input  distributions  by
+     PSI  with  sample-size-aware  thresholds  and  KS  tests,  the  share  of
+     extrapolated samples, and the residuals by the Page–Hinkley test.
+     </li>
+<li class="itemize">Benchmarks  use  the  SRBench  solution  criterion,  with  a  numerical
+     screen before symbolic simplification and an optional affine relaxation.</li></ul>
+</div>
+<!-- l. 79 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.3   </span> <a id="x13-16500011.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmtk-10x-x-109">export.to_code(model, lang="python", name="f", protected=True)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Languages</span> </dt><dd class="description">
+<!-- l. 83 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">to_python(model, numpy=False)</span>,
+     <span class="ec-lmtt-10x-x-109">to_numpy_function</span>, <span class="ec-lmtt-10x-x-109">to_c</span>, <span class="ec-lmtt-10x-x-109">to_matlab</span>, <span class="ec-lmtt-10x-x-109">to_julia</span>, <span class="ec-lmtt-10x-x-109">to_excel(model,
+     cells)</span>,  <span class="ec-lmtt-10x-x-109">to_latex(model, lhs)</span>,  <span class="ec-lmtt-10x-x-109">to_pmml(model, path, target)</span>;
+     <span class="ec-lmtt-10x-x-109">Equation.to_json</span>, <span class="ec-lmtt-10x-x-109">Equation.from_json</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Registry</span> </dt><dd class="description">
+<!-- l. 84 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">mlops.ModelRegistry(root) </span>with <span class="ec-lmtt-10x-x-109">register(name, equation, X,
+     y, metrics, tags)</span>,                 <span class="ec-lmtt-10x-x-109">promote(name, version, stage)</span>,
+     <span class="ec-lmtt-10x-x-109">load(name, version | stage)</span>, <span class="ec-lmtt-10x-x-109">list()</span>, <span class="ec-lmtt-10x-x-109">compare(name)</span>, <span class="ec-lmtt-10x-x-109">record</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Documentation and tracking</span> </dt><dd class="description">
+<!-- l. 85 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">mlops.ModelCard(equation, name, intended_use,
+     limitations, X, y, validation)</span>
+     with <span class="ec-lmtt-10x-x-109">to_markdown</span>, <span class="ec-lmtt-10x-x-109">to_html</span>, <span class="ec-lmtt-10x-x-109">save</span>; <span class="ec-lmtt-10x-x-109">mlops.RunTracker(directory,
+     mlflow)</span>; <span class="ec-lmtt-10x-x-109">mlops.fingerprint</span>, <span class="ec-lmtt-10x-x-109">mlops.environment_info</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Monitoring</span> </dt><dd class="description">
+<!-- l. 86 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">mlops.DriftMonitor(equation, X_ref, y_ref, psi_warning,
+     psi_retrain, domain_tolerance, ph_delta, ph_lambda,
+     sample_size_correction=True) </span>with  <span class="ec-lmtt-10x-x-109">check(X_new, y_new) </span>and
+     <span class="ec-lmtt-10x-x-109">page_hinkley(residuals)</span>;   <span class="ec-lmtt-10x-x-109">mlops.population_stability_index</span>,
+     <span class="ec-lmtt-10x-x-109">mlops.psi_critical_value</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Benchmarks and reports</span> </dt><dd class="description">
+<!-- l. 87 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">benchmarks.run_benchmark(estimators, problems, n_runs,
+     noise)</span>,                                                 <span class="ec-lmtt-10x-x-109">benchmarks.summarize</span>,
+     <span class="ec-lmtt-10x-x-109">benchmarks.is_symbolic_solution(found, truth, X, affine)</span>;
+     <span class="ec-lmtt-10x-x-109">viz.plot_benchmark</span>,     <span class="ec-lmtt-10x-x-109">viz.plot_drift</span>,     <span class="ec-lmtt-10x-x-109">viz.plot_dashboard</span>;
+     <span class="ec-lmtt-10x-x-109">interactive.pareto_figure</span>.</p></dd></dl>
+</div>
+<!-- l. 91 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">11.4   </span> <a id="x13-16600011.4"></a>Examples</h3>
+<!-- l. 93 --><p class="noindent"><span class="paragraphHead"><a id="x13-167000"></a><span class="ec-lmbx-10x-x-109">Export.</span></span>
+   A yield model of two inputs, flow and time, is evolved with parameter
+optimization, simplified, and exported:
+</p>
+<!-- l. 95 --><pre class="lstinputlisting" id="listing-41"><span class="label"><a id="x13-167002r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">export</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_python</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">yield_model</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-167003r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">export</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_c</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">yield_model</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-167004r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">export</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_excel</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">flow</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">B2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">time</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">C2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">})</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-167005r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">export</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_latex</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">eqn</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lhs=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Y</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-167006r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pmml</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= export.to_pmml(eqn, target=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">yield</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-167007r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">pmml</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">count</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">&lt;</span></span><span style="color:#008662"><span class="ec-lmtt-9">Apply</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Apply</span></span><span style="color:#008662"> <span class="ec-lmtt-9">elements in the PMML document"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 97 --><p class="indent">   The script prints the same equation as a Python function, a C function
+with the protected helpers, an Excel formula referring to cells B2 and
+C2, a LaTeX formula, and a PMML document with 52 <span class="ec-lmtt-10x-x-109">Apply </span>elements.
+Executing the generated Python and NumPy code on the 200 training
+samples reproduces <span class="ec-lmtt-10x-x-109">Equation.predict </span>exactly; the largest difference is zero
+(fig. <a href="#x13-167010r2">11.2</a>). The parameter study writes the plain formula instead and finds it
+undefined on all 50 test rows: the evolved equation takes the logarithm of
+<!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>3.405</mn><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.68</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.478</mn><msup><mrow><mi>e</mi></mrow><mrow><mi>t</mi></mrow></msup></mrow></math>, which is
+negative over the whole range of the data, and is meaningful only with the protected
+logarithm <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mo class="MathClass-bin" stretchy="false">⋅</mo></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math>.
+The example shows why the code generators keep the protection by default,
+and why a PMML export, which cannot, must be checked against the
+data.
+</p>
+<figure class="figure">
+<!-- l. 99 --><p class="noindent"><img alt="Figure 11.2" class="exfig" src="figures/10_mlops/plot_38_export_1.png"/> <a id="x13-167010r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.2. </span></span><span class="content"><span class="ec-lmr-10">Absolute difference between the predictions of the generated Python
+and NumPy code and those of </span><span class="ec-lmtt-10">Equation.predict </span><span class="ec-lmr-10">on 200 samples, sorted, plus</span>
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>17</mn></mrow></msup></mrow></math>
+<span class="ec-lmr-10">for the logarithmic axis; all differences are exactly zero.</span> </span></figcaption><!-- tex4ht:label?: x13-167010r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/10_mlops/plot_38_export.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_mlops/plot_38_export.html" target="_blank" rel="noopener">Example <code>plot_38_export.py</code> in the gallery</a></p></figure>
+<!-- l. 101 --><p class="noindent"><span class="paragraphHead"><a id="x13-168000"></a><span class="ec-lmbx-10x-x-109">Registry, model card and monitoring.</span></span>
+   A soft sensor of product quality, <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.02</mn><mspace class="thinspace" width="0.17em"></mspace><mi>T</mi><msqrt><mrow><mi>p</mi></mrow></msqrt></mrow></math>
+plus noise, is evolved from 300 samples, registered, promoted to production and
+documented:
+</p>
+<!-- l. 103 --><pre class="lstinputlisting" id="listing-42"><span class="label"><a id="x13-168002r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">reg</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ModelRegistry(tempfile.mkdtemp())</span> 
+</span><span class="label"><a id="x13-168003r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">v</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= reg.register(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quality</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">sensor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">model.equation_, X=X, y=y, tags={</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">unit</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">reactor</span></span><span style="color:#008662"> <span class="ec-lmtt-9">2"</span></span><span style="color:#000000"><span class="ec-lmtt-9">})</span></span> 
+<span class="label"><a id="x13-168004r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">reg</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">promote</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quality</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">sensor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">v,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">production</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-168005r34"></a></span><span style="color:#000000"><span class="ec-lmtt-9">card</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ModelCard(model.equation_,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quality</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">sensor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">intended_use=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">estimate</span></span><span style="color:#008662"> <span class="ec-lmtt-9">product quality every minute"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">X=X, y=y)</span> 
+</span><span class="label"><a id="x13-168006r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">reg</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">list</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-168007r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">card</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_markdown</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:600])</span></span>
+   </pre>
+<!-- l. 105 --><p class="indent">   The evolved equation, <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.01403</mn><msqrt><mrow><mi mathvariant="italic">Tp</mi><mo class="MathClass-open" stretchy="false">(</mo><msqrt><mrow><mi>T</mi></mrow></msqrt> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>2</mn><mi>T</mi> <mo class="MathClass-bin" stretchy="false">−</mo> <mi>p</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></msqrt> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.04318</mn></mrow></math>,
+is the true law <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0198</mn><mspace class="thinspace" width="0.17em"></mspace><mi>T</mi><msqrt><mrow><mi>p</mi></mrow></msqrt></mrow></math> up to small
+corrections, since <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>2</mn><msup><mrow><mi>T</mi></mrow><mrow><mn>2</mn> </mrow> </msup> <mi>p</mi></mrow></msqrt> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>T</mi><msqrt><mrow><mn>2</mn><mi>p</mi></mrow></msqrt></mrow></math>; the
+model card states it with <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9994</mn></mrow></math>,
+its 17 nodes and two parameters, the intended use and the validity domain
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>300</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>3</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>T</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>359</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>9</mn></mrow></math> K,
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.01</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>p</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>4.97</mn></mrow></math>. The
+monitor then receives twelve weekly batches of 100 samples, in which the
+temperature starts to rise after week 5 and the relation drifts slightly:
+</p>
+<!-- l. 107 --><pre class="lstinputlisting" id="listing-43"><span class="label"><a id="x13-168011r43"></a></span><span style="color:#000000"><span class="ec-lmtt-9">monitor</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= DriftMonitor(reg.load(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">quality</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">sensor</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stage=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">production</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">X, y)</span> 
+</span><span class="label"><a id="x13-168012r44"></a></span><span style="color:#000000"><span class="ec-lmtt-9">reports</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= []</span> 
+</span><span class="label"><a id="x13-168013r45"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">week</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(12)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x13-168014r46"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">drift =</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">week - 5) * 6.0</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">the temperature rises after week 5</span> 
+</span><span class="label"><a id="x13-168015r47"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">Xw = np.column_stack([rng.uniform(300, 360, 100) + drift, rng.uniform(1, 5, 100)])</span> 
+</span><span class="label"><a id="x13-168016r48"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">yw = 0.02 * Xw[:, 0] * np.sqrt(Xw[:, 1]) * (1 + 0.004 *</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">max</span></span><span style="color:#000000"><span class="ec-lmtt-9">(0,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">week - 5)) + rng.normal(0, 0.05, 100)</span> 
+</span><span class="label"><a id="x13-168017r49"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">reports.append(monitor.check(Xw, yw))</span> 
+</span><span class="label"><a id="x13-168018r50"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">([</span></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">status</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">reports])</span></span>
+   </pre>
+<!-- l. 109 --><p class="indent">   The status is <span class="ec-lmri-10x-x-109">ok </span>for weeks 0 to 5 and <span class="ec-lmri-10x-x-109">retrain </span>from week 6 on (fig. <a href="#x13-168021r3">11.3</a>),
+where the PSI of the temperature jumps to 1.23, 8% of the samples fall outside
+the training box, and the Page–Hinkley test detects the residual drift at the 45th
+sample of the batch. Without the sample-size correction of the PSI thresholds,
+five of the six stable weeks would have raised a warning, with PSI values
+between 0.10 and 0.14 that are entirely due to sampling. The Page–Hinkley
+threshold sets the trade-off between speed and false alarms: after a sudden
+offset at sample 200, thresholds of 5, 10, 20 and 40 detect it after 4, 6,
+14 and 30 samples, while a threshold of 2 raises an alarm before the
+                                                                     
+
+                                                                     
+change.
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 11.3" class="exfig" src="figures/10_mlops/plot_39_registry_monitoring_1.png"/> <a id="x13-168021r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.3. </span></span><span class="content"><span class="ec-lmr-10">Drift monitoring of a deployed equation over twelve weeks. Left:
+PSI of the temperature, with bars colored by the status and the sample-size-aware
+warning and retraining thresholds (dashed). Right: the share of samples outside the
+training box and the residual spread relative to the reference.</span> </span></figcaption><!-- tex4ht:label?: x13-168021r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/10_mlops/plot_39_registry_monitoring.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_mlops/plot_39_registry_monitoring.html" target="_blank" rel="noopener">Example <code>plot_39_registry_monitoring.py</code> in the gallery</a></p></figure>
+<!-- l. 113 --><p class="noindent"><span class="paragraphHead"><a id="x13-169000"></a><span class="ec-lmbx-10x-x-109">A small benchmark.</span></span>
+   Five methods are run twice on six problems (Nguyen-1, 5 and 7, Keijzer-11
+and 14, Feynman I.12.2) with small budgets:
+</p>
+<!-- l. 115 --><pre class="lstinputlisting" id="listing-44"><span class="label"><a id="x13-169002r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">methods</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span> 
+</span><span class="label"><a id="x13-169003r23"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">GP</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.SymbolicRegressor(population_size=200, generations=20, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x13-169004r24"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">GP</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ LM"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.SymbolicRegressor(population_size=200, generations=20, optimize=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x13-169005r25"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MGGP</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.MultiGeneRegressor(population_size=200, generations=20, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x13-169006r26"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">FFX</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.FFXRegressor(),</span> 
+</span><span class="label"><a id="x13-169007r27"></a></span><span style="color:#000000">    </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">STLSQ</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.SparseRegressor(degree=4, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cos</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span> 
+<span class="label"><a id="x13-169008r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x13-169009r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">problems</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nguyen</span></span><span style="color:#008662"><span class="ec-lmtt-9">-1</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nguyen</span></span><span style="color:#008662"><span class="ec-lmtt-9">-5</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nguyen</span></span><span style="color:#008662"><span class="ec-lmtt-9">-7</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">keijzer</span></span><span style="color:#008662"><span class="ec-lmtt-9">-11</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">keijzer</span></span><span style="color:#008662"><span class="ec-lmtt-9">-14</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">feynman</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">I</span></span><span style="color:#008662"><span class="ec-lmtt-9">.12.2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x13-169010r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= run_benchmark(methods, problems, n_runs=2)</span> 
+</span><span class="label"><a id="x13-169011r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">summarize</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 117 --><p class="indent">   All three GP variants reach a median test
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of
+1.000; STLSQ reaches 0.991 and FFX 0.976 (fig. <a href="#x13-169014r4">11.4</a>). Exact recoveries by the
+SRBench criterion are rarer: 25% of the runs for multi-gene GP and for GP with
+Levenberg–Marquardt, 17% for plain GP and STLSQ, none for FFX, whose sums
+of bases are accurate but never the closed-form law. Plain GP returns the
+smallest equations (median 15.5 nodes), STLSQ the largest (65) and
+the fastest (1 ms against 0.5 to 1.2 s for GP). The budgets are far too
+small for conclusions about the methods; the example shows the tools.
+With noise of 0, 1 and 10% on Nguyen-7 and Keijzer-11, the median test
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of
+GP is 0.976, 0.975 and 0.974, of FFX 0.979, 0.979 and 0.977.
+</p>
+<figure class="figure">
+<!-- l. 119 --><p class="noindent"><img alt="Figure 11.4" class="exfig" src="figures/10_mlops/plot_40_benchmark_1.png"/> <a id="x13-169014r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.4. </span></span><span class="content"><span class="ec-lmr-10">A small benchmark of five methods on six problems. Left: test error</span>
+<!-- l. 119 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+<span class="ec-lmr-10">by method (exact fits are drawn at </span><!-- l. 119 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>12</mn></mrow></msup></mrow></math><span class="ec-lmr-10">).
+Right: the share of exact recoveries against the median model size.</span> </span></figcaption><!-- tex4ht:label?: x13-169014r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/10_mlops/plot_40_benchmark.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_mlops/plot_40_benchmark.html" target="_blank" rel="noopener">Example <code>plot_40_benchmark.py</code> in the gallery</a></p></figure>
+<!-- l. 121 --><p class="noindent"><span class="paragraphHead"><a id="x13-170000"></a><span class="ec-lmbx-10x-x-109">A one-page report.</span></span>
+   Coulomb’s law (Feynman I.12.2), <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>q</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>q</mi></mrow><mrow><mn>2</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>4</mn><mi mathvariant="italic">π𝜀</mi><msup><mrow><mi>r</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+is sampled at 300 points with 0.5% noise and searched with parameter
+optimization:
+</p>
+<!-- l. 123 --><pre class="lstinputlisting" id="listing-45"><span class="label"><a id="x13-170002r22"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(population_size=400, generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">square</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">optimize=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">feature_names=prob.feature_names, random_state=0)</span> 
+</span><span class="label"><a id="x13-170003r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_train</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_train)</span> 
+</span><span class="label"><a id="x13-170004r24"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">selected</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662">  <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sr.equation_)</span> 
+</span><span class="label"><a id="x13-170005r25"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">simplified</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.simplify.simplify(sr.equation_, prob.X_train, prob.y_train, sympy=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">refit=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">round_digits=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x13-170006r26"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">law</span></span><span style="color:#008662"> <span class="ec-lmtt-9">recovered (affine, tol 1e-2):"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.benchmarks.is_symbolic_solution(sr.equation_, prob.truth, X=prob.X_test, affine=</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">tol=1e-2))</span> 
+</span><span class="label"><a id="x13-170007r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">fig</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.viz.plot_dashboard(sr, prob.X_train, prob.y_train, prob.X_test, prob.y_test)</span></span>
+   </pre>
+<!-- l. 125 --><p class="indent">   The selected equation is long, but simplification turns it into
+<!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0796</mn><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>q</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.00224</mn><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>q</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>r</mi> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>r</mi></mrow><mo fence="true" form="postfix">|</mo></mrow><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>𝜀</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2.41</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup><msup><mrow><mi>𝜀</mi></mrow><mrow><mn>4</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>5.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>, in
+which <!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0796</mn> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+and the small corrections are fitted noise; the relaxed criterion with a tolerance of
+<!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>
+accepts it as the law. Figure <a href="#x13-170010r5">11.5</a> shows the report: the equation, its tree, the
+Pareto front on the test data, a parity plot and the convergence of the run.
+Repeated with three seeds, populations of 100, 200 and 400 recover the law 2, 1
+and 3 times in 20 generations.
+</p>
+<figure class="figure">
+<!-- l. 127 --><p class="noindent"><img alt="Figure 11.5" class="exfig" src="figures/10_mlops/plot_41_dashboard_1.png"/> <a id="x13-170010r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 11.5.  </span></span><span class="content"><span class="ec-lmr-10">A  one-page  report  of  a  search  for  Coulomb’s  law:  the  selected
+equation,  its  tree,  the  Pareto  front  on  test  data,  the  parity  plot  of  the  test
+predictions, and the convergence of the best and median loss with the mean program
+size.</span> </span></figcaption><!-- tex4ht:label?: x13-170010r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/10_mlops/plot_41_dashboard.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/10_mlops/plot_41_dashboard.html" target="_blank" rel="noopener">Example <code>plot_41_dashboard.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">11.5   </span> <a id="x13-17100011.5"></a>Further reading</h3>
+<!-- l. 131 --><p class="noindent">Sculley et al. [<a id="x13-171001"></a><a href="bibliography.html#cite.0@sculley:2015:debt">104</a>] describe the hidden technical debt of machine learning
+systems, and Kreuzberger, Kühl and Hirschl [<a id="x13-171002"></a><a href="bibliography.html#cite.0@kreuzberger:2023:mlops">105</a>] define MLOps and
+its components. Mitchell et al. [<a id="x13-171003"></a><a href="bibliography.html#cite.0@mitchell:2019:cards">107</a>] proposed model cards; Zaharia et
+al. [<a id="x13-171004"></a><a href="bibliography.html#cite.0@zaharia:2018:mlflow">108</a>] describe MLflow; Guazzelli et al. [<a id="x13-171005"></a><a href="bibliography.html#cite.0@guazzelli:2009:pmml">106</a>] introduce PMML. Gama et
+al. [<a id="x13-171006"></a><a href="bibliography.html#cite.0@gama:2014:drift">109</a>] survey concept drift adaptation, Page [<a id="x13-171007"></a><a href="bibliography.html#cite.0@page:1954">111</a>] and Hinkley [<a id="x13-171008"></a><a href="bibliography.html#cite.0@hinkley:1971">112</a>] the
+cumulative-sum tests behind the Page–Hinkley detector, and Yurdakul
+and Naranjo [<a id="x13-171009"></a><a href="bibliography.html#cite.0@yurdakul:2020:psi">110</a>] the statistical properties of the population stability
+index. La Cava et al. [<a id="x13-171010"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>] define the SRBench benchmark and its solution
+criterion; White et al. [<a id="x13-171011"></a><a href="bibliography.html#cite.0@white:2013:benchmarks">5</a>] discuss what makes a good benchmark for genetic
+programming.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch11.html"></a> </p>
+<nav class='pager'><a class='prev' href='10-analysis-of-discovered-models.html'><small>Previous</small>Analysis of discovered models</a><a class='next' href='12-synthesis-choosing-and-combining-methods.html'><small>Next</small>Synthesis: choosing and combining methods</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x13-15600011.1'>11.1 Problem and idea</a></li><li><a href='#x13-15700011.2'>11.2 Theory</a></li><li><a href='#x13-16500011.3'>11.3 Using it in eqdisco</a></li><li><a href='#x13-16600011.4'>11.4 Examples</a></li><li><a href='#x13-17100011.5'>11.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+﻿eqdisco.dynamics.simulate\_ode
+==============================
+
+.. currentmodule:: eqdisco.dynamics
+
+.. autofunction:: simulate_ode
+
+.. include:: eqdisco.dynamics.simulate_ode.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.expr.subtree\_end
+=========================
+
+.. currentmodule:: eqdisco.expr
+
+.. autofunction:: subtree_end
+
+.. include:: eqdisco.expr.subtree_end.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

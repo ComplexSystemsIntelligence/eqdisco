@@ -1,0 +1,12 @@
+﻿eqdisco.generate.ramped\_half\_and\_half
+========================================
+
+.. currentmodule:: eqdisco.generate
+
+.. autofunction:: ramped_half_and_half
+
+.. include:: eqdisco.generate.ramped_half_and_half.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

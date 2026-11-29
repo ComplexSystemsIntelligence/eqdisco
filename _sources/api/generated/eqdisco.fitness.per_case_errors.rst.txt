@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.per\_case\_errors
+=================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: per_case_errors
+
+.. include:: eqdisco.fitness.per_case_errors.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.variation.insert\_mutation
+==================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: insert_mutation
+
+.. include:: eqdisco.variation.insert_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

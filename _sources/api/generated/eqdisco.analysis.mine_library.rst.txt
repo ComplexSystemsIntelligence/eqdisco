@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.mine\_library
+==============================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: mine_library
+
+.. include:: eqdisco.analysis.mine_library.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

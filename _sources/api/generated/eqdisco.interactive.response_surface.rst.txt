@@ -1,0 +1,12 @@
+﻿eqdisco.interactive.response\_surface
+=====================================
+
+.. currentmodule:: eqdisco.interactive
+
+.. autofunction:: response_surface
+
+.. include:: eqdisco.interactive.response_surface.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

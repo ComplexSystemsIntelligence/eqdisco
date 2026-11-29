@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_auto_examples_08_knowledge:
+
+Prior knowledge: units, shape constraints and symmetries
+---------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A formula that adds metres to seconds is wrong however well it fits. With units= the search penalizes dimensional inconsistencies (Keijzer and Babovic, 1999): sums of quantities with different units, transcendental functions of dimensional arguments, and an output unit different from the target&#x27;s. Fitted constants may carry any unit, as g or k_B do. The second part uses the Buckingham \Pi theorem to reduce the period of a pendulum to one dimensionless group before any search, the first step of AI Feynman (Udrescu and Tegmark, 2020).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_knowledge/images/thumb/sphx_glr_plot_29_units_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_knowledge/plot_29_units`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Physical units: dimensional consistency and Buckingham groups</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Data rarely cover the whole operating range, and a model that fits well inside the data may turn the wrong way outside. Shape-constrained symbolic regression (Kronberger et al., 2022) adds what experts know about the shape -- here that a heat-transfer coefficient increases and is concave in the flow rate -- as constraints checked over the extrapolation domain. eqdisco checks constraints by sampling inside the search and verifies the final model by interval arithmetic.">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_knowledge/images/thumb/sphx_glr_plot_30_shape_constraints_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_knowledge/plot_30_shape_constraints`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Shape constraints for safe extrapolation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Before searching, it pays to ask what form the law has. Fitting a smooth neural surrogate to the data and probing it (~eqdisco.knowledge.fit_surrogate) reveals additive and multiplicative separability, translational symmetry (f depends on x_i-x_j) and scaling symmetry (x_i/x_j) -- the tests of AI Feynman (Udrescu and Tegmark, 2020). The data follow the Feynman equation I.18.4, the centre of mass r=(m_1r_1+m_2r_2)/(m_1+m_2).">
+
+.. only:: html
+
+  .. image:: /auto_examples/08_knowledge/images/thumb/sphx_glr_plot_31_symmetry_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/08_knowledge/plot_31_symmetry`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Separability and symmetries detected from data</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/08_knowledge/plot_29_units
+   /auto_examples/08_knowledge/plot_30_shape_constraints
+   /auto_examples/08_knowledge/plot_31_symmetry
+

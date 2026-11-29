@@ -1,0 +1,12 @@
+﻿eqdisco.models.split\_terms
+===========================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: split_terms
+
+.. include:: eqdisco.models.split_terms.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

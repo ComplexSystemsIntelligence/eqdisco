@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.narendra\_parthasarathy
+========================================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: narendra_parthasarathy
+
+.. include:: eqdisco.datasets.narendra_parthasarathy.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.simplify.merge\_parameters
+==================================
+
+.. currentmodule:: eqdisco.simplify
+
+.. autofunction:: merge_parameters
+
+.. include:: eqdisco.simplify.merge_parameters.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,30 @@
+Language-model proposals
+========================
+
+.. currentmodule:: eqdisco.llm
+
+.. automodule:: eqdisco.llm
+   :no-members:
+
+Prompt construction, safe parsing and the LLM-guided regressor.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   TemplateProposer
+   LLMGuidedRegressor
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   build_prompt
+   parse_proposals
+   propose_expressions

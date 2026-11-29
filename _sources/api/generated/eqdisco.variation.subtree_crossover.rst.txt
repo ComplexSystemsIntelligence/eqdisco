@@ -1,0 +1,12 @@
+﻿eqdisco.variation.subtree\_crossover
+====================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: subtree_crossover
+
+.. include:: eqdisco.variation.subtree_crossover.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

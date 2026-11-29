@@ -1,0 +1,12 @@
+﻿eqdisco.equation.regression\_metrics
+====================================
+
+.. currentmodule:: eqdisco.equation
+
+.. autofunction:: regression_metrics
+
+.. include:: eqdisco.equation.regression_metrics.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

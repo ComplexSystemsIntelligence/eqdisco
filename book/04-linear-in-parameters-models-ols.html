@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>4 Linear-in-parameters models: OLS, MGGP and GP-OLS · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/04-linear-in-parameters-models-ols.html" />
+<meta property="og:title" content="4 Linear-in-parameters models: OLS, MGGP and GP-OLS · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/04-linear-in-parameters-models-ols.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li class='current'><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 4</span><br/><a id="x6-530004"></a>Linear-in-parameters models: OLS, MGGP and GP-OLS</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Many models of engineering practice are sums of nonlinear terms with linear
+weights: polynomial and NARX models, rate laws with several mechanisms,
+empirical correlations. This chapter shows how this structure makes the search
+easier. Orthogonal least squares estimates the weights and measures the
+contribution of each term by its error reduction ratio; multi-gene genetic
+programming evolves the terms; and GP-OLS, the method from which <span class="ec-lmtt-10x-x-109">eqdisco</span>
+grew, uses the error reduction ratio to prune the terms that do not contribute.
+Two new methods follow, ERR-guided variation and a cooperative algorithm in
+which the population is a library of terms, both evaluated honestly on test
+problems.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">4.1   </span> <a id="x6-540004.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A tree evolved by genetic programming mixes structure and parameters:
+changing one node can change the meaning of the whole tree. Many target
+functions, however, are of the form </p><table class="equation"><tr><td>
+<!-- l. 9 --><p class="indent">
+</p><!-- l. 9 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-54001r1"></mstyle><!-- endlabel --><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>w</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></munderover><msub><mrow><mi>w</mi></mrow><mrow>
+<mi>j</mi></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>φ</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>e</mi><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(4.1)</td></tr></table>
+<!-- l. 13 --><p class="indent">   a weighted sum of nonlinear terms
+<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>φ</mi></mrow><mrow><mi>j</mi></mrow></msub></math> (<span class="ec-lmri-10x-x-109">genes</span>) with
+linear weights <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub></math>.
+Such <span class="ec-lmri-10x-x-109">linear-in-parameters </span>models include polynomial models, the nonlinear
+                                                                     
+
+                                                                     
+autoregressive models with exogenous inputs (NARX) of system identification
+[<a id="x6-54002"></a><a href="bibliography.html#cite.0@leontaritis:1985:narmax">58</a>, <a id="x6-54003"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>], and most empirical correlations of chemical engineering. For a given set
+of terms the weights follow from linear least squares in one step; only the terms
+have to be searched. Hinchliffe, McKay and Willis applied this idea to process
+modeling [<a id="x6-54004"></a><a href="bibliography.html#cite.0@mckay:1997:steady">60</a>, <a id="x6-54005"></a><a href="bibliography.html#cite.0@hinchliffe:2003:dynamic">61</a>], and Searson’s GPTIPS made it popular as multi-gene genetic
+programming [<a id="x6-54006"></a><a href="bibliography.html#cite.0@searson:2010:gptips">21</a>, <a id="x6-54007"></a><a href="bibliography.html#cite.0@searson:2015:gptips2">22</a>].
+</p><!-- l. 15 --><p class="indent">   The structure offers more than fast weights. Orthogonal least squares [<a id="x6-54008"></a><a href="bibliography.html#cite.0@chen:1989:ols">62</a>]
+decomposes the explained variance of the model into contributions of the
+individual terms, the <span class="ec-lmri-10x-x-109">error reduction ratios</span>. GP-OLS [<a id="x6-54009"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] uses them to
+prune: a tree built from additions and multiplications is read as a sum
+of terms, OLS assigns each term its contribution, and terms below a
+threshold are cut from the tree before it reproduces (fig. <a href="#x6-54010r1">4.1</a>). The search
+is spared from carrying useless terms, and the models stay small and
+interpretable.
+</p>
+<figure class="figure">
+<!-- l. 18 --><p class="noindent"><img alt="Figure 4.1" src="main_web5x.svg"/>
+<a id="x6-54010r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.1.   </span></span><span class="content"><span class="ec-lmr-10">The   idea   of   GP-OLS.   The   additions   at   the   top   of   a
+tree  split  it  into  terms;  orthogonal  least  squares  estimates  their  weights
+and   error   reduction   ratios;   terms   whose   ratio   is   below   the   threshold</span>
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+<span class="ec-lmr-10">(vermilion) are removed from the tree, which then carries only the terms that
+explain the data.</span>
+</span></figcaption><!-- tex4ht:label?: x6-54010r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">4.2   </span> <a id="x6-550004.2"></a>Theory</h3>
+<!-- l. 46 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.1   </span> <a id="x6-560004.2.1"></a>Orthogonal least squares and the error reduction ratio</h4>
+<!-- l. 48 --><p class="noindent">Let <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>φ</mi></mstyle></mstyle></mrow><mrow><mi>m</mi></mrow></msub><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>m</mi></mrow></msup></mrow></math>
+hold the values of the terms on the data, with the columns and
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>y</mi></mstyle></math>
+centered so that the intercept drops out. Orthogonal least squares [<a id="x6-56001"></a><a href="bibliography.html#cite.0@chen:1989:ols">62</a>] factors
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>W</mi></mstyle><mstyle mathvariant="bold"><mi>A</mi></mstyle></mrow></math> with an upper
+unit-triangular <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>A</mi></mstyle></math> and mutually
+orthogonal columns <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>m</mi></mrow></msub></mrow></math>
+of <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>W</mi></mstyle></math>,
+computed by the modified Gram–Schmidt procedure in a
+chosen order of the terms. In the orthogonal basis the model is
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>g</mi></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold"><mi>e</mi></mstyle></mrow></math> with
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>g</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msubsup><mrow> <mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><msubsup><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>, and the sum
+of squares of <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>y</mi></mstyle></math>
+splits into independent parts: </p><table class="equation"><tr><td>
+<!-- l. 49 --><p class="indent">
+</p><!-- l. 49 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x6-56002r2"></mstyle><!-- endlabel --><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mtext> ∑</mtext></mrow><mrow>
+<mi>j</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></munderover><msubsup><mrow><mi>g</mi></mrow><mrow>
+<mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mspace class="thinspace" width="0.17em"></mspace><msubsup><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow>
+<mi>j</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow>
+<mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo><msup><mrow> <mstyle mathvariant="bold"><mi>e</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>e</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><msub><mrow><mstyle mathvariant="normal"><mi>ERR</mi></mstyle></mrow><mrow>
+<mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><msubsup><mrow><mi>g</mi></mrow><mrow><mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mspace class="thinspace" width="0.17em"></mspace><msubsup><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msubsup><msub><mrow><mstyle mathvariant="bold"><mi>w</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></mrow>
+<mrow><msup><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">.</mo>
+</mrow></math></td><td class="eq-no">(4.2)</td></tr></table>
+<!-- l. 54 --><p class="indent">   The <span class="ec-lmri-10x-x-109">error reduction ratio </span><!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="normal"><mi>ERR</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math>
+is the share of the output variance that term
+                                                                     
+
+                                                                     
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+explains in addition to the terms before it; because
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>y</mi></mstyle></math>
+is centered, the ratios sum to the coefficient of determination
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+of the model. The weights of the original terms follow from
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>A</mi></mstyle><mstyle mathvariant="bold"><mi>w</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>g</mi></mstyle></mrow></math> by
+back substitution. The ratios depend on the order: a term that is correlated
+with an earlier one receives only what the earlier one did not explain.
+<span class="ec-lmri-10x-x-109">Forward regression with OLS </span>(FROLS) [<a id="x6-56003"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>, <a href="bibliography.html#cite.0@chen:1989:ols">62</a>] removes the arbitrariness
+by choosing at every step, among the remaining candidates, the term
+with the largest ratio given the terms already chosen, and stops when
+the ratio falls below a tolerance or when an information criterion stops
+improving.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web6x.svg"/><a id="x6-56004r1"></a><a id="x6-56005r1"></a><a id="x6-56006r2"></a><a id="x6-56007r3"></a><a id="x6-56008r4"></a>
+</p><!-- l. 66 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.2   </span> <a id="x6-570004.2.2"></a>Multi-gene genetic programming</h4>
+<!-- l. 68 --><p class="noindent">In multi-gene GP (MGGP) an individual is a list of up to
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>
+genes, each an expression tree, and its prediction is the least-squares combination
+(<a href="#x6-54001r1">4.1<!-- tex4ht:ref: eq:gpols:lip  --></a>). Variation acts on two levels [<a id="x6-57001"></a><a href="bibliography.html#cite.0@searson:2010:gptips">21</a>]: <span class="ec-lmri-10x-x-109">high-level crossover </span>exchanges whole
+                                                                     
+
+                                                                     
+genes between two individuals, <span class="ec-lmri-10x-x-109">low-level crossover </span>exchanges subtrees between
+one gene of each parent, and gene-level mutations add a new random gene or
+delete one. The weights are re-estimated for every new individual, with a tiny
+ridge penalty that keeps the estimate stable when two genes are collinear.
+Arnaldo, Krawiec and O’Reilly [<a id="x6-57002"></a><a href="bibliography.html#cite.0@arnaldo:2014:mrgp">63</a>] pushed the idea further by regressing on all
+subtrees of a single tree.
+</p><!-- l. 70 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.3   </span> <a id="x6-580004.2.3"></a>GP-OLS</h4>
+<!-- l. 72 --><p class="noindent">GP-OLS [<a id="x6-58001"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] was proposed for the identification of linear-in-parameters input–output
+models of dynamical systems, such as NAARX and polynomial ARMA models. With the
+function set <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="MathClass-open" stretchy="false">{+,×}</mtext></mrow></math>
+every tree is a polynomial; the additions at the top of the tree separate
+it into terms, and the products below them form the monomials.
+Orthogonal least squares computes the weights and the error reduction
+ratio of every term, and terms whose ratio is below a threshold
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+are removed from the tree, which is written back into the population
+(Lamarckian pruning). The fitness of the pruned tree combines its error with a
+penalty on its size. Any function set can be used in <span class="ec-lmtt-10x-x-109">eqdisco</span>; the default is
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="MathClass-open" stretchy="false">{+,×}</mtext></mrow></math> as in
+the paper.
+</p><!-- l. 74 --><p class="indent">   Pruning by the ratios of a single orthogonalization inherits their order
+dependence: when two terms are nearly collinear, the first one in the order
+receives a large ratio and the second a small one, even if the second carries
+the real information. <span class="ec-lmtt-10x-x-109">eqdisco </span>therefore adds a <span class="ec-lmri-10x-x-109">backward check</span>: after
+the forward pruning, the unique contribution of each remaining term,
+<!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>u</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>R</mi></mrow><mrow><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>j</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></math>, the loss
+of explained variance when the term alone is removed, is computed, and terms
+with <!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>u</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">&lt;</mo> <mi>δ</mi></mrow></math>
+are removed one by one, the smallest first. The check is independent of the order
+and removes terms that are redundant given all the others.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web7x.svg"/><a id="x6-58002r2"></a><a id="x6-58003r1"></a><a id="x6-58004r2"></a><a id="x6-58005r3"></a><a id="x6-58006r4"></a><a id="x6-58007r5"></a>
+</p><!-- l. 87 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.4   </span> <a id="x6-590004.2.4"></a>ERR-guided variation (new)</h4>
+<!-- l. 89 --><p class="noindent">The error reduction ratios also say which genes of an individual are weak and
+which are strong. ERR-guided variation, <span class="ec-lmbx-10x-x-109">new in </span><span class="ec-lmtk-10x-x-109">eqdisco</span>, uses this
+information in the variation of MGGP: in high-level crossover and gene-level
+mutation the gene to be replaced is drawn with probability proportional to
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>s</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.02</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, where
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>s</mi></mrow><mrow><mi>j</mi></mrow></msub></math>
+is its share of the explained variance, and the gene donated
+to the other parent is drawn with probability proportional to
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>s</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.02</mn></mrow></math>
+(<span class="ec-lmtt-10x-x-109">err_guided=True</span>) or uniformly (<span class="ec-lmtt-10x-x-109">err_guided="replace"</span>). The expectation is
+that weak genes are replaced faster and strong genes spread faster. The operator
+is experimental and switched off by default, because the benchmark in
+section <a href="#x6-620004.4">4.4</a> did not show an advantage.
+</p><!-- l. 91 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">4.2.5   </span> <a id="x6-600004.2.5"></a>Cooperative OLS–GP (new)</h4>
+<!-- l. 93 --><p class="noindent">In GP-OLS every individual is a complete model. The <span class="ec-lmri-10x-x-109">cooperative </span>algorithm of
+<span class="ec-lmtt-10x-x-109">eqdisco</span>, <span class="ec-lmbx-10x-x-109">new in this package</span>, turns the population itself into a library of
+candidate terms. In every generation FROLS (algorithm <a href="#x6-56004r1">4.1</a>) selects from
+the whole population the subset of terms that best explains the target;
+the selected individuals form the current model. Credit is assigned by
+orthogonal least squares: a selected individual earns its error reduction ratio,
+and an individual that was not selected earns the share of the <span class="ec-lmri-10x-x-109">residual</span>
+variance it could explain, its squared correlation with the residual of the
+current model. The members of the model are kept unchanged, and the
+others are replaced by offspring of tournament-selected parents, so the
+population is pushed toward the part of the data that the model does not yet
+explain. The forward selection path is a sequence of nested models of
+increasing size and gives the Pareto front of accuracy and complexity
+without extra cost. The idea combines GP-OLS with the cooperative
+coevolution of features in evolutionary feature synthesis [<a id="x6-60001"></a><a href="bibliography.html#cite.0@arnaldo:2015:efs">64</a>] and with
+FROLS.
+</p>
+<div class="box summarybox">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Linear-in-parameters models</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A model <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>w</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>w</mi></mrow><mrow><mi>j</mi></mrow></msub><msub><mrow><mi>φ</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     needs  only  its  terms  to  be  searched;  the  weights  follow  from  least
+     squares.
+     </li>
+<li class="itemize">Orthogonal least squares assigns each term its error reduction ratio
+     (<a href="#x6-56002r2">4.2<!-- tex4ht:ref: eq:gpols:err  --></a>); the ratios sum to <!-- l. 98 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+     but depend on the order; FROLS chooses the order greedily (algorithm <a href="#x6-56004r1">4.1</a>).
+     </li>
+<li class="itemize">MGGP  evolves  lists  of  genes  with  high-  and  low-level  crossover;
+     GP-OLS   prunes   the   terms   with   small   ratios   from   the   trees
+     (algorithm <a href="#x6-58002r2">4.2</a>); <span class="ec-lmtt-10x-x-109">eqdisco </span>adds an order-independent backward check.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">ERR-guided  variation  (new,  experimental)  and  the  cooperative
+     OLS–GP library (new) use the ratios to guide the search.
+     </li>
+<li class="itemize">Main   parameters:   <span class="ec-lmtt-10x-x-109">max_genes</span>,   <span class="ec-lmtt-10x-x-109">functions</span>,   <span class="ec-lmtt-10x-x-109">err_threshold  </span>(the
+     threshold <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>),
+     <span class="ec-lmtt-10x-x-109">backward_check</span>, <span class="ec-lmtt-10x-x-109">p_high_level</span>.</li></ul>
+</div>
+<!-- l. 105 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.3   </span> <a id="x6-610004.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 107 --><p class="noindent"><span class="ec-lmtk-10x-x-109">GPOLSRegressor(population_size=300, generations=50, max_genes=6,
+functions=("add", "mul"), err_threshold=0.01, backward_check=True,
+...)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">err_threshold</span> </dt><dd class="description">
+<!-- l. 109 --><p class="noindent"> the pruning threshold <!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+     on the error reduction ratio and on the unique contribution.
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">backward_check</span> </dt><dd class="description">
+<!-- l. 110 --><p class="noindent"> remove terms whose unique contribution is below <!-- l. 110 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>δ</mi></math>
+     after the forward pruning.
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">err_guided</span> </dt><dd class="description">
+<!-- l. 111 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">False</span>, <span class="ec-lmtt-10x-x-109">True </span>or <span class="ec-lmtt-10x-x-109">"replace" </span>(section <a href="#x6-590004.2.4">4.2.4</a>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Inherited from </span><span class="ec-lmtk-10x-x-109">MultiGeneRegressor</span> </dt><dd class="description">
+<!-- l. 112 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">max_genes</span>, <span class="ec-lmtt-10x-x-109">init_depth</span>, <span class="ec-lmtt-10x-x-109">max_depth</span>, <span class="ec-lmtt-10x-x-109">p_crossover</span>, <span class="ec-lmtt-10x-x-109">p_high_level</span>,
+     <span class="ec-lmtt-10x-x-109">p_add_gene</span>,   <span class="ec-lmtt-10x-x-109">p_delete_gene</span>,   <span class="ec-lmtt-10x-x-109">p_constant</span>,   <span class="ec-lmtt-10x-x-109">ridge</span>,   <span class="ec-lmtt-10x-x-109">parsimony</span>,
+     <span class="ec-lmtt-10x-x-109">selection</span>, <span class="ec-lmtt-10x-x-109">model_selection</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Results</span> </dt><dd class="description">
+<!-- l. 113 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">equation_</span>, <span class="ec-lmtt-10x-x-109">genes_</span>, <span class="ec-lmtt-10x-x-109">coef_</span>, <span class="ec-lmtt-10x-x-109">intercept_</span>, <span class="ec-lmtt-10x-x-109">gene_table() </span>(terms, sizes,
+     weights, ERR), <span class="ec-lmtt-10x-x-109">pareto_front_</span>, <span class="ec-lmtt-10x-x-109">history_</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 114 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">MultiGeneRegressor</span>,  <span class="ec-lmtt-10x-x-109">CooperativeOLSRegressor</span>,  <span class="ec-lmtt-10x-x-109">ols.ols_err</span>,
+     <span class="ec-lmtt-10x-x-109">ols.forward_ols</span>, <span class="ec-lmtt-10x-x-109">viz.plot_terms</span>, <span class="ec-lmtt-10x-x-109">viz.plot_err_path</span>.</p></dd></dl>
+</div>
+<!-- l. 118 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">4.4   </span> <a id="x6-620004.4"></a>Examples</h3>
+<!-- l. 120 --><p class="noindent"><span class="paragraphHead"><a id="x6-63000"></a><span class="ec-lmbx-10x-x-109">The error reduction ratio and its order dependence.</span></span>
+   The target <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.2</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.9</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.8</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> plus 2%
+noise is generated with <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.2</mn><mi>u</mi></mrow></math>,
+so that <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math> is strongly
+correlated with <!-- l. 120 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>.
+FROLS searches the ten terms of the full quadratic polynomial of three
+variables:
+</p>
+<!-- l. 122 --><pre class="lstinputlisting" id="listing-13"><span class="label"><a id="x6-63002r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">terms</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= polynomial_library(3, degree=2)</span> 
+</span><span class="label"><a id="x6-63003r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Phi</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= library_matrix(terms, X)</span> 
+</span><span class="label"><a id="x6-63004r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">res</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= forward_ols(Phi, y, criterion=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x6-63005r33"></a></span><span style="color:#000000"><span class="ec-lmtt-9">labels</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [t.to_string()</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">terms]</span> 
+</span><span class="label"><a id="x6-63006r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">j</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">res.order:</span> 
+</span><span class="label"><a id="x6-63007r35"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">labels</span></span><span style="color:#008662"><span class="ec-lmtt-9">[</span></span><span style="color:#008662"><span class="ec-lmtt-9">j</span></span><span style="color:#008662"><span class="ec-lmtt-9">]:10</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">ERR = {res.err[j]:.4f}  weight = {res.coef[j]: .3f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 124 --><p class="indent">   It selects <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+(<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>ERR</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9439</mn></mrow></math>),
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> (0.0478) and
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math> (0.0080) and
+stops; the weights <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.190</mn></mrow></math>,
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.801</mn></mrow></math> and
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.912</mn></mrow></math>
+are the true ones up to the noise. The small ratio of
+                                                                     
+
+                                                                     
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math> does not
+mean that <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+is unimportant: when the same three terms are orthogonalized in the reverse order,
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math> receives 0.9407
+and <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math> only 0.0159,
+and in the order <!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>
+the ratios are 0.0094, 0.9823 and 0.0080 (fig. <a href="#x6-63010r2">4.2</a>). The sum is always the same;
+its split reflects the order whenever terms are correlated. With noise
+levels of 0, 0.05, 0.2 and 0.5, the BIC, the AIC and an ERR tolerance of
+<!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math> all
+stop at the three correct terms.
+</p>
+<figure class="figure">
+<!-- l. 126 --><p class="noindent"><img alt="Figure 4.2" class="exfig" src="figures/03_gpols/plot_11_ols_err_1.png"/> <a id="x6-63010r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.2.      </span></span><span class="content"><span class="ec-lmr-10">Left:      the      ERR      path      of      forward      selection
+over      a      quadratic      library;      the      cumulative      sum      approaches</span>
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math><span class="ec-lmr-10">.
+Right:        the        ratios        of        the        three        selected        terms
+in           three           orders           of           orthogonalization.           Because</span>
+<!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math>
+<span class="ec-lmr-10">is correlated with </span><!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></math><span class="ec-lmr-10">,
+whichever of the two comes first receives the shared variance.</span> </span></figcaption><!-- tex4ht:label?: x6-63010r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/03_gpols/plot_11_ols_err.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_gpols/plot_11_ols_err.html" target="_blank" rel="noopener">Example <code>plot_11_ols_err.py</code> in the gallery</a></p></figure>
+<!-- l. 128 --><p class="noindent"><span class="paragraphHead"><a id="x6-64000"></a><span class="ec-lmbx-10x-x-109">Multi-gene GP.</span></span>
+   The rate <!-- l. 128 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub><msub><mrow><mi>c</mi></mrow><mrow><mi>B</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.5</mn><msubsup><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.3</mn><msub><mrow><mi>c</mi></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+a sum of three mechanisms, is searched with at most four genes and the four
+arithmetic operations:
+</p>
+<!-- l. 130 --><pre class="lstinputlisting" id="listing-14"><span class="label"><a id="x6-64002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mg</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.MultiGeneRegressor(population_size=250, generations=30, max_genes=4, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cA</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cB</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x6-64003r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mg</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r)</span> 
+</span><span class="label"><a id="x6-64004r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">mg</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x6-64005r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">mg</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">gene_table</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 132 --><p class="indent">   The search returns exactly the three mechanisms, with weights 2.001,
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.501</mn></mrow></math> and 0.299. The third
+gene is printed as <!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mi>B</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>:
+without constants in the function set, GP builds the number 1 as
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>A</mi></mrow></msub></mrow></math>, a
+harmless redundancy that the simplifier of chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a> removes. The
+error reduction ratios, 0.900, 0.098 and 0.002, say that the bimolecular
+term dominates and the inhibition term is a small correction (fig. <a href="#x6-64008r3">4.3</a>).
+The number of genes matters up to the number of mechanisms: with
+at most 1, 2, 4 and 6 genes the median final normalized error is
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>,
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math> and
+<!-- l. 132 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.0</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>.
+</p>
+<figure class="figure">
+<!-- l. 134 --><p class="noindent"><img alt="Figure 4.3" class="exfig" src="figures/03_gpols/plot_12_mggp_1.png"/> <a id="x6-64008r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.3. </span></span><span class="content"><span class="ec-lmr-10">A multi-gene model of a reaction rate with three mechanisms. Left:
+the Pareto front of the run with the selected 23-node model circled. Right: the error
+reduction ratios of its three genes.</span> </span></figcaption><!-- tex4ht:label?: x6-64008r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/03_gpols/plot_12_mggp.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_gpols/plot_12_mggp.html" target="_blank" rel="noopener">Example <code>plot_12_mggp.py</code> in the gallery</a></p></figure>
+<!-- l. 136 --><p class="noindent"><span class="paragraphHead"><a id="x6-65000"></a><span class="ec-lmbx-10x-x-109">GP-OLS against plain MGGP.</span></span>
+   The polynomial <!-- l. 136 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.5</mn><msubsup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow><mrow><mn>2</mn></mrow></msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.5</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub></mrow></math>
+with 2% noise is searched by GP-OLS and by MGGP with the same function set
+<!-- l. 136 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="MathClass-open" stretchy="false">{+,×}</mtext></mrow></math>,
+population and number of generations:
+</p>
+<!-- l. 138 --><pre class="lstinputlisting" id="listing-15"><span class="label"><a id="x6-65002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gpols</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.GPOLSRegressor(population_size=250, generations=30, max_genes=6, err_threshold=0.01, random_state=0).fit(X, y)</span> 
+</span><span class="label"><a id="x6-65003r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">mggp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.MultiGeneRegressor(population_size=250, generations=30, max_genes=6, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(X, y)</span> 
+</span><span class="label"><a id="x6-65004r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">GP</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">OLS</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">gpols.equation_)</span> 
+</span><span class="label"><a id="x6-65005r30"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">MGGP</span></span><span style="color:#008662"><span class="ec-lmtt-9">:</span></span><span style="color:#008662">  <span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">mggp.equation_)</span> 
+</span><span class="label"><a id="x6-65006r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">gpols</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">gene_table</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 140 --><p class="indent">   GP-OLS returns the three true terms with weights 1.999,
+<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.500</mn></mrow></math> and
+0.4999 and error reduction ratios 0.659, 0.326 and 0.015. MGGP finds the
+same three terms but keeps four more with tiny weights, among them
+a product of three sums; its model has 57 nodes against 21 and is no
+more accurate (fig. <a href="#x6-65009r4">4.4</a>). The mean size of the individuals stays lower
+under GP-OLS throughout the run, because the pruned trees carry no
+dead terms. The threshold decides what counts as a term: thresholds of
+<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math> and
+<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> keep all three
+terms (<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.99917</mn></mrow></math>),
+while <!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn></mrow></math>
+and <!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.1</mn></mrow></math>
+remove the third term, whose ratio is 0.015, and the model drops to
+<!-- l. 140 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.98453</mn></mrow></math>.
+</p>
+<figure class="figure">
+<!-- l. 142 --><p class="noindent"><img alt="Figure 4.4" class="exfig" src="figures/03_gpols/plot_13_gpols_1.png"/> <a id="x6-65009r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.4.  </span></span><span class="content"><span class="ec-lmr-10">GP-OLS  prunes  what  multi-gene  GP  keeps.  Left:  error  reduction
+ratios of the three terms of the GP-OLS model. Right: mean size of the individuals
+during the two runs; the final models have 21 (GP-OLS) and 57 nodes (MGGP).</span> </span></figcaption><!-- tex4ht:label?: x6-65009r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/03_gpols/plot_13_gpols.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_gpols/plot_13_gpols.html" target="_blank" rel="noopener">Example <code>plot_13_gpols.py</code> in the gallery</a></p></figure>
+<!-- l. 144 --><p class="noindent"><span class="paragraphHead"><a id="x6-66000"></a><span class="ec-lmbx-10x-x-109">Does ERR guidance help?</span></span>
+   A six-term polynomial in six variables is searched ten times by MGGP with
+uniform variation, with guided replacement only, and with full guidance:
+</p>
+<!-- l. 146 --><pre class="lstinputlisting" id="listing-16"><span class="label"><a id="x6-66002r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">final</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">hist = {}, {}</span> 
+</span><span class="label"><a id="x6-66003r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, g</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">variants.items():</span> 
+</span><span class="label"><a id="x6-66004r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs = [eq.MultiGeneRegressor(population_size=150, generations=25, max_genes=8, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">err_guided=g, random_state=s).fit(X, y)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(10)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x6-66005r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">hist[name] = np.array([r.history_[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">best_loss</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">runs]) / np.var(y)</span> 
+</span><span class="label"><a id="x6-66006r34"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">final[name] = hist[name][:, -1]</span> 
+</span><span class="label"><a id="x6-66007r35"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">({</span></span><span style="color:#000000"><span class="ec-lmtt-9">k</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">np</span></span><span style="color:#008662"><span class="ec-lmtt-9">.</span></span><span style="color:#008662"><span class="ec-lmtt-9">median</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">v</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">:.2</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, v</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">final.items()})</span> 
+</span><span class="label"><a id="x6-66008r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Mann</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">Whitney</span></span><span style="color:#008662"> <span class="ec-lmtt-9">p (uniform vs fully guided):"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">stats.mannwhitneyu(final[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">uniform</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">final[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fully</span></span><span style="color:#008662"> <span class="ec-lmtt-9">guided"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">pvalue</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 148 --><p class="indent">   The median final normalized errors are
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.48</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>,
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.49</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> and
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.00</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>, and
+the Mann–Whitney test finds no difference between uniform and full guidance
+(<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.91</mn></mrow></math>;
+fig. <a href="#x6-66011r5">4.5</a>). The parameter study varies the share of high-level crossover (0.1, 0.3 and
+0.6) with three runs per setting and is equally inconclusive: the median errors are
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.9</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>,
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math> and
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.9</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> with uniform
+variation and <!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.8</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.8</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math> and
+<!-- l. 148 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.7</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> with
+full guidance, jumps of orders of magnitude without a pattern that would favor
+either. The operator is therefore off by default. An honest negative result is
+useful: the ratios already act through pruning in GP-OLS, and steering variation
+by them adds little on this problem.
+</p>
+<figure class="figure">
+<!-- l. 150 --><p class="noindent"><img alt="Figure 4.5" class="exfig" src="figures/03_gpols/plot_14_err_guided_1.png"/> <a id="x6-66011r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.5.  </span></span><span class="content"><span class="ec-lmr-10">ERR-guided  variation  does  not  beat  uniform  variation.  Left:
+median normalized error over ten runs per variant. Right: final errors of the ten
+runs; the Mann–Whitney test between uniform and fully guided variation gives</span>
+<!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.91</mn></mrow></math><span class="ec-lmr-10">.</span></span></figcaption><!-- tex4ht:label?: x6-66011r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/03_gpols/plot_14_err_guided.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_gpols/plot_14_err_guided.html" target="_blank" rel="noopener">Example <code>plot_14_err_guided.py</code> in the gallery</a></p></figure>
+<!-- l. 152 --><p class="noindent"><span class="paragraphHead"><a id="x6-67000"></a><span class="ec-lmbx-10x-x-109">The cooperative library.</span></span>
+   The target <!-- l. 152 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msubsup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+with 1% noise mixes a periodic, a multiplicative and a rational term. The
+cooperative algorithm uses a population of 150 terms and at most six terms in
+the model:
+</p>
+<!-- l. 154 --><pre class="lstinputlisting" id="listing-17"><span class="label"><a id="x6-67002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">coop</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.CooperativeOLSRegressor(population_size=150, generations=30, max_terms=6, random_state=0).fit(X, y)</span> 
+</span><span class="label"><a id="x6-67003r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">coop</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x6-67004r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">coop</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">history_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">tail</span></span><span style="color:#000000"><span class="ec-lmtt-9">(3)</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 156 --><p class="indent">   The returned model, the one with the lowest BIC over all generations, contains
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></math> and
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math> with
+the exact weights and approximates the rational term by four smooth functions
+of <!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></math>; its
+error <!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>
+is at the level of the noise (fig. <a href="#x6-67007r6">4.6</a>). The left panel of the figure shows a property
+of greedy forward selection: after generation 20 the current model becomes worse
+although its six members are kept, because new candidates in the library can
+lead the greedy path to a different and poorer set of six terms. This is why the
+estimator keeps the best model over the whole run. The population size
+matters little on this problem: with 40, 80, 150 and 300 terms, the median
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math> is
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>,
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>,
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math> and
+<!-- l. 156 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>. The
+rational term is not found in closed form because the shared library rewards any
+term that reduces the residual, and four smooth terms do so earlier than the
+exact quotient; a smaller <span class="ec-lmtt-10x-x-109">max_terms </span>or a function set with division changes this
+balance.
+</p>
+<figure class="figure">
+<!-- l. 158 --><p class="noindent"><img alt="Figure 4.6" class="exfig" src="figures/03_gpols/plot_15_cooperative_1.png"/> <a id="x6-67007r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 4.6.          </span></span><span class="content"><span class="ec-lmr-10">A          cooperative          OLS–GP          run.          Left:</span>
+<!-- l. 158 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+<span class="ec-lmr-10">of the current model (blue) and its number of terms (vermilion) over the generations.
+Right: the Pareto front of the nested models along the forward selection path.</span> </span></figcaption><!-- tex4ht:label?: x6-67007r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/03_gpols/plot_15_cooperative.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/03_gpols/plot_15_cooperative.html" target="_blank" rel="noopener">Example <code>plot_15_cooperative.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">4.5   </span> <a id="x6-680004.5"></a>Further reading</h3>
+<!-- l. 162 --><p class="noindent">Chen, Billings and Luo [<a id="x6-68001"></a><a href="bibliography.html#cite.0@chen:1989:ols">62</a>] introduced orthogonal least squares with the error
+reduction ratio for nonlinear system identification; Billings [<a id="x6-68002"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>] gives a complete
+account of NARMAX modeling with FROLS. McKay, Willis and Barton [<a id="x6-68003"></a><a href="bibliography.html#cite.0@mckay:1997:steady">60</a>] and
+Hinchliffe and Willis [<a id="x6-68004"></a><a href="bibliography.html#cite.0@hinchliffe:2003:dynamic">61</a>] applied multi-gene GP to chemical processes;
+Searson [<a id="x6-68005"></a><a href="bibliography.html#cite.0@searson:2010:gptips">21</a>, <a id="x6-68006"></a><a href="bibliography.html#cite.0@searson:2015:gptips2">22</a>] describes GPTIPS. Madár, Abonyi and Szeifert [<a id="x6-68007"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>]
+proposed GP-OLS and applied it to the identification of input–output
+models; chapter <a href="b-from-the-gp-ols-matlab.html#x16-200000B">B</a> maps the functions of their MATLAB toolbox to
+<span class="ec-lmtt-10x-x-109">eqdisco</span>. Arnaldo, Krawiec and O’Reilly [<a id="x6-68008"></a><a href="bibliography.html#cite.0@arnaldo:2014:mrgp">63</a>] and Arnaldo, O’Reilly and
+Veeramachaneni [<a id="x6-68009"></a><a href="bibliography.html#cite.0@arnaldo:2015:efs">64</a>] develop regression on subtrees and cooperative feature
+synthesis.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch4.html"></a> </p>
+<nav class='pager'><a class='prev' href='03-genetic-programming.html'><small>Previous</small>Genetic programming</a><a class='next' href='05-sparse-regression-and-deterministic-search.html'><small>Next</small>Sparse regression and deterministic search</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x6-540004.1'>4.1 Problem and idea</a></li><li><a href='#x6-550004.2'>4.2 Theory</a></li><li><a href='#x6-610004.3'>4.3 Using it in eqdisco</a></li><li><a href='#x6-620004.4'>4.4 Examples</a></li><li><a href='#x6-680004.5'>4.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

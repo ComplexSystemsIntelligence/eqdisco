@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.misclassification
+=================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: misclassification
+
+.. include:: eqdisco.fitness.misclassification.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,22 @@
+Initialization
+==============
+
+.. currentmodule:: eqdisco.generate
+
+.. automodule:: eqdisco.generate
+   :no-members:
+
+Grow, full, ramped half-and-half and PTC2 tree generation.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   grow
+   full
+   ramped_half_and_half
+   ptc2
+   random_expression

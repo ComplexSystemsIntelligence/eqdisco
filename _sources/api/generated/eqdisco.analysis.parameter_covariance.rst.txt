@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.parameter\_covariance
+======================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: parameter_covariance
+
+.. include:: eqdisco.analysis.parameter_covariance.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

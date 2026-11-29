@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B From the GP-OLS MATLAB toolbox · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/b-from-the-gp-ols-matlab.html" />
+<meta property="og:title" content="B From the GP-OLS MATLAB toolbox · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/b-from-the-gp-ols-matlab.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li class='current'><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix B</span><br/><a id="x16-200000B"></a>From the GP-OLS MATLAB toolbox</h2>
+<!-- l. 3 --><p class="noindent">The GP-OLS MATLAB toolbox accompanied the paper of Madár, Abonyi and
+Szeifert [<a id="x16-200001"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] and is distributed on the web site of the author’s research
+group (<a class="url" href="https://www.abonyilab.com/gp_index" target="_blank" rel="noopener"><span class="ec-lmtt-10x-x-109">https://www.abonyilab.com/gp_index</span></a>). Its documentation
+describes a population structure that holds the chromosomes, the trees of the
+individuals, and the symbols, the operators and variables of the equations,
+and four functions that a program calls in turn: <span class="ec-lmtt-10x-x-109">gpols_init(popusize,
+maxtreedepth, symbols) </span>creates the population variable and random initial
+trees; <span class="ec-lmtt-10x-x-109">gpols_evaluate(popu, ixv, X, Y, Q, opte) </span>determines the linear
+parameters, applies orthogonal least squares to eliminate subtrees and computes
+the fitness of the individuals with indices <span class="ec-lmtt-10x-x-109">ixv</span>; <span class="ec-lmtt-10x-x-109">gpols_mainloop </span>executes one
+evolutionary loop and steps to the next generation; and the script <span class="ec-lmtt-10x-x-109">gpols_result</span>
+writes the current solution and the final result. The vector <span class="ec-lmtt-10x-x-109">opte </span>holds the
+two parameters of the tree-size penalty, the OLS threshold (a fraction
+between 0 and 1, or an integer number of terms) and a flag of polynomial
+evaluation; the optional vector <span class="ec-lmtt-10x-x-109">Q </span>turns least squares into weighted least
+squares.
+</p><!-- l. 5 --><p class="indent">   In <span class="ec-lmtt-10x-x-109">eqdisco </span>the whole program is one estimator:
+</p>
+<!-- l. 7 -->
+<pre class="lstlisting" id="listing-46"><span class="label"><a id="x16-200002r1"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">import</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eqdisco as eq</span> 
+</span><span class="label"><a id="x16-200003r2"></a></span> 
+<span class="label"><a id="x16-200004r3"></a></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.GPOLSRegressor(</span> 
+</span><span class="label"><a id="x16-200005r4"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">population_size=50,</span>          </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">popusize of gpols_init</span> 
+</span><span class="label"><a id="x16-200006r5"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">max_depth=5,</span>                 </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">maxtreedepth of gpols_init</span> 
+</span><span class="label"><a id="x16-200007r6"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000">    </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">the operator symbols; terminals are the columns of X</span> 
+</span><span class="label"><a id="x16-200008r7"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">err_threshold=0.02,</span>          </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">opte(3), the OLS threshold</span> 
+</span><span class="label"><a id="x16-200009r8"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">generations=30,</span>              </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">the number of gpols_mainloop calls</span> 
+</span><span class="label"><a id="x16-200010r9"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">random_state=0,</span> 
+</span><span class="label"><a id="x16-200011r10"></a></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span> 
+</span><span class="label"><a id="x16-200012r11"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">           </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">gpols_result: the best equation</span> 
+</span><span class="label"><a id="x16-200013r12"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">model</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">gene_table</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">        </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">terms, weights and error reduction ratios</span></span></pre>
+<!-- l. 22 --><p class="indent">   Table <a href="#x16-200014r1">B.1</a> maps the elements of the toolbox to <span class="ec-lmtt-10x-x-109">eqdisco</span>.
+</p>
+<div class="table">
+<!-- l. 24 --><p class="indent"> </p><figure class="float">
+<a id="x16-200014r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table B.1. </span></span><span class="content"><span class="ec-lmr-10">Elements of the GP-OLS MATLAB toolbox and their counterparts in
+</span><span class="ec-lmtt-10">eqdisco</span><span class="ec-lmr-10">.</span> </span></figcaption><!-- tex4ht:label?: x16-200014r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-25"><colgroup id="TBL-25-1g"><col id="TBL-25-1"/><col id="TBL-25-2"/></colgroup><tr id="TBL-25-1-"><td class="td01" id="TBL-25-1-1" style="text-align:left;"><!-- l. 29 --><p class="noindent"><span class="ec-lmr-10">GP-OLS MATLAB toolbox</span> </p></td><td class="td10" id="TBL-25-1-2" style="text-align:left;"> <!-- l. 29 --><p class="noindent"><span class="ec-lmtt-10">eqdisco</span> </p></td>
+</tr><tr id="TBL-25-2-"><td class="td01" id="TBL-25-2-1" style="text-align:left;"><!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10">gpols_init(popusize,
+maxtreedepth, symbols)</span> </p></td><td class="td10" id="TBL-25-2-2" style="text-align:left;"> <!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10">GPOLSRegressor(population_size,
+ max_depth, functions)</span> </p></td>
+</tr><tr id="TBL-25-3-"><td class="td01" id="TBL-25-3-1" style="text-align:left;"><!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10">symbols </span><span class="ec-lmr-10">(operators and terminals)</span> </p></td><td class="td10" id="TBL-25-3-2" style="text-align:left;"> <!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10">functions</span><span class="ec-lmr-10">; terminals are the columns of
+  </span><span class="ec-lmtt-10">X</span><span class="ec-lmr-10">, named by </span><span class="ec-lmtt-10">feature_names</span> </p></td>
+</tr><tr id="TBL-25-4-"><td class="td01" id="TBL-25-4-1" style="text-align:left;"><!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10">gpols_evaluate(popu, ixv, X,
+Y, Q, opte)</span> </p></td><td class="td10" id="TBL-25-4-2" style="text-align:left;"> <!-- l. 32 --><p class="noindent"><span class="ec-lmtt-10">fit(X, y)</span><span class="ec-lmr-10">;   every   new   individual   is
+  evaluated internally</span> </p></td>
+</tr><tr id="TBL-25-5-"><td class="td01" id="TBL-25-5-1" style="text-align:left;"><!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10">opte(1:2)</span><span class="ec-lmr-10">, tree-size penalty</span> </p></td><td class="td10" id="TBL-25-5-2" style="text-align:left;"> <!-- l. 33 --><p class="noindent"><span class="ec-lmtt-10">parsimony</span><span class="ec-lmr-10">,    </span><span class="ec-lmtt-10">max_genes</span><span class="ec-lmr-10">,    </span><span class="ec-lmtt-10">max_depth</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">model_selection</span> </p></td>
+</tr><tr id="TBL-25-6-"><td class="td01" id="TBL-25-6-1" style="text-align:left;"><!-- l. 34 --><p class="noindent"><span class="ec-lmtt-10">opte(3)</span><span class="ec-lmr-10">, OLS threshold</span> </p></td><td class="td10" id="TBL-25-6-2" style="text-align:left;"> <!-- l. 34 --><p class="noindent"><span class="ec-lmtt-10">err_threshold  </span><span class="ec-lmr-10">(a    fraction    of    the
+  explained variance)</span> </p></td>
+</tr><tr id="TBL-25-7-"><td class="td01" id="TBL-25-7-1" style="text-align:left;"><!-- l. 35 --><p class="noindent"><span class="ec-lmtt-10">opte(4)</span><span class="ec-lmr-10">, polynomial evaluation</span> </p></td><td class="td10" id="TBL-25-7-2" style="text-align:left;"> <!-- l. 35 --><p class="noindent"><span class="ec-lmtt-10">functions=("add", "mul")</span><span class="ec-lmr-10">, the default</span></p></td>
+</tr><tr id="TBL-25-8-"><td class="td01" id="TBL-25-8-1" style="text-align:left;"><!-- l. 36 --><p class="noindent"><span class="ec-lmtt-10">Q</span><span class="ec-lmr-10">, weighted least squares</span> </p></td><td class="td10" id="TBL-25-8-2" style="text-align:left;"> <!-- l. 36 --><p class="noindent"><span class="ec-lmr-10">not provided in version 1.0</span> </p></td>
+</tr><tr id="TBL-25-9-"><td class="td01" id="TBL-25-9-1" style="text-align:left;"><!-- l. 37 --><p class="noindent"><span class="ec-lmtt-10">gpols_mainloop</span> </p></td><td class="td10" id="TBL-25-9-2" style="text-align:left;"> <!-- l. 37 --><p class="noindent"><span class="ec-lmtt-10">generations</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">patience</span><span class="ec-lmr-10">, </span><span class="ec-lmtt-10">time_limit</span> </p></td>
+</tr><tr id="TBL-25-10-"><td class="td01" id="TBL-25-10-1" style="text-align:left;"><!-- l. 38 --><p class="noindent"><span class="ec-lmtt-10">gpols_result</span> </p></td><td class="td10" id="TBL-25-10-2" style="text-align:left;"> <!-- l. 38 --><p class="noindent"><span class="ec-lmtt-10">equation_</span><span class="ec-lmr-10">,   </span><span class="ec-lmtt-10">gene_table()</span><span class="ec-lmr-10">,   </span><span class="ec-lmtt-10">history_</span><span class="ec-lmr-10">,
+  </span><span class="ec-lmtt-10">pareto_front_</span> </p></td>
+</tr><tr id="TBL-25-11-"><td class="td01" id="TBL-25-11-1" style="text-align:left;"><!-- l. 39 --><p class="noindent"><span class="ec-lmr-10">lagged regressors built by hand</span> </p></td><td class="td10" id="TBL-25-11-2" style="text-align:left;"> <!-- l. 39 --><p class="noindent"><span class="ec-lmtt-10">NARXRegressor(GPOLSRegressor(...),
+ na, nb, nk)</span> </p></td>
+</tr><tr id="TBL-25-12-"><td class="td01" id="TBL-25-12-1" style="text-align:left;"><!-- l. 40 --><p class="noindent"><span class="ec-lmr-10">–</span> </p></td><td class="td10" id="TBL-25-12-2" style="text-align:left;"> <!-- l. 40 --><p class="noindent"><span class="ec-lmtt-10">backward_check=True</span><span class="ec-lmr-10">:     removal     of
+  collinear terms</span> </p></td>
+</tr><tr id="TBL-25-13-"><td class="td01" id="TBL-25-13-1" style="text-align:left;"><!-- l. 41 --><p class="noindent"><span class="ec-lmr-10">–</span> </p></td><td class="td10" id="TBL-25-13-2" style="text-align:left;"> <!-- l. 41 --><p class="noindent"><span class="ec-lmtt-10">err_guided</span><span class="ec-lmr-10">:     ERR-guided     variation
+  (experimental)</span> </p></td>
+</tr><tr id="TBL-25-14-"><td class="td01" id="TBL-25-14-1" style="text-align:left;"><!-- l. 42 --><p class="noindent"><span class="ec-lmr-10">–</span> </p></td><td class="td10" id="TBL-25-14-2" style="text-align:left;"> <!-- l. 42 --><p class="noindent"><span class="ec-lmtt-10">CooperativeOLSRegressor</span><span class="ec-lmr-10">:   a   shared
+  library of terms</span> </p></td>
+</tr></table> </div>
+</figure>
+</div>
+<!-- l. 47 --><p class="noindent"><span class="paragraphHead"><a id="x16-201000"></a><span class="ec-lmbx-10x-x-109">Differences in behavior.</span></span>
+   Five differences should be known when results of the two implementations are
+compared. </p>
+<ul class="itemize1">
+<li class="itemize"><span class="ec-lmtt-10x-x-109">eqdisco </span>estimates the weights of the terms with an intercept and a
+     tiny ridge penalty (<span class="ec-lmtt-10x-x-109">ridge=1e-8</span>), so that duplicated or constant terms
+     do not make the least-squares problem singular.
+     </li>
+<li class="itemize">The error reduction ratios are computed on centered data, so that they
+     sum to the coefficient of determination of the model (section <a href="04-linear-in-parameters-models-ols.html#x6-560004.2.1">4.2.1</a>).
+     </li>
+<li class="itemize">After  the  forward  pruning,  the  backward  check  removes  terms
+     whose  unique  contribution  is  below  the  threshold  (section <a href="04-linear-in-parameters-models-ols.html#x6-580004.2.3">4.2.3</a>);
+     <span class="ec-lmtt-10x-x-109">backward_check=False </span>reproduces the original pruning.
+     </li>
+<li class="itemize">The
+     final model is selected from the archive of non-dominated individuals
+     by  the  Bayesian  information  criterion  (<span class="ec-lmtt-10x-x-109">model_selection="bic"</span>);
+     <span class="ec-lmtt-10x-x-109">model_selection="best" </span>returns the most accurate individual, as the
+     toolbox does.
+     </li>
+<li class="itemize">For  dynamic  models  the  identification  is  followed  by  free-run
+     simulation (<span class="ec-lmtt-10x-x-109">NARXRegressor.simulate</span>), the validation recommended
+     in the paper.</li></ul>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webap2.html"></a> </p>
+<nav class='pager'><a class='prev' href='a-api-reference.html'><small>Previous</small>API reference</a><a class='next' href='c-the-example-gallery.html'><small>Next</small>The example gallery</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

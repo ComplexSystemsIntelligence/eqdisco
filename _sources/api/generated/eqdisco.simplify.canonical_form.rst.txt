@@ -1,0 +1,12 @@
+﻿eqdisco.simplify.canonical\_form
+================================
+
+.. currentmodule:: eqdisco.simplify
+
+.. autofunction:: canonical_form
+
+.. include:: eqdisco.simplify.canonical_form.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

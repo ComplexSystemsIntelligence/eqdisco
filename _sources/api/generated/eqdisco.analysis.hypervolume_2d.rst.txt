@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.hypervolume\_2d
+================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: hypervolume_2d
+
+.. include:: eqdisco.analysis.hypervolume_2d.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

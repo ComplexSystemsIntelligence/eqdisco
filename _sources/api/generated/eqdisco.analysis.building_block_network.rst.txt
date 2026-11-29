@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.building\_block\_network
+=========================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: building_block_network
+
+.. include:: eqdisco.analysis.building_block_network.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

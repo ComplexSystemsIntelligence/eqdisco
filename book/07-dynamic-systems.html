@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>7 Dynamic systems · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/07-dynamic-systems.html" />
+<meta property="og:title" content="7 Dynamic systems · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/07-dynamic-systems.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li class='current'><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 7</span><br/><a id="x9-990007"></a>Dynamic systems</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   GP-OLS was proposed for the identification of dynamical systems, and
+equation discovery is at its most useful when the equations describe how a system
+evolves in time. This chapter treats the two classical routes. Input–output models
+express the next output as a function of past outputs and inputs; they are
+identified from sampled data by any regressor of the book, and they are
+validated by simulation, not only by one-step prediction. State-space
+models in continuous time express the derivatives of the states as functions
+of the states; they need derivative estimates, which are identified by
+sparse regression (SINDy) or by genetic programming, one equation at a
+time.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">7.1   </span> <a id="x9-1000007.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">A dynamical system has memory: its output at a time depends on its past. A
+static regression of the output on the current input misses this dependence. Two
+representations make it explicit (fig. <a href="#x9-100005r1">7.1</a>). In discrete time, a <span class="ec-lmri-10x-x-109">nonlinear
+autoregressive model with exogenous inputs </span>(NARX) [<a id="x9-100001"></a><a href="bibliography.html#cite.0@leontaritis:1985:narmax">58</a>, <a id="x9-100002"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>] predicts
+</p><table class="equation"><tr><td>
+<!-- l. 9 --><p class="indent">
+</p><!-- l. 9 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x9-100003r1"></mstyle><!-- endlabel --><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>F</mi><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thinspace" width="0.17em"></mspace><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(7.1)</td></tr></table>
+<!-- l. 13 --><p class="indent">   where <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></math> and
+<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></math> are the output and
+                                                                     
+
+                                                                     
+input orders and <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub></math>
+the input delay. Once the lagged values are arranged as the columns of a regressor matrix,
+identifying <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+is an ordinary symbolic regression problem. In continuous time, a state-space model
+<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mo accent="true">˙</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>g</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is
+identified by regressing estimated derivatives on the states, one state equation at
+a time; sparse identification of nonlinear dynamics (SINDy) [<a id="x9-100004"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>] does this
+over a library of candidate terms, genetic programming over the space of
+expressions.
+</p>
+<figure class="figure">
+<!-- l. 16 --><p class="noindent"><img alt="Figure 7.1" src="main_web13x.svg"/>
+<a id="x9-100005r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.1. </span></span><span class="content"><span class="ec-lmr-10">Two routes to dynamic equations. Discrete-time NARX models are
+identified on lagged regressors; continuous-time models on estimated derivatives.
+Both are validated by simulating the model on fresh data with its own outputs fed
+back.</span>
+</span></figcaption><!-- tex4ht:label?: x9-100005r1  -->
+</figure>
+<!-- l. 31 --><p class="indent">   The danger is specific to dynamics. A model that predicts the next sample
+well from the measured past can still drift away from the system when it is run
+on its own outputs, because small errors accumulate through the feedback.
+One-step-ahead prediction is therefore a weak test; the stricter test is <span class="ec-lmri-10x-x-109">free-run
+simulation</span>, in which the model receives only the input and its own past outputs
+[<a id="x9-100006"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>, <a id="x9-100007"></a><a href="bibliography.html#cite.0@ljung:1999">82</a>].
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.2   </span> <a id="x9-1010007.2"></a>Theory</h3>
+<!-- l. 35 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.1   </span> <a id="x9-1020007.2.1"></a>NARX identification</h4>
+<!-- l. 37 --><p class="noindent">For a single input, the regressor matrix of (<a href="#x9-100003r1">7.1<!-- tex4ht:ref: eq:dyn:narx  --></a>) has the rows
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> for
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>t</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>T</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>, where
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>t</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> is the
+first sample with a complete history. Any regressor of the book identifies
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math>
+on these columns; GP-OLS [<a id="x9-102001"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] is the natural choice when
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi></math> is expected
+to be a polynomial or a sum of a few nonlinear terms, because it returns the terms
+with their contributions. The model is validated in two ways. The one-step-ahead
+prediction <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+uses the measured past outputs; the free-run simulation
+<!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>y</mi></mrow><mo accent="true">~</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>F</mi><mo class="MathClass-open" stretchy="false">(</mo><mover accent="true"><mrow><mi>y</mi></mrow><mo accent="true">~</mo></mover><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mo class="MathClass-bin" stretchy="false">⋅</mo><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> uses its own. Both
+are scored by <!-- l. 37 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+on data not used for identification.
+</p><!-- l. 39 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.2   </span> <a id="x9-1030007.2.2"></a>Order selection</h4>
+<!-- l. 41 --><p class="noindent">The orders <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></math>
+and <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></math>
+decide which lags enter the regressor matrix. The classical procedure of the
+NARMAX literature [<a href="bibliography.html#cite.0@billings:2013:narmax">59</a>] scans a grid of orders, builds a polynomial library
+of the lagged variables for each pair, selects terms by FROLS with an
+information criterion, and compares the criteria across the grid. The
+result depends on the noise structure. If the noise enters the equation, as
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> in
+(<a href="#x9-100003r1">7.1<!-- tex4ht:ref: eq:dyn:narx  --></a>), the correct orders minimize the criterion. If the noise is added to the
+measured output, it reaches the equation filtered through the dynamics and
+becomes colored; an equation-error model then needs extra past outputs to
+approximate the noise model, and the scan selects higher orders [<a href="bibliography.html#cite.0@ljung:1999">82</a>].
+Output-error identification by simulation, or a NARMAX model with explicit
+noise terms, avoids this bias.
+</p><!-- l. 43 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.3   </span> <a id="x9-1040007.2.3"></a>Derivatives</h4>
+<!-- l. 45 --><p class="noindent">Continuous-time identification regresses
+<!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ż</mi></mrow><mrow><mi>i</mi></mrow></msub></math> on the
+states, so the derivatives must be estimated from samples. <span class="ec-lmri-10x-x-109">Central finite differences</span>
+are exact for quadratic signals and cheap, but they amplify noise by the factor
+<!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></math>. The
+<span class="ec-lmri-10x-x-109">Savitzky–Golay </span>filter [<a id="x9-104001"></a><a href="bibliography.html#cite.0@savitzky:1964">83</a>] fits a local polynomial to a window of samples and
+differentiates it; a wider window suppresses more noise but biases fast dynamics.
+A <span class="ec-lmri-10x-x-109">smoothing spline </span>with the smoothing parameter chosen by generalized
+cross-validation balances the two automatically. The choice matters more than
+the identification method on noisy data.
+</p><!-- l. 47 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">7.2.4   </span> <a id="x9-1050007.2.4"></a>Sparse identification and symbolic ODEs</h4>
+<!-- l. 49 --><p class="noindent">SINDy [<a id="x9-105001"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>] builds a library <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>Z</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+of candidate terms of the states (and inputs), typically all monomials up to degree
+                                                                     
+
+                                                                     
+two or three and some trigonometric functions, estimates the derivative matrix
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>Z</mi></mstyle></mrow><mo accent="true">˙</mo></mover></math>, and solves
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>Z</mi></mstyle></mrow><mo accent="true">˙</mo></mover> <mo class="MathClass-rel" stretchy="false">≈</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>Z</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi mathvariant="bold">Ξ</mi></mstyle></mstyle></mrow></math> with a sparse
+coefficient matrix <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi mathvariant="bold">Ξ</mi></mstyle></mstyle></math>
+by the STLSQ algorithm of algorithm <a href="05-sparse-regression-and-deterministic-search.html#x7-77002r1">5.1</a>, one column per state. When the
+right-hand side is not a sparse combination of library terms, <span class="ec-lmtt-10x-x-109">SymbolicODE </span>fits
+any symbolic regressor to each derivative instead. The identified right-hand sides
+form an <span class="ec-lmtt-10x-x-109">ODEModel</span>, which is integrated by SciPy’s stiff-capable solver for
+simulation and validation.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web14x.svg"/><a id="x9-105002r1"></a><a id="x9-105003r1"></a><a id="x9-105004r2"></a><a id="x9-105005r3"></a><a id="x9-105006r4"></a>
+</p><div class="box summarybox">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Dynamic systems</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">NARX models (<a href="#x9-100003r1">7.1<!-- tex4ht:ref: eq:dyn:narx  --></a>) turn dynamic identification into regression on
+     lagged variables; GP-OLS returns the terms with their contributions.
+     </li>
+<li class="itemize">One-step prediction is a weak test; free-run simulation is the decisive
+     one.
+     </li>
+<li class="itemize">Order scans with FROLS and BIC select the lags; measurement noise
+     colors the equation error and inflates the selected order.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">Continuous-time models need derivative estimates; smoothing splines
+     are robust to noise, finite differences accurate on clean, dense data.
+     </li>
+<li class="itemize">SINDy   solves   a   sparse   regression   per   state   (algorithm <a href="#x9-105002r1">7.1</a>);
+     <span class="ec-lmtt-10x-x-109">SymbolicODE </span>uses  any  symbolic  regressor  when  the  library  is  not
+     enough.</li></ul>
+</div>
+<!-- l. 71 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.3   </span> <a id="x9-1060007.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmtk-10x-x-109">NARXRegressor(estimator=None, na=2, nb=2, nk=1, input_names=None,
+output_name="y")</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">fit(u, y)</span> </dt><dd class="description">
+<!-- l. 75 --><p class="noindent"> builds  the  lagged  regressors  and  fits  the  estimator  (GP-OLS  by
+     default); <span class="ec-lmtt-10x-x-109">u=None </span>gives an autonomous model.
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">predict(u, y)</span><span class="ec-lmbx-10x-x-109">, </span><span class="ec-lmtk-10x-x-109">simulate(u, y_init)</span> </dt><dd class="description">
+<!-- l. 76 --><p class="noindent"> one-step  prediction  from  measured  outputs,  free-run  simulation
+     from initial outputs; <span class="ec-lmtt-10x-x-109">score(u, y, mode) </span>with <span class="ec-lmtt-10x-x-109">mode="prediction" </span>or
+     <span class="ec-lmtt-10x-x-109">"simulation"</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Results</span> </dt><dd class="description">
+<!-- l. 77 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">equation_ </span>with variables named <span class="ec-lmtt-10x-x-109">y(k-1)</span>, <span class="ec-lmtt-10x-x-109">u(k-1)</span>, …; <span class="ec-lmtt-10x-x-109">estimator_</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 78 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">dynamics.lagged_regressors</span>, <span class="ec-lmtt-10x-x-109">dynamics.narx_order_scan(u, y,
+     max_na, max_nb, degree, criterion)</span>,  <span class="ec-lmtt-10x-x-109">dynamics.derivative(x,
+     t, method)</span>,       <span class="ec-lmtt-10x-x-109">SINDy(degree, functions, method, threshold,
+     derivative_method)</span>,                           <span class="ec-lmtt-10x-x-109">SymbolicODE(estimator,
+                                                                     
+
+                                                                     
+     derivative_method)</span>,                   <span class="ec-lmtt-10x-x-109">ODEModel.simulate(z0, t, u)</span>,
+     <span class="ec-lmtt-10x-x-109">viz.plot_simulation</span>, <span class="ec-lmtt-10x-x-109">viz.plot_phase_portrait</span>.</p></dd></dl>
+</div>
+<!-- l. 82 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">7.4   </span> <a id="x9-1070007.4"></a>Examples</h3>
+<!-- l. 84 --><p class="noindent"><span class="paragraphHead"><a id="x9-108000"></a><span class="ec-lmbx-10x-x-109">Identification with GP-OLS.</span></span>
+   The benchmark system of Narendra and Parthasarathy [<a id="x9-108001"></a><a href="bibliography.html#cite.0@narendra:1990">84</a>],
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>y</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>u</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>3</mn></mrow></msup></mrow></math>,
+is excited by a uniform random input. GP-OLS with the function set
+<!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="MathClass-open" stretchy="false">{+,×,÷}</mtext></mrow></math> is fitted on 300
+samples with <!-- l. 84 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>:
+</p>
+<!-- l. 86 --><pre class="lstinputlisting" id="listing-25"><span class="label"><a id="x9-108003r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">narx</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.NARXRegressor(eq.GPOLSRegressor(population_size=250, generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">max_genes=5, random_state=0), na=1, nb=1, nk=1)</span> 
+</span><span class="label"><a id="x9-108004r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">narx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">u_tr</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y_tr)</span> 
+</span><span class="label"><a id="x9-108005r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"> <span class="ec-lmtt-9">="</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">narx.equation_)</span> 
+</span><span class="label"><a id="x9-108006r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">one</span></span><span style="color:#008662"><span class="ec-lmtt-9">-</span></span><span style="color:#008662"><span class="ec-lmtt-9">step</span></span><span style="color:#008662"> <span class="ec-lmtt-9">R2 {narx.score(u_te, y_te, ’prediction’):.4f}, free-run R2 {narx.score(u_te, y_te, ’simulation’):.4f}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 88 --><p class="indent">   The identified model is </p><table class="equation-star"><tr><td>
+<!-- l. 89 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mi>u</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>3</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo> <mfrac><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mi>y</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></mfrac> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>11</mn></mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td></tr></table>
+<!-- l. 92 --><p class="indent">   the true system: GP-OLS without constants builds the number 1 as
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>u</mi></mrow></math>, which the
+simplifier removes. On 300 fresh samples both the one-step prediction and the free-run
+simulation reach <!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.0000</mn></mrow></math>
+(fig. <a href="#x9-108009r2">7.2</a>). With fewer data and a smaller budget, the free-run
+<!-- l. 92 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> is
+0.900 after identification on 50 samples and rises to 0.987, 0.989 and 0.989 with
+100, 200 and 300 samples.
+</p>
+<figure class="figure">
+<!-- l. 94 --><p class="noindent"><img alt="Figure 7.2" class="exfig" src="figures/06_dynamics/plot_22_narx_gpols_1.png"/> <a id="x9-108009r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.2. </span></span><span class="content"><span class="ec-lmr-10">A NARX model of the Narendra–Parthasarathy system identified
+by GP-OLS. Top: one-step-ahead prediction on validation data. Bottom: free-run
+simulation, in which the model receives only the input and its own outputs.</span> </span></figcaption><!-- tex4ht:label?: x9-108009r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/06_dynamics/plot_22_narx_gpols.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_dynamics/plot_22_narx_gpols.html" target="_blank" rel="noopener">Example <code>plot_22_narx_gpols.py</code> in the gallery</a></p></figure>
+<!-- l. 96 --><p class="noindent"><span class="paragraphHead"><a id="x9-109000"></a><span class="ec-lmbx-10x-x-109">Which lags?</span></span>
+   A second-order Hammerstein system,
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.2</mn><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.5</mn><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.4</mn><mi>v</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>e</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> with
+<!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>u</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.5</mn><msup><mrow><mi>u</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math> and equation-error
+noise, is scanned for <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>4</mn></mrow></math>
+and <!-- l. 96 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>3</mn></mrow></math>
+with a second-degree polynomial library:
+</p>
+<!-- l. 98 --><pre class="lstinputlisting" id="listing-26"><span class="label"><a id="x9-109002r35"></a></span><span style="color:#000000"><span class="ec-lmtt-9">scan</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= narx_order_scan(u, y, max_na=4, max_nb=3, degree=2)</span> 
+</span><span class="label"><a id="x9-109003r36"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">scan</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(5)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">na</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">nb</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">n_terms</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">r2</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">terms</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]])</span></span>
+   </pre>
+<!-- l. 100 --><p class="indent">   The BIC is lowest for <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>
+and <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math>
+(fig. <a href="#x9-109006r3">7.3</a>), and FROLS selects exactly the terms
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math> of the true
+system, with <!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.9995</mn></mrow></math>;
+larger orders select the same terms and are penalized for the larger
+library. The free run of this model on validation data follows the system
+closely. The parameter study adds measurement noise to the output
+instead. With noise of standard deviation 0.05 and 0.2, the scan selects
+<!-- l. 100 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>4</mn></mrow></math>: the
+colored equation error is compensated by extra past outputs, as section <a href="#x9-1030007.2.2">7.2.2</a>
+predicts.
+</p>
+<figure class="figure">
+<!-- l. 102 --><p class="noindent"><img alt="Figure 7.3" class="exfig" src="figures/06_dynamics/plot_23_order_selection_1.png"/> <a id="x9-109006r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.3.    </span></span><span class="content"><span class="ec-lmr-10">Order    selection    for    a    NARX    model.    Left:    BIC    of
+FROLS    models    over    the    grid    of    orders;    the    minimum    is    at</span>
+<!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math><span class="ec-lmr-10">,</span>
+<!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn></mrow></math><span class="ec-lmr-10">.
+Right: free-run simulation of the selected model on validation data.</span> </span></figcaption><!-- tex4ht:label?: x9-109006r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/06_dynamics/plot_23_order_selection.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_dynamics/plot_23_order_selection.html" target="_blank" rel="noopener">Example <code>plot_23_order_selection.py</code> in the gallery</a></p></figure>
+<!-- l. 104 --><p class="noindent"><span class="paragraphHead"><a id="x9-110000"></a><span class="ec-lmbx-10x-x-109">SINDy on the Lorenz system.</span></span>
+   A single trajectory of the Lorenz system [<a id="x9-110001"></a><a href="bibliography.html#cite.0@lorenz:1963">85</a>] over 10 time units, sampled
+every 0.002, is regressed on a quadratic library of the three states:
+</p>
+<!-- l. 106 --><pre class="lstinputlisting" id="listing-27"><span class="label"><a id="x9-110003r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sindy</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SINDy(degree=2, threshold=0.05, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">y</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">z</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Z</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t)</span> 
+</span><span class="label"><a id="x9-110004r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">sindy</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">model_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-110005r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Zs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= sindy.simulate(Z[0], t)</span></span>
+   </pre>
+<!-- l. 108 --><p class="indent">   The identified equations,
+</p><!-- tex4ht:inline --><!-- l. 113 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mtable class="align-star" columnalign="left" displaystyle="true">
+<mtr><mtd class="align-odd" columnalign="right"><mi>ẋ</mi></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>9.999</mn><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>9.999</mn><mi>y</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"></mtd> <mtd class="align-label">
+<mspace width="2em"></mspace></mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><mi>ẏ</mi></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>27</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>99</mn><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.9985</mn><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.9998</mn><mi mathvariant="italic">xz</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"></mtd> <mtd class="align-label">
+<mspace width="2em"></mspace></mtd></mtr><mtr><mtd class="align-odd" columnalign="right"><mi>ż</mi></mtd> <mtd class="align-even"> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2.666</mn><mi>z</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.9999</mn><mi mathvariant="italic">xy</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace width="2em"></mspace></mtd> <mtd class="align-label" columnalign="right"></mtd> <mtd class="align-label">
+<mspace width="2em"></mspace></mtd></mtr></mtable></math>
+<!-- l. 114 --><p class="noindent">are the Lorenz equations with <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>10</mn></mrow></math>,
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>28</mn></mrow></math> and
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>β</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>3</mn></mrow></math> to three or four digits,
+plus intercepts below <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>
+(fig. <a href="#x9-110008r4">7.4</a>). Simulated from the same initial state, the model follows the data
+for a few time units and then diverges, as two trajectories of a chaotic
+system always do, but it stays on the same attractor. The parameter study
+adds Gaussian noise, given as a fraction of the standard deviation of
+each state. With finite differences the relative error of the coefficient
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>10</mn></mrow></math> of
+                                                                     
+
+                                                                     
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> is
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>,
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>,
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math> and
+<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> at noise
+levels 0, 0.002, 0.01 and 0.03; with a Savitzky–Golay window of 41 samples it is smaller at
+moderate noise (<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>
+and <!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>
+at 0.002 and 0.01) but larger at the highest noise
+(<!-- l. 114 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math>),
+where the wide window biases the fast part of the dynamics.
+</p>
+<figure class="figure">
+<!-- l. 116 --><p class="noindent"><img alt="Figure 7.4" class="exfig" src="figures/06_dynamics/plot_24_sindy_lorenz_1.png"/> <a id="x9-110008r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.4.                                 </span></span><span class="content"><span class="ec-lmr-10">SINDy                                 identifies
+the Lorenz system. Left: absolute values of the coefficient matrix, with the nonzero
+coefficients  printed.  Middle:  the  measured  and  the  simulated  trajectory  in  the</span>
+<!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">plane.                                            Right:                                            the</span>
+<!-- l. 116 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>
+<span class="ec-lmr-10">coordinate over time; the trajectories separate after a few time units, as chaotic
+trajectories do.</span> </span></figcaption><!-- tex4ht:label?: x9-110008r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/06_dynamics/plot_24_sindy_lorenz.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_dynamics/plot_24_sindy_lorenz.html" target="_blank" rel="noopener">Example <code>plot_24_sindy_lorenz.py</code> in the gallery</a></p></figure>
+<!-- l. 118 --><p class="noindent"><span class="paragraphHead"><a id="x9-111000"></a><span class="ec-lmbx-10x-x-109">Genetic programming for an ODE.</span></span>
+   The predator–prey model of Lotka and Volterra,
+<!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.4</mn><mi mathvariant="italic">xy</mi></mrow></math>,
+<!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.1</mn><mi mathvariant="italic">xy</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.4</mn><mi>y</mi></mrow></math>, is
+sampled every 0.05 time units with Gaussian noise of 0.5% of the standard deviation
+of each state; the derivatives are estimated by a smoothing spline, and each
+right-hand side is identified by genetic programming with parameter optimization
+over <!-- l. 118 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="MathClass-open" stretchy="false">{+,−,×}</mtext></mrow></math>:
+</p>
+<!-- l. 120 --><pre class="lstinputlisting" id="listing-28"><span class="label"><a id="x9-111002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">gp</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(population_size=250, generations=25, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">optimize=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x9-111003r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ode</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicODE(gp, derivative_method=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">spline</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">prey</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">predator</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">Z</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">t)</span> 
+</span><span class="label"><a id="x9-111004r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ode</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">model_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x9-111005r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Zs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= ode.simulate(Z[0], t)</span></span>
+   </pre>
+<!-- l. 122 --><p class="indent">   The identified equations are <!-- l. 122 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.2001</mn><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2.5</mn><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.0</mn><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.400</mn><mi mathvariant="italic">xy</mi></mrow></math>
+and <!-- l. 122 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.0997</mn><mspace class="thinspace" width="0.17em"></mspace><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>4.004</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.0997</mn><mi mathvariant="italic">xy</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.399</mn><mi>y</mi></mrow></math>,
+the true model in factored form (fig. <a href="#x9-111008r5">7.5</a>). The derivative estimate is the critical
+step. Relative to the true derivatives, the root-mean-square error of finite
+differences is 0.1%, 8.9%, 36% and 89% at noise levels 0, 0.5, 2 and 5%; of the
+Savitzky–Golay filter 0.4%, 2.0%, 7.9% and 20%; of the smoothing spline 0.1%,
+1.6%, 3.8% and 6.6%.
+</p>
+<figure class="figure">
+<!-- l. 124 --><p class="noindent"><img alt="Figure 7.5" class="exfig" src="figures/06_dynamics/plot_25_symbolic_ode_1.png"/> <a id="x9-111008r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 7.5. </span></span><span class="content"><span class="ec-lmr-10">Lotka–Volterra equations identified by genetic programming. Left:
+measured (solid) and simulated (dashed) populations of prey and predator. Right:
+the phase portrait of the data and of the identified model.</span> </span></figcaption><!-- tex4ht:label?: x9-111008r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/06_dynamics/plot_25_symbolic_ode.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/06_dynamics/plot_25_symbolic_ode.html" target="_blank" rel="noopener">Example <code>plot_25_symbolic_ode.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">7.5   </span> <a id="x9-1120007.5"></a>Further reading</h3>
+<!-- l. 128 --><p class="noindent">Ljung [<a id="x9-112001"></a><a href="bibliography.html#cite.0@ljung:1999">82</a>] is the standard text on system identification; Billings [<a id="x9-112002"></a><a href="bibliography.html#cite.0@billings:2013:narmax">59</a>] covers
+NARMAX models, FROLS and model validation in depth; Leontaritis and
+Billings [<a id="x9-112003"></a><a href="bibliography.html#cite.0@leontaritis:1985:narmax">58</a>] introduced the NARMAX representation. Narendra and
+Parthasarathy [<a id="x9-112004"></a><a href="bibliography.html#cite.0@narendra:1990">84</a>] proposed the benchmark systems that are still used to test
+nonlinear identification. Hinchliffe and Willis [<a id="x9-112005"></a><a href="bibliography.html#cite.0@hinchliffe:2003:dynamic">61</a>] and Madár, Abonyi and
+Szeifert [<a id="x9-112006"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] applied genetic programming to dynamic process models. Brunton,
+Proctor and Kutz [<a id="x9-112007"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>] introduced SINDy, and Kaptanoglu et al. [<a id="x9-112008"></a><a href="bibliography.html#cite.0@kaptanoglu:2022:pysindy">27</a>]
+describe its Python implementation with many extensions; Schmidt and
+Lipson [<a id="x9-112009"></a><a href="bibliography.html#cite.0@schmidt:2009:science">17</a>] identified conservation laws of mechanical systems with genetic
+programming.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch7.html"></a> </p>
+<nav class='pager'><a class='prev' href='06-probabilistic-and-language-guided-search.html'><small>Previous</small>Probabilistic and language-guided search</a><a class='next' href='08-beyond-regression-classifiers-and-projections.html'><small>Next</small>Beyond regression: classifiers and projections</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x9-1000007.1'>7.1 Problem and idea</a></li><li><a href='#x9-1010007.2'>7.2 Theory</a></li><li><a href='#x9-1060007.3'>7.3 Using it in eqdisco</a></li><li><a href='#x9-1070007.4'>7.4 Examples</a></li><li><a href='#x9-1120007.5'>7.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

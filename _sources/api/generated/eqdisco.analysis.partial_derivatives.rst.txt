@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.partial\_derivatives
+=====================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: partial_derivatives
+
+.. include:: eqdisco.analysis.partial_derivatives.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

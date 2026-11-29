@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>eqdisco.models.gp &#8212; eqdisco</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=a2269192" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/eqdisco/models/gp';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../../_static/new-tab.js?v=4c3773f5"></script>
+    <link rel="icon" href="../../../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">eqdisco</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">eqdisco.models.gp</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for eqdisco.models.gp</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Tree-based genetic programming for symbolic regression and classification.</span>
+
+<span class="sd">:class:`SymbolicRegressor` is a complete, configurable genetic-programming system</span>
+<span class="sd">in the tradition of Koza (1992): ramped half-and-half initialization, subtree</span>
+<span class="sd">crossover and five mutation operators, with the improvements that two decades of</span>
+<span class="sd">research have shown to matter --</span>
+
+<span class="sd">* linear scaling of every candidate (Keijzer, 2003);</span>
+<span class="sd">* parameter optimization by Levenberg--Marquardt with exact Jacobians, applied</span>
+<span class="sd">  to the best offspring (Kommenda et al., 2020; Burlacu et al., 2020);</span>
+<span class="sd">* five selection schemes: tournament, double tournament (Luke and Panait, 2002),</span>
+<span class="sd">  ε-lexicase (La Cava et al., 2016), NSGA-II on error and complexity (Deb et al.,</span>
+<span class="sd">  2002; Kommenda et al., 2016) and age--fitness Pareto optimization (Schmidt and</span>
+<span class="sd">  Lipson, 2011);</span>
+<span class="sd">* semantic similarity-based crossover (Uy et al., 2011);</span>
+<span class="sd">* islands with ring migration, a Pareto archive of accuracy and complexity, and</span>
+<span class="sd">  explicit model selection rules;</span>
+<span class="sd">* prior knowledge: shape constraints (Kronberger et al., 2022) and dimensional</span>
+<span class="sd">  consistency (:mod:`eqdisco.knowledge`), seed equations;</span>
+<span class="sd">* library learning from frequent building blocks and LLM proposals as injected</span>
+<span class="sd">  offspring (**new in eqdisco**, :mod:`eqdisco.analysis.building_blocks`,</span>
+<span class="sd">  :mod:`eqdisco.llm`).</span>
+
+<span class="sd">:class:`SymbolicClassifier` evolves a decision function :math:`f(\\mathbf{x})`</span>
+<span class="sd">whose sign separates two classes -- the *critical equation* of Kummer, Varga and</span>
+<span class="sd">Abonyi (2019) -- or whose logistic transform estimates the class probability.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassifierMixin</span><span class="p">,</span> <span class="n">RegressorMixin</span><span class="p">,</span> <span class="n">clone</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">..equation</span><span class="w"> </span><span class="kn">import</span> <span class="n">Equation</span><span class="p">,</span> <span class="n">regression_metrics</span><span class="p">,</span> <span class="n">scaled_expression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..expr</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_FUNCTIONS</span><span class="p">,</span> <span class="n">Expression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..fitness</span><span class="w"> </span><span class="kn">import</span> <span class="n">complexity</span> <span class="k">as</span> <span class="n">complexity_of</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..fitness</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_loss</span><span class="p">,</span> <span class="n">per_case_errors</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..generate</span><span class="w"> </span><span class="kn">import</span> <span class="n">full</span><span class="p">,</span> <span class="n">grow</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">fit_parameters</span><span class="p">,</span> <span class="n">linear_scaling</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..variation</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">constant_mutation</span><span class="p">,</span>
+    <span class="n">hoist_mutation</span><span class="p">,</span>
+    <span class="n">insert_mutation</span><span class="p">,</span>
+    <span class="n">point_mutation</span><span class="p">,</span>
+    <span class="n">semantic_crossover</span><span class="p">,</span>
+    <span class="n">shrink_mutation</span><span class="p">,</span>
+    <span class="n">subtree_crossover</span><span class="p">,</span>
+    <span class="n">subtree_mutation</span><span class="p">,</span>
+    <span class="n">within_limits</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">EvolutionaryEstimator</span><span class="p">,</span> <span class="n">Record</span><span class="p">,</span> <span class="n">check_Xy</span><span class="p">,</span> <span class="n">feature_names_of</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"SymbolicRegressor"</span><span class="p">,</span> <span class="s2">"SymbolicClassifier"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_to_expr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">pset</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Expression</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">Equation</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">Expression</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">expr</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">pset</span><span class="o">.</span><span class="n">feature_names</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">Expression</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">Expression</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">pset</span><span class="o">.</span><span class="n">feature_names</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Expression</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">pset</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_TreeGP</span><span class="p">(</span><span class="n">EvolutionaryEstimator</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Shared hooks of the single-tree estimators."""</span>
+
+    <span class="c1"># -- individuals ---------------------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_new_individual</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">depth</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">full</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">grow</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">min_depth</span><span class="o">=</span><span class="mi">1</span> <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_seed_individuals</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed_equations</span> <span class="ow">or</span> <span class="p">[]:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_to_expr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="k">continue</span>
+        <span class="k">return</span> <span class="n">out</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_within_limits</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ind</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">within_limits</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_depth</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_size</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_crossover</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crossover</span> <span class="o">==</span> <span class="s2">"semantic"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">semantic_crossover</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Xsem</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">subtree_crossover</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_mutate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">rng</span><span class="p">):</span>
+        <span class="n">ops</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">p_subtree_mutation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_point_mutation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_hoist_mutation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_constant_mutation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_shrink_mutation</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">p_insert_mutation</span><span class="p">],</span>
+            <span class="nb">float</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">ops</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ops</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="n">ops</span> <span class="o">/</span> <span class="n">ops</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">subtree_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">point_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">hoist_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">constant_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">shrink_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">insert_mutation</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ind</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ind</span><span class="o">.</span><span class="n">size</span>
+
+    <span class="c1"># -- knowledge penalties -----------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_penalty</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expr</span><span class="p">:</span> <span class="n">Expression</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="mf">0.0</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">..knowledge.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="n">constraint_violation</span>
+
+            <span class="n">v</span> <span class="o">+=</span> <span class="n">constraint_violation</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_domain</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">..knowledge.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">unit_violations</span>
+
+            <span class="n">v</span> <span class="o">+=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">unit_violations</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="o">.</span><span class="n">feature_names</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">v</span>
+
+    <span class="c1"># -- injected offspring -------------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_extra_offspring</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">population</span><span class="p">,</span> <span class="n">generation</span><span class="p">):</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">library_learning</span> <span class="ow">and</span> <span class="n">generation</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">generation</span> <span class="o">%</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">library_interval</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">..analysis.building_blocks</span><span class="w"> </span><span class="kn">import</span> <span class="n">mine_library</span>
+
+            <span class="n">top</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">loss</span><span class="p">)[:</span> <span class="nb">max</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span> <span class="o">//</span> <span class="mi">5</span><span class="p">)]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_library</span> <span class="o">=</span> <span class="n">mine_library</span><span class="p">([</span><span class="n">r</span><span class="o">.</span><span class="n">ind</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">top</span><span class="p">],</span> <span class="n">max_blocks</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">min_support</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_library</span><span class="p">:</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">p_library</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">))))</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+                <span class="n">host</span> <span class="o">=</span> <span class="n">population</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)))]</span><span class="o">.</span><span class="n">ind</span>
+                <span class="n">block</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_library</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_library</span><span class="p">)))]</span>
+                <span class="n">i</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="n">host</span><span class="o">.</span><span class="n">size</span><span class="p">))</span>
+                <span class="n">child</span> <span class="o">=</span> <span class="n">host</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">block</span><span class="p">)</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_within_limits</span><span class="p">(</span><span class="n">child</span><span class="p">):</span>
+                    <span class="n">extra</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">child</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_proposer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">generation</span> <span class="o">%</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_interval</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">..llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">propose_expressions</span>
+
+            <span class="n">best</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">loss</span><span class="p">)[:</span><span class="mi">5</span><span class="p">]</span>
+            <span class="n">extra</span> <span class="o">+=</span> <span class="n">propose_expressions</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">llm_proposer</span><span class="p">,</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_equation</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">best</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">llm_n_proposals</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">extra</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_common_setup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">feature_names_in_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">feature_names_of</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">check_Xy</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_features_in_</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_pset</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">feature_names_in_</span><span class="p">))</span>
+        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">random_state</span><span class="p">)</span>
+        <span class="c1"># internal validation split</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">validation_fraction</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">validation_fraction</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>
+            <span class="n">nv</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">validation_fraction</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))))</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_Xval</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_yval</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">[:</span><span class="n">nv</span><span class="p">]],</span> <span class="n">y</span><span class="p">[</span><span class="n">idx</span><span class="p">[:</span><span class="n">nv</span><span class="p">]]</span>
+            <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">idx</span><span class="p">[</span><span class="n">nv</span><span class="p">:]],</span> <span class="n">y</span><span class="p">[</span><span class="n">idx</span><span class="p">[</span><span class="n">nv</span><span class="p">:]]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_Xval</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_yval</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span> <span class="o">=</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_domain</span> <span class="o">=</span> <span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">X</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">ns</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="mi">64</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_Xsem</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">ns</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_library</span> <span class="o">=</span> <span class="p">[</span><span class="n">_to_expr</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pset</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">library</span> <span class="ow">or</span> <span class="p">[])]</span>
+        <span class="k">return</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span>
+
+
+<div class="viewcode-block" id="SymbolicRegressor">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicRegressor.html#eqdisco.models.SymbolicRegressor">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SymbolicRegressor</span><span class="p">(</span><span class="n">_TreeGP</span><span class="p">,</span> <span class="n">RegressorMixin</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Genetic programming for symbolic regression.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    population_size : int, default=500</span>
+<span class="sd">        Number of individuals :math:`\\mu` (split equally among the islands).</span>
+<span class="sd">    generations : int, default=50</span>
+<span class="sd">        Number of generations :math:`G`.</span>
+<span class="sd">    functions : sequence of str, default=DEFAULT_FUNCTIONS</span>
+<span class="sd">        Function set :math:`\\mathcal{F}` (names of :data:`eqdisco.expr.PRIMITIVES`).</span>
+<span class="sd">    selection : {"tournament", "double_tournament", "lexicase", "nsga2", "afp"}</span>
+<span class="sd">        Selection scheme.</span>
+<span class="sd">    tournament_size : int, default=5</span>
+<span class="sd">    parsimony : float, default=0.0</span>
+<span class="sd">        Penalty per unit of complexity added to the loss (parsimony pressure).</span>
+<span class="sd">    complexity : str, default="size"</span>
+<span class="sd">        Complexity measure (:func:`eqdisco.fitness.complexity`).</span>
+<span class="sd">    init_depth : tuple of int, default=(2, 5)</span>
+<span class="sd">        Depth range of ramped half-and-half initialization.</span>
+<span class="sd">    max_depth, max_size : int</span>
+<span class="sd">        Limits of the offspring (an offspring that violates them is retried, then</span>
+<span class="sd">        replaced by its parent).</span>
+<span class="sd">    p_crossover : float, default=0.7</span>
+<span class="sd">        Probability of crossover; otherwise one of the mutations is applied, chosen</span>
+<span class="sd">        with probabilities proportional to the ``p_*_mutation`` weights.</span>
+<span class="sd">    crossover : {"subtree", "semantic"}</span>
+<span class="sd">    p_constant : float, default=0.2</span>
+<span class="sd">        Probability that a new leaf is a constant.</span>
+<span class="sd">    const_range : tuple of float, default=(-5, 5)</span>
+<span class="sd">    linear_scaling : bool, default=True</span>
+<span class="sd">        Evaluate :math:`a + b f` with optimal :math:`a, b` (Keijzer, 2003).</span>
+<span class="sd">    loss : str or callable, default="mse"</span>
+<span class="sd">    optimize : {"none", "lm"}, default="none"</span>
+<span class="sd">        Local parameter optimization of the best ``optimize_fraction`` of the</span>
+<span class="sd">        offspring by Levenberg--Marquardt (Lamarckian: the tuned parameters are</span>
+<span class="sd">        inherited).</span>
+<span class="sd">    optimize_fraction : float, default=0.1</span>
+<span class="sd">    optimize_iterations : int, default=10</span>
+<span class="sd">    n_islands : int, default=1</span>
+<span class="sd">    migration_interval, migration_size : int</span>
+<span class="sd">        Ring migration of the ``migration_size`` best individuals every</span>
+<span class="sd">        ``migration_interval`` generations.</span>
+<span class="sd">    elitism : int, default=1</span>
+<span class="sd">        Number of best individuals copied unchanged (generational schemes).</span>
+<span class="sd">    constraints : list of ShapeConstraint, optional</span>
+<span class="sd">        Prior knowledge on the shape of the model (monotonicity, convexity, bounds).</span>
+<span class="sd">    units : dict, optional</span>
+<span class="sd">        Physical units of the variables and of the target for dimensional</span>
+<span class="sd">        consistency (``{"x0": "m", "x1": "s", "__target__": "m/s"}``).</span>
+<span class="sd">    constraint_weight : float, default=10.0</span>
+<span class="sd">        Weight of the constraint and unit penalties (relative to the variance of</span>
+<span class="sd">        the target).</span>
+<span class="sd">    seed_equations : list, optional</span>
+<span class="sd">        Equations (strings, :class:`Equation` or :class:`Expression`) placed in the</span>
+<span class="sd">        initial population.</span>
+<span class="sd">    library : list, optional</span>
+<span class="sd">        Building blocks inserted into offspring with rate ``p_library``.</span>
+<span class="sd">    library_learning : bool, default=False</span>
+<span class="sd">        Mine the library from the frequent subtrees of the best individuals every</span>
+<span class="sd">        ``library_interval`` generations (**new in eqdisco**).</span>
+<span class="sd">    llm_proposer : callable, optional</span>
+<span class="sd">        A proposer (prompt -&gt; text) whose suggestions are added every</span>
+<span class="sd">        ``llm_interval`` generations (see :mod:`eqdisco.llm`).</span>
+<span class="sd">    validation_fraction : float, default=0.0</span>
+<span class="sd">        Share of the data held out to choose the final model.</span>
+<span class="sd">    model_selection : {"bic", "aic", "best", "knee", "tolerance", "score", "validation"}</span>
+<span class="sd">        Rule that picks :attr:`equation_` from the Pareto front</span>
+<span class="sd">        (:func:`eqdisco.analysis.pareto.select_model`); the default is the lowest</span>
+<span class="sd">        Bayesian information criterion, with exact fits tied and ties broken by</span>
+<span class="sd">        size, which guards against selecting bloated models on small data.</span>
+<span class="sd">    selection_tolerance : float, default=0.01</span>
+<span class="sd">    refit : bool, default=True</span>
+<span class="sd">        Re-estimate the parameters of the front by Levenberg--Marquardt at the end.</span>
+<span class="sd">    early_stopping_loss : float, optional</span>
+<span class="sd">        Stop when the best loss is at most this value.</span>
+<span class="sd">    patience : int, optional</span>
+<span class="sd">        Stop after ``patience`` generations without improvement.</span>
+<span class="sd">    time_limit : float, optional</span>
+<span class="sd">        Wall-clock limit in seconds.</span>
+<span class="sd">    random_state : int, optional</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    equation_ : Equation</span>
+<span class="sd">        The selected model.</span>
+<span class="sd">    pareto_front_ : list of Equation</span>
+<span class="sd">        Non-dominated models (training error vs size), by increasing size.</span>
+<span class="sd">    history_ : pandas.DataFrame</span>
+<span class="sd">        One row per generation.</span>
+<span class="sd">    n_evaluations_ : int</span>
+<span class="sd">        Number of distinct fitness evaluations.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import numpy as np</span>
+<span class="sd">    &gt;&gt;&gt; from eqdisco import SymbolicRegressor</span>
+<span class="sd">    &gt;&gt;&gt; rng = np.random.default_rng(0)</span>
+<span class="sd">    &gt;&gt;&gt; X = rng.uniform(-2, 2, size=(200, 2))</span>
+<span class="sd">    &gt;&gt;&gt; y = X[:, 0] ** 2 + 0.5 * X[:, 1]</span>
+<span class="sd">    &gt;&gt;&gt; sr = SymbolicRegressor(population_size=200, generations=15, random_state=1,</span>
+<span class="sd">    ...                        functions=("add", "sub", "mul")).fit(X, y)</span>
+<span class="sd">    &gt;&gt;&gt; sr.score(X, y) &gt; 0.99</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">population_size</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+        <span class="n">generations</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">functions</span><span class="o">=</span><span class="n">DEFAULT_FUNCTIONS</span><span class="p">,</span>
+        <span class="n">selection</span><span class="o">=</span><span class="s2">"tournament"</span><span class="p">,</span>
+        <span class="n">tournament_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">parsimony</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">complexity</span><span class="o">=</span><span class="s2">"size"</span><span class="p">,</span>
+        <span class="n">init_depth</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="n">max_depth</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">max_size</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="n">p_crossover</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+        <span class="n">crossover</span><span class="o">=</span><span class="s2">"subtree"</span><span class="p">,</span>
+        <span class="n">p_subtree_mutation</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span>
+        <span class="n">p_point_mutation</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+        <span class="n">p_hoist_mutation</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+        <span class="n">p_constant_mutation</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span>
+        <span class="n">p_shrink_mutation</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">p_insert_mutation</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">p_constant</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+        <span class="n">const_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>
+        <span class="n">linear_scaling</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">loss</span><span class="o">=</span><span class="s2">"mse"</span><span class="p">,</span>
+        <span class="n">optimize</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+        <span class="n">optimize_fraction</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+        <span class="n">optimize_iterations</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">n_islands</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">migration_interval</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">migration_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">elitism</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">lexicase_epsilon</span><span class="o">=</span><span class="s2">"mad"</span><span class="p">,</span>
+        <span class="n">constraints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">units</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">constraint_weight</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+        <span class="n">seed_equations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">library</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">p_library</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">library_learning</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">library_interval</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">llm_proposer</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">llm_interval</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">llm_n_proposals</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">validation_fraction</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">model_selection</span><span class="o">=</span><span class="s2">"bic"</span><span class="p">,</span>
+        <span class="n">selection_tolerance</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+        <span class="n">refit</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">early_stopping_loss</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">patience</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">time_limit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">max_evaluations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">feature_names</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">population_size</span> <span class="o">=</span> <span class="n">population_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generations</span> <span class="o">=</span> <span class="n">generations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">functions</span> <span class="o">=</span> <span class="n">functions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="o">=</span> <span class="n">selection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tournament_size</span> <span class="o">=</span> <span class="n">tournament_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parsimony</span> <span class="o">=</span> <span class="n">parsimony</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">complexity</span> <span class="o">=</span> <span class="n">complexity</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">init_depth</span> <span class="o">=</span> <span class="n">init_depth</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_depth</span> <span class="o">=</span> <span class="n">max_depth</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_size</span> <span class="o">=</span> <span class="n">max_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_crossover</span> <span class="o">=</span> <span class="n">p_crossover</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">crossover</span> <span class="o">=</span> <span class="n">crossover</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_subtree_mutation</span> <span class="o">=</span> <span class="n">p_subtree_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_point_mutation</span> <span class="o">=</span> <span class="n">p_point_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_hoist_mutation</span> <span class="o">=</span> <span class="n">p_hoist_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_constant_mutation</span> <span class="o">=</span> <span class="n">p_constant_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_shrink_mutation</span> <span class="o">=</span> <span class="n">p_shrink_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_insert_mutation</span> <span class="o">=</span> <span class="n">p_insert_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_constant</span> <span class="o">=</span> <span class="n">p_constant</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">const_range</span> <span class="o">=</span> <span class="n">const_range</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linear_scaling</span> <span class="o">=</span> <span class="n">linear_scaling</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">loss</span> <span class="o">=</span> <span class="n">loss</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize</span> <span class="o">=</span> <span class="n">optimize</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize_fraction</span> <span class="o">=</span> <span class="n">optimize_fraction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize_iterations</span> <span class="o">=</span> <span class="n">optimize_iterations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_islands</span> <span class="o">=</span> <span class="n">n_islands</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">migration_interval</span> <span class="o">=</span> <span class="n">migration_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">migration_size</span> <span class="o">=</span> <span class="n">migration_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elitism</span> <span class="o">=</span> <span class="n">elitism</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lexicase_epsilon</span> <span class="o">=</span> <span class="n">lexicase_epsilon</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span> <span class="o">=</span> <span class="n">constraints</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="o">=</span> <span class="n">units</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constraint_weight</span> <span class="o">=</span> <span class="n">constraint_weight</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed_equations</span> <span class="o">=</span> <span class="n">seed_equations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library</span> <span class="o">=</span> <span class="n">library</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_library</span> <span class="o">=</span> <span class="n">p_library</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library_learning</span> <span class="o">=</span> <span class="n">library_learning</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library_interval</span> <span class="o">=</span> <span class="n">library_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_proposer</span> <span class="o">=</span> <span class="n">llm_proposer</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_interval</span> <span class="o">=</span> <span class="n">llm_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_n_proposals</span> <span class="o">=</span> <span class="n">llm_n_proposals</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validation_fraction</span> <span class="o">=</span> <span class="n">validation_fraction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_selection</span> <span class="o">=</span> <span class="n">model_selection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">selection_tolerance</span> <span class="o">=</span> <span class="n">selection_tolerance</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">refit</span> <span class="o">=</span> <span class="n">refit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">early_stopping_loss</span> <span class="o">=</span> <span class="n">early_stopping_loss</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">=</span> <span class="n">patience</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">time_limit</span> <span class="o">=</span> <span class="n">time_limit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_evaluations</span> <span class="o">=</span> <span class="n">max_evaluations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="n">feature_names</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="o">=</span> <span class="n">random_state</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>
+
+    <span class="c1"># -- evaluation --------------------------------------------------------------------</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expr</span><span class="p">:</span> <span class="n">Expression</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Record</span><span class="p">:</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">complexity_of</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">complexity</span><span class="p">)</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">f</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">Record</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_scaling</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">linear_scaling</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">)</span>
+            <span class="n">yhat</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">f</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+            <span class="n">yhat</span> <span class="o">=</span> <span class="n">f</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loss_fn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">yhat</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">Record</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsimony</span> <span class="o">*</span> <span class="n">c</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">loss</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraint_weight</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_penalty</span><span class="p">(</span><span class="n">scaled_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_yvar</span>
+        <span class="n">errors</span> <span class="o">=</span> <span class="n">per_case_errors</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">yhat</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="o">==</span> <span class="s2">"lexicase"</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">Record</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">b</span><span class="p">},</span> <span class="n">errors</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_optimize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Record</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Record</span><span class="p">:</span>
+        <span class="n">expr</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">ind</span>
+        <span class="k">if</span> <span class="n">expr</span><span class="o">.</span><span class="n">n_params</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">raw_loss</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">rec</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_scaling</span><span class="p">:</span>
+            <span class="n">wrapped</span> <span class="o">=</span> <span class="n">Expression</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="s2">"add"</span><span class="p">,</span> <span class="n">Expression</span><span class="o">.</span><span class="n">const</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">Expression</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="s2">"mul"</span><span class="p">,</span> <span class="n">Expression</span><span class="o">.</span><span class="n">const</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">expr</span><span class="p">))</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">fit_parameters</span><span class="p">(</span><span class="n">wrapped</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">optimize_iterations</span><span class="p">)</span>
+            <span class="n">inner</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">expression</span><span class="o">.</span><span class="n">subtree</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">fit_parameters</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">optimize_iterations</span><span class="p">)</span>
+            <span class="n">inner</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">expression</span>
+        <span class="n">inner</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">feature_names</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">new</span> <span class="k">if</span> <span class="n">new</span><span class="o">.</span><span class="n">loss</span> <span class="o">&lt;</span> <span class="n">rec</span><span class="o">.</span><span class="n">loss</span> <span class="k">else</span> <span class="n">rec</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_equation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Record</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Equation</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_scaling</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_scaling</span> <span class="k">else</span> <span class="mf">1.0</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">scaled_expression</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">ind</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">eq</span> <span class="o">=</span> <span class="n">Equation</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">feature_names_in_</span><span class="p">),</span> <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="s2">"generation"</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">generation</span><span class="p">})</span>
+        <span class="n">eq</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="n">regression_metrics</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_y</span><span class="p">,</span> <span class="n">eq</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">),</span> <span class="n">eq</span><span class="o">.</span><span class="n">n_params</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">eq</span>
+
+    <span class="c1"># -- fit / predict ---------------------------------------------------------------------</span>
+<div class="viewcode-block" id="SymbolicRegressor.fit">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicRegressor.html#eqdisco.models.SymbolicRegressor.fit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run the search on ``(X, y)``."""</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_common_setup</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_y</span> <span class="o">=</span> <span class="n">y</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_yvar</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">y</span><span class="p">))</span> <span class="ow">or</span> <span class="mf">1.0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_loss_fn</span> <span class="o">=</span> <span class="n">get_loss</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loss</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evolve</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="n">front</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_equation</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_archive</span><span class="o">.</span><span class="n">records</span><span class="p">()]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">refit</span><span class="p">:</span>
+            <span class="n">refitted</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">eq</span> <span class="ow">in</span> <span class="n">front</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">new</span> <span class="o">=</span> <span class="n">eq</span><span class="o">.</span><span class="n">refit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+                    <span class="n">refitted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new</span> <span class="k">if</span> <span class="n">new</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"mse"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">eq</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"mse"</span><span class="p">]</span> <span class="k">else</span> <span class="n">eq</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                    <span class="n">refitted</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">eq</span><span class="p">)</span>
+            <span class="n">front</span> <span class="o">=</span> <span class="n">refitted</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">..analysis.pareto</span><span class="w"> </span><span class="kn">import</span> <span class="n">pareto_front_indices</span><span class="p">,</span> <span class="n">select_model</span>
+
+        <span class="n">idx</span> <span class="o">=</span> <span class="n">pareto_front_indices</span><span class="p">([</span><span class="n">e</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"mse"</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">front</span><span class="p">],</span> <span class="p">[</span><span class="n">e</span><span class="o">.</span><span class="n">complexity</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">front</span><span class="p">])</span>
+        <span class="n">front</span> <span class="o">=</span> <span class="p">[</span><span class="n">front</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idx</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pareto_front_</span> <span class="o">=</span> <span class="n">front</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span> <span class="o">=</span> <span class="n">select_model</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_selection</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_Xval</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_yval</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">selection_tolerance</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="SymbolicRegressor.predict">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicRegressor.html#eqdisco.models.SymbolicRegressor.predict">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Output of :attr:`equation_`."""</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">check_Xy</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>  <span class="c1"># pragma: no cover - cosmetic</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"equation_"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__repr__</span><span class="p">()</span>
+
+<div class="viewcode-block" id="SymbolicRegressor.sympy">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicRegressor.html#eqdisco.models.SymbolicRegressor.sympy">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">sympy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""SymPy form of :attr:`equation_`."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="o">.</span><span class="n">sympy</span><span class="p">()</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">latex</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">digits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="o">.</span><span class="n">latex</span><span class="p">(</span><span class="n">digits</span><span class="p">)</span></div>
+
+
+
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<span class="c1"># classification</span>
+<span class="c1"># ---------------------------------------------------------------------------</span>
+<div class="viewcode-block" id="logistic_scaling">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.logistic_scaling.html#eqdisco.models.logistic_scaling">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">logistic_scaling</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">sample_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">25</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Intercept and slope of :math:`P(t=1)=\\sigma(a+bf)` by Newton--Raphson (1-D logistic regression)."""</span>
+    <span class="n">f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">if</span> <span class="n">sample_weight</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">sample_weight</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">sd</span><span class="p">)</span> <span class="ow">or</span> <span class="n">sd</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">average</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">w</span><span class="p">),</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-6</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">))),</span> <span class="mf">0.0</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span> <span class="o">-</span> <span class="n">f</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">sd</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span>
+    <span class="n">lam</span> <span class="o">=</span> <span class="mf">1e-4</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_iter</span><span class="p">):</span>
+        <span class="n">eta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">z</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">eta</span><span class="p">))</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">t</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">t</span><span class="p">)</span> <span class="o">*</span> <span class="n">z</span><span class="p">)</span> <span class="o">+</span> <span class="n">lam</span> <span class="o">*</span> <span class="n">b</span><span class="p">])</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span>
+        <span class="n">H</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="n">s</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">z</span><span class="p">)],</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">z</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">s</span> <span class="o">*</span> <span class="n">z</span> <span class="o">*</span> <span class="n">z</span><span class="p">)</span> <span class="o">+</span> <span class="n">lam</span><span class="p">]])</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="mf">1e-9</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">g</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">step</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">b</span> <span class="o">-</span> <span class="n">step</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">step</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-8</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="n">b_f</span> <span class="o">=</span> <span class="n">b</span> <span class="o">/</span> <span class="n">sd</span>
+    <span class="n">a_f</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">*</span> <span class="n">f</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">sd</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">a_f</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">b_f</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="SymbolicClassifier">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicClassifier.html#eqdisco.models.SymbolicClassifier">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SymbolicClassifier</span><span class="p">(</span><span class="n">_TreeGP</span><span class="p">,</span> <span class="n">ClassifierMixin</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Genetic programming for classification by a symbolic decision function.</span>
+
+<span class="sd">    Binary problems evolve one expression :math:`f`; multi-class problems are</span>
+<span class="sd">    solved one-versus-rest. With ``decision="logistic"`` the probability of the</span>
+<span class="sd">    positive class is :math:`\\sigma(a+bf)` with :math:`a, b` fitted by logistic</span>
+<span class="sd">    regression for every candidate, and the loss is the cross-entropy. With</span>
+<span class="sd">    ``decision="sign"`` the classifier is the critical equation</span>
+<span class="sd">    :math:`f(\\mathbf{x})&gt;0` and the loss is the balanced error, as in the</span>
+<span class="sd">    GP-based identification of reactor runaway criteria of Kummer, Varga and</span>
+<span class="sd">    Abonyi (2019).</span>
+
+<span class="sd">    The parameters are those of :class:`SymbolicRegressor`; ``loss`` is</span>
+<span class="sd">    ``"log_loss"`` or ``"balanced_error"`` (defaults follow ``decision``),</span>
+<span class="sd">    ``class_weight="balanced"`` reweights the classes, and ``optimize="lbfgs"``</span>
+<span class="sd">    tunes the parameters of the best offspring by L-BFGS on the cross-entropy</span>
+<span class="sd">    (logistic decision).</span>
+
+<span class="sd">    Attributes</span>
+<span class="sd">    ----------</span>
+<span class="sd">    equation_ : Equation</span>
+<span class="sd">        Decision function (binary problems): positive class where it is above 0.</span>
+<span class="sd">    equations_ : dict</span>
+<span class="sd">        Decision function of every class (multi-class problems).</span>
+<span class="sd">    classes_ : ndarray</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">population_size</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+        <span class="n">generations</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+        <span class="n">functions</span><span class="o">=</span><span class="n">DEFAULT_FUNCTIONS</span><span class="p">,</span>
+        <span class="n">decision</span><span class="o">=</span><span class="s2">"logistic"</span><span class="p">,</span>
+        <span class="n">loss</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">class_weight</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">optimize</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+        <span class="n">optimize_fraction</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+        <span class="n">optimize_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="n">selection</span><span class="o">=</span><span class="s2">"tournament"</span><span class="p">,</span>
+        <span class="n">tournament_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">parsimony</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">complexity</span><span class="o">=</span><span class="s2">"size"</span><span class="p">,</span>
+        <span class="n">init_depth</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+        <span class="n">max_depth</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">max_size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">p_crossover</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span>
+        <span class="n">crossover</span><span class="o">=</span><span class="s2">"subtree"</span><span class="p">,</span>
+        <span class="n">p_subtree_mutation</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span>
+        <span class="n">p_point_mutation</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>
+        <span class="n">p_hoist_mutation</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+        <span class="n">p_constant_mutation</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span>
+        <span class="n">p_shrink_mutation</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">p_insert_mutation</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">p_constant</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
+        <span class="n">const_range</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">),</span>
+        <span class="n">n_islands</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">migration_interval</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+        <span class="n">migration_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">elitism</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">constraints</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">units</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">constraint_weight</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+        <span class="n">seed_equations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">library</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">p_library</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
+        <span class="n">library_learning</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">library_interval</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">llm_proposer</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">llm_interval</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">llm_n_proposals</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+        <span class="n">validation_fraction</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="n">model_selection</span><span class="o">=</span><span class="s2">"best"</span><span class="p">,</span>
+        <span class="n">patience</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">time_limit</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">max_evaluations</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">feature_names</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">population_size</span> <span class="o">=</span> <span class="n">population_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">generations</span> <span class="o">=</span> <span class="n">generations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">functions</span> <span class="o">=</span> <span class="n">functions</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">decision</span> <span class="o">=</span> <span class="n">decision</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">loss</span> <span class="o">=</span> <span class="n">loss</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span> <span class="o">=</span> <span class="n">class_weight</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize</span> <span class="o">=</span> <span class="n">optimize</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize_fraction</span> <span class="o">=</span> <span class="n">optimize_fraction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimize_iterations</span> <span class="o">=</span> <span class="n">optimize_iterations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">selection</span> <span class="o">=</span> <span class="n">selection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tournament_size</span> <span class="o">=</span> <span class="n">tournament_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parsimony</span> <span class="o">=</span> <span class="n">parsimony</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">complexity</span> <span class="o">=</span> <span class="n">complexity</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">init_depth</span> <span class="o">=</span> <span class="n">init_depth</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_depth</span> <span class="o">=</span> <span class="n">max_depth</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_size</span> <span class="o">=</span> <span class="n">max_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_crossover</span> <span class="o">=</span> <span class="n">p_crossover</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">crossover</span> <span class="o">=</span> <span class="n">crossover</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_subtree_mutation</span> <span class="o">=</span> <span class="n">p_subtree_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_point_mutation</span> <span class="o">=</span> <span class="n">p_point_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_hoist_mutation</span> <span class="o">=</span> <span class="n">p_hoist_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_constant_mutation</span> <span class="o">=</span> <span class="n">p_constant_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_shrink_mutation</span> <span class="o">=</span> <span class="n">p_shrink_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_insert_mutation</span> <span class="o">=</span> <span class="n">p_insert_mutation</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_constant</span> <span class="o">=</span> <span class="n">p_constant</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">const_range</span> <span class="o">=</span> <span class="n">const_range</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_islands</span> <span class="o">=</span> <span class="n">n_islands</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">migration_interval</span> <span class="o">=</span> <span class="n">migration_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">migration_size</span> <span class="o">=</span> <span class="n">migration_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">elitism</span> <span class="o">=</span> <span class="n">elitism</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span> <span class="o">=</span> <span class="n">constraints</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="o">=</span> <span class="n">units</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">constraint_weight</span> <span class="o">=</span> <span class="n">constraint_weight</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed_equations</span> <span class="o">=</span> <span class="n">seed_equations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library</span> <span class="o">=</span> <span class="n">library</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">p_library</span> <span class="o">=</span> <span class="n">p_library</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library_learning</span> <span class="o">=</span> <span class="n">library_learning</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">library_interval</span> <span class="o">=</span> <span class="n">library_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_proposer</span> <span class="o">=</span> <span class="n">llm_proposer</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_interval</span> <span class="o">=</span> <span class="n">llm_interval</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_n_proposals</span> <span class="o">=</span> <span class="n">llm_n_proposals</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">validation_fraction</span> <span class="o">=</span> <span class="n">validation_fraction</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_selection</span> <span class="o">=</span> <span class="n">model_selection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">patience</span> <span class="o">=</span> <span class="n">patience</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">time_limit</span> <span class="o">=</span> <span class="n">time_limit</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">max_evaluations</span> <span class="o">=</span> <span class="n">max_evaluations</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="n">feature_names</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="o">=</span> <span class="n">random_state</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>
+
+    <span class="n">lexicase_epsilon</span> <span class="o">=</span> <span class="s2">"mad"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_optimize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Record</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Record</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Tune the parameters of :math:`\\sigma(a+bf)` by L-BFGS on the cross-entropy (logistic decision only)."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
+
+        <span class="n">expr</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">ind</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision</span> <span class="o">!=</span> <span class="s2">"logistic"</span> <span class="ow">or</span> <span class="n">expr</span><span class="o">.</span><span class="n">n_params</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">raw_loss</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">rec</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">wrapped</span> <span class="o">=</span> <span class="n">Expression</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="s2">"add"</span><span class="p">,</span> <span class="n">Expression</span><span class="o">.</span><span class="n">const</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="n">Expression</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="s2">"mul"</span><span class="p">,</span> <span class="n">Expression</span><span class="o">.</span><span class="n">const</span><span class="p">(</span><span class="n">b</span><span class="p">),</span> <span class="n">expr</span><span class="p">))</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_w</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_w</span>
+        <span class="n">sw</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">fun</span><span class="p">(</span><span class="n">th</span><span class="p">):</span>
+            <span class="n">v</span><span class="p">,</span> <span class="n">J</span> <span class="o">=</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">jacobian</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">,</span> <span class="n">th</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)):</span>
+                <span class="k">return</span> <span class="mf">1e10</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">th</span><span class="p">)</span>
+            <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">z</span><span class="p">))</span>
+            <span class="n">loss</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span> <span class="o">-</span> <span class="n">t</span> <span class="o">*</span> <span class="n">z</span><span class="p">))</span> <span class="o">/</span> <span class="n">sw</span><span class="p">)</span>
+            <span class="n">g</span> <span class="o">=</span> <span class="p">((</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">p</span> <span class="o">-</span> <span class="n">t</span><span class="p">))</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">J</span><span class="p">),</span> <span class="n">J</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span> <span class="o">/</span> <span class="n">sw</span>
+            <span class="k">return</span> <span class="n">loss</span><span class="p">,</span> <span class="n">g</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">minimize</span><span class="p">(</span><span class="n">fun</span><span class="p">,</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">theta</span><span class="p">,</span> <span class="n">jac</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"L-BFGS-B"</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"maxiter"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimize_iterations</span><span class="p">})</span>
+            <span class="n">inner</span> <span class="o">=</span> <span class="n">wrapped</span><span class="o">.</span><span class="n">with_theta</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">subtree</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">rec</span>
+        <span class="n">inner</span><span class="o">.</span><span class="n">feature_names</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">feature_names</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_evaluate</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">new</span> <span class="k">if</span> <span class="n">new</span><span class="o">.</span><span class="n">loss</span> <span class="o">&lt;</span> <span class="n">rec</span><span class="o">.</span><span class="n">loss</span> <span class="k">else</span> <span class="n">rec</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_loss_name</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">loss</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">loss</span>
+        <span class="k">return</span> <span class="s2">"log_loss"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision</span> <span class="o">==</span> <span class="s2">"logistic"</span> <span class="k">else</span> <span class="s2">"balanced_error"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evaluate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">expr</span><span class="p">:</span> <span class="n">Expression</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Record</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">..fitness</span><span class="w"> </span><span class="kn">import</span> <span class="n">balanced_error</span><span class="p">,</span> <span class="n">log_loss</span>
+
+        <span class="n">c</span> <span class="o">=</span> <span class="n">complexity_of</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">complexity</span><span class="p">)</span>
+        <span class="n">f</span> <span class="o">=</span> <span class="n">expr</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">f</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="n">Record</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_w</span>
+        <span class="n">lname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_loss_name</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision</span> <span class="o">==</span> <span class="s2">"logistic"</span><span class="p">:</span>
+            <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">logistic_scaling</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="n">f</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)))</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="n">log_loss</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="k">if</span> <span class="n">lname</span> <span class="o">==</span> <span class="s2">"log_loss"</span> <span class="k">else</span> <span class="n">balanced_error</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
+            <span class="n">extra</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="n">b</span><span class="p">}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">pred</span> <span class="o">=</span> <span class="p">(</span><span class="n">f</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="n">balanced_error</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">pred</span><span class="p">)</span>
+            <span class="c1"># tie-breaking by a smooth margin term keeps the search moving</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">t</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">f</span><span class="p">))</span> <span class="ow">or</span> <span class="mf">1.0</span>
+            <span class="n">raw</span> <span class="o">+=</span> <span class="mf">1e-3</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">s</span> <span class="o">*</span> <span class="n">f</span> <span class="o">/</span> <span class="n">scale</span><span class="p">)))</span>
+            <span class="n">extra</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"a"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">}</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">parsimony</span> <span class="o">*</span> <span class="n">c</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraints</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">units</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">loss</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">constraint_weight</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_penalty</span><span class="p">(</span><span class="n">expr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">Record</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span> <span class="n">loss</span><span class="p">,</span> <span class="n">raw</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">extra</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_equation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rec</span><span class="p">:</span> <span class="n">Record</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Equation</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rec</span><span class="o">.</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"b"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">scaled_expression</span><span class="p">(</span><span class="n">rec</span><span class="o">.</span><span class="n">ind</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+        <span class="n">eq</span> <span class="o">=</span> <span class="n">Equation</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">feature_names_in_</span><span class="p">),</span> <span class="n">meta</span><span class="o">=</span><span class="p">{</span><span class="s2">"method"</span><span class="p">:</span> <span class="s2">"SymbolicClassifier"</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision</span><span class="p">,</span> <span class="s2">"generation"</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">generation</span><span class="p">})</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">..fitness</span><span class="w"> </span><span class="kn">import</span> <span class="n">balanced_error</span>
+
+        <span class="n">d</span> <span class="o">=</span> <span class="n">eq</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_X</span><span class="p">)</span>
+        <span class="n">eq</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"balanced_error"</span><span class="p">:</span> <span class="n">balanced_error</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">,</span> <span class="p">(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)),</span>
+            <span class="s2">"accuracy"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">)),</span>
+            <span class="s2">"loss"</span><span class="p">:</span> <span class="n">rec</span><span class="o">.</span><span class="n">raw_loss</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="k">return</span> <span class="n">eq</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_binary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_t</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">class_weight</span> <span class="o">==</span> <span class="s2">"balanced"</span><span class="p">:</span>
+            <span class="n">frac</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_t</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_t</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">frac</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">1e-12</span><span class="p">),</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">frac</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mf">1e-12</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_w</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evolve</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+        <span class="n">front</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_make_equation</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_archive</span><span class="o">.</span><span class="n">records</span><span class="p">()]</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">front</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="s2">"loss"</span><span class="p">],</span> <span class="n">e</span><span class="o">.</span><span class="n">complexity</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">best</span><span class="p">,</span> <span class="n">front</span>
+
+<div class="viewcode-block" id="SymbolicClassifier.fit">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicClassifier.html#eqdisco.models.SymbolicClassifier.fit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Run the search on ``(X, y)`` with class labels ``y``."""</span>
+        <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_common_setup</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"at least two classes are needed"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="p">(</span><span class="n">y</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pareto_front_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fit_binary</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">equations_</span> <span class="o">=</span> <span class="p">{</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span> <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="p">}</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">equations_</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">estimators_</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">:</span>
+                <span class="n">est</span> <span class="o">=</span> <span class="n">clone</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+                <span class="n">est</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">feature_names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">feature_names_in_</span><span class="p">))</span>
+                <span class="n">est</span><span class="o">.</span><span class="n">set_params</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span> <span class="o">==</span> <span class="n">c</span><span class="p">)[</span><span class="mi">0</span><span class="p">]))</span>
+                <span class="n">est</span><span class="o">.</span><span class="n">_common_setup</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="p">(</span><span class="n">y</span> <span class="o">==</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
+                <span class="n">eq</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">est</span><span class="o">.</span><span class="n">_fit_binary</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="p">(</span><span class="n">y</span> <span class="o">==</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">equations_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">eq</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">estimators_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">est</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="bp">self</span></div>
+
+
+<div class="viewcode-block" id="SymbolicClassifier.decision_function">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicClassifier.html#eqdisco.models.SymbolicClassifier.decision_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">decision_function</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Value of the decision function(s): shape (N,) for two classes, (N, K) otherwise."""</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">check_Xy</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">equation_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="bp">self</span><span class="o">.</span><span class="n">equations_</span><span class="p">[</span><span class="n">c</span><span class="p">]</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">])</span></div>
+
+
+<div class="viewcode-block" id="SymbolicClassifier.predict_proba">
+<a class="viewcode-back" href="../../../api/generated/eqdisco.models.SymbolicClassifier.html#eqdisco.models.SymbolicClassifier.predict_proba">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict_proba</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Class probabilities (logistic transform of the decision functions)."""</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision_function</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="o">-</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">)))</span>
+        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">p</span> <span class="o">/</span> <span class="n">p</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decision_function</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">d</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">[(</span><span class="n">d</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">classes_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)]</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

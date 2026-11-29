@@ -1,0 +1,28 @@
+Equations
+=========
+
+.. currentmodule:: eqdisco.equation
+
+.. automodule:: eqdisco.equation
+   :no-members:
+
+The fitted Equation: prediction, metrics, LaTeX, JSON.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Equation
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   scaled_expression
+   regression_metrics

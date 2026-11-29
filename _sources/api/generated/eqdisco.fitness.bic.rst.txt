@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.bic
+===================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: bic
+
+.. include:: eqdisco.fitness.bic.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,6 @@
+﻿eqdisco.datasets.PROBLEMS
+=========================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autodata:: PROBLEMS

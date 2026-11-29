@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>C The example gallery · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/c-the-example-gallery.html" />
+<meta property="og:title" content="C The example gallery · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/c-the-example-gallery.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li class='current'><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix C</span><br/><a id="x17-202000C"></a>The example gallery</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Every method of the toolbox has at least one runnable example script. The
+scripts generate or load their own data, explain the method in their comments,
+and end with a study of the main parameters. The same scripts produce the
+gallery of the online documentation, the Jupyter notebooks, and every
+computed figure and code listing of this book. The tables below list them by
+folder of <span class="ec-lmtt-10x-x-109">examples/</span>, with the first figure of the book that each script
+produced.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">C.1   </span> <a id="x17-203000C.1"></a>First steps: expressions, search spaces, scaling</h3>
+<!-- l. 7 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/01_basics/</span>. The methods are described in chapter <a href="02-expressions-search-spaces-and-parameters.html#x4-150002">2</a>.
+</p><!-- l. 9 --><p class="indent">
+<a id="x17-203001r1"></a></p> <!-- l. 10 --><div class="longtable"> <table class="longtable" id="TBL-26"><colgroup id="TBL-26-1g"><col id="TBL-26-1"/><col id="TBL-26-2"/><col id="TBL-26-3"/></colgroup>
+<tr id="TBL-26-1-"><td class="td01" colspan="3" id="TBL-26-1-1" style="text-align:left;"></td></tr><tr id="TBL-26-2-"><td class="td01" id="TBL-26-2-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-26-2-2" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-26-2-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-26-3-"><td class="td01" colspan="3" id="TBL-26-3-1" style="text-align:left;"></td></tr><tr id="TBL-26-4-"><td class="td01" id="TBL-26-4-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-5-"><td class="td01" id="TBL-26-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-26-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-26-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-26-14-"><td class="td01" id="TBL-26-14-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-10">plot_01_expressions.py</span> </p></td><td class="td11" id="TBL-26-14-2" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmr-10">Expressions:
+  trees,
+  evaluation,
+  derivatives
+  and
+  bounds</span> </p></td><td class="td10" id="TBL-26-14-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><a href="02-expressions-search-spaces-and-parameters.html#x4-29017r2"><span class="ec-lmr-10">2.2</span><!-- tex4ht:ref: fig:expr:views  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-15-"><td class="td01" id="TBL-26-15-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-10">plot_02_kepler.py</span> </p></td><td class="td11" id="TBL-26-15-2" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-10">A
+  first
+  search:
+  Kepler’s
+  third
+  law
+  from
+  the
+  planets</span> </p></td><td class="td10" id="TBL-26-15-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><a href="01-introduction.html#x3-13011r2"><span class="ec-lmr-10">1.2</span><!-- tex4ht:ref: fig:intro:kepler  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-16-"><td class="td01" id="TBL-26-16-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-10">plot_03_search_space.py</span> </p></td><td class="td11" id="TBL-26-16-2" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">The
+  size
+  of
+  the
+  search
+  space
+  and
+  the
+  meaning
+  of
+  complexity</span> </p></td><td class="td10" id="TBL-26-16-3" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><a href="02-expressions-search-spaces-and-parameters.html#x4-30017r3"><span class="ec-lmr-10">2.3</span><!-- tex4ht:ref: fig:expr:space  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-17-"><td class="td01" id="TBL-26-17-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-10">plot_04_linear_scaling.py</span> </p></td><td class="td11" id="TBL-26-17-2" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">Linear
+  scaling:
+  let
+  regression
+  handle
+  offset
+  and
+  scale</span> </p></td><td class="td10" id="TBL-26-17-3" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><a href="02-expressions-search-spaces-and-parameters.html#x4-31010r4"><span class="ec-lmr-10">2.4</span><!-- tex4ht:ref: fig:expr:scaling  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-26-20-"><td class="td01" id="TBL-26-20-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-21-"><td class="td01" id="TBL-26-21-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-22-"><td class="td01" id="TBL-26-22-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-26-11-"><td class="td01" colspan="3" id="TBL-26-11-1" style="text-align:left;"></td></tr><tr id="TBL-26-12-"><td class="td01" id="TBL-26-12-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-26-13-"><td class="td01" id="TBL-26-13-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 19 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.2   </span> <a id="x17-204000C.2"></a>Genetic programming</h3>
+<!-- l. 20 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/02_gp/</span>. The methods are described in chapter <a href="03-genetic-programming.html#x5-330003">3</a>.
+</p><!-- l. 22 --><p class="indent">
+<a id="x17-204001r2"></a></p> <!-- l. 23 --><div class="longtable"> <table class="longtable" id="TBL-27"><colgroup id="TBL-27-1g"><col id="TBL-27-1"/><col id="TBL-27-2"/><col id="TBL-27-3"/></colgroup>
+<tr id="TBL-27-1-"><td class="td01" colspan="3" id="TBL-27-1-1" style="text-align:left;"></td></tr><tr id="TBL-27-2-"><td class="td01" id="TBL-27-2-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-27-2-2" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-27-2-3" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-27-3-"><td class="td01" colspan="3" id="TBL-27-3-1" style="text-align:left;"></td></tr><tr id="TBL-27-4-"><td class="td01" id="TBL-27-4-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-27-5-"><td class="td01" id="TBL-27-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-27-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-27-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-27-14-"><td class="td01" id="TBL-27-14-1" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmtt-10">plot_05_selection_schemes.py</span> </p></td><td class="td11" id="TBL-27-14-2" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><span class="ec-lmr-10">Five
+  selection
+  schemes
+  on
+  one
+  problem</span> </p></td><td class="td10" id="TBL-27-14-3" style="text-align:left;">
+<!-- l. 26 --><p class="noindent"><a href="03-genetic-programming.html#x5-46011r2"><span class="ec-lmr-10">3.2</span><!-- tex4ht:ref: fig:gp:selection  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-15-"><td class="td01" id="TBL-27-15-1" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmtt-10">plot_06_bloat_control.py</span> </p></td><td class="td11" id="TBL-27-15-2" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><span class="ec-lmr-10">Bloat
+  and
+  its
+  control</span> </p></td><td class="td10" id="TBL-27-15-3" style="text-align:left;">
+<!-- l. 27 --><p class="noindent"><a href="03-genetic-programming.html#x5-47007r3"><span class="ec-lmr-10">3.3</span><!-- tex4ht:ref: fig:gp:bloat  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-16-"><td class="td01" id="TBL-27-16-1" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmtt-10">plot_07_parameter_optimization.py</span> </p> </td><td class="td11" id="TBL-27-16-2" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><span class="ec-lmr-10">Parameter
+  optimization
+  inside
+  the
+  search</span> </p></td><td class="td10" id="TBL-27-16-3" style="text-align:left;">
+<!-- l. 28 --><p class="noindent"><a href="03-genetic-programming.html#x5-48012r4"><span class="ec-lmr-10">3.4</span><!-- tex4ht:ref: fig:gp:lm  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-17-"><td class="td01" id="TBL-27-17-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmtt-10">plot_08_pareto_selection.py</span> </p></td><td class="td11" id="TBL-27-17-2" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmr-10">The
+  Pareto
+  front
+  and
+  the
+  choice
+  of
+  one
+  model</span> </p></td><td class="td10" id="TBL-27-17-3" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><a href="03-genetic-programming.html#x5-49010r5"><span class="ec-lmr-10">3.5</span><!-- tex4ht:ref: fig:gp:pareto  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-18-"><td class="td01" id="TBL-27-18-1" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmtt-10">plot_09_diversity.py</span> </p></td><td class="td11" id="TBL-27-18-2" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><span class="ec-lmr-10">Diversity:
+  semantic
+  crossover
+  and
+  islands</span> </p></td><td class="td10" id="TBL-27-18-3" style="text-align:left;">
+<!-- l. 30 --><p class="noindent"><a href="03-genetic-programming.html#x5-50005r6"><span class="ec-lmr-10">3.6</span><!-- tex4ht:ref: fig:gp:diversity  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-19-"><td class="td01" id="TBL-27-19-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmtt-10">plot_10_library_learning.py</span> </p></td><td class="td11" id="TBL-27-19-2" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><span class="ec-lmr-10">Library
+  learning:
+  reusing
+  building
+  blocks
+  (new
+  in
+  eqdisco)</span> </p></td><td class="td10" id="TBL-27-19-3" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"><a href="03-genetic-programming.html#x5-51009r7"><span class="ec-lmr-10">3.7</span><!-- tex4ht:ref: fig:gp:library  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-27-22-"><td class="td01" id="TBL-27-22-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-27-23-"><td class="td01" id="TBL-27-23-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-27-24-"><td class="td01" id="TBL-27-24-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-27-11-"><td class="td01" colspan="3" id="TBL-27-11-1" style="text-align:left;"></td></tr><tr id="TBL-27-12-"><td class="td01" id="TBL-27-12-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-27-13-"><td class="td01" id="TBL-27-13-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 34 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.3   </span> <a id="x17-205000C.3"></a>Linear-in-parameters models, OLS and GP-OLS</h3>
+<!-- l. 35 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/03_gpols/</span>. The methods are described in chapter <a href="04-linear-in-parameters-models-ols.html#x6-530004">4</a>.
+</p><!-- l. 37 --><p class="indent">
+<a id="x17-205001r3"></a></p> <!-- l. 38 --><div class="longtable"> <table class="longtable" id="TBL-28"><colgroup id="TBL-28-1g"><col id="TBL-28-1"/><col id="TBL-28-2"/><col id="TBL-28-3"/></colgroup>
+<tr id="TBL-28-1-"><td class="td01" colspan="3" id="TBL-28-1-1" style="text-align:left;"></td></tr><tr id="TBL-28-2-"><td class="td01" id="TBL-28-2-1" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-28-2-2" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-28-2-3" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-28-3-"><td class="td01" colspan="3" id="TBL-28-3-1" style="text-align:left;"></td></tr><tr id="TBL-28-4-"><td class="td01" id="TBL-28-4-1" style="text-align:left;">
+<!-- l. 38 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-28-5-"><td class="td01" id="TBL-28-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-28-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-28-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-28-14-"><td class="td01" id="TBL-28-14-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmtt-10">plot_11_ols_err.py</span> </p></td><td class="td11" id="TBL-28-14-2" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><span class="ec-lmr-10">Orthogonal
+  least
+  squares
+  and
+  the
+  error
+  reduction
+  ratio</span> </p></td><td class="td10" id="TBL-28-14-3" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"><a href="04-linear-in-parameters-models-ols.html#x6-63010r2"><span class="ec-lmr-10">4.2</span><!-- tex4ht:ref: fig:gpols:err  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-28-15-"><td class="td01" id="TBL-28-15-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmtt-10">plot_12_mggp.py</span> </p></td><td class="td11" id="TBL-28-15-2" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmr-10">Multi-gene
+  genetic
+  programming</span> </p></td><td class="td10" id="TBL-28-15-3" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><a href="04-linear-in-parameters-models-ols.html#x6-64008r3"><span class="ec-lmr-10">4.3</span><!-- tex4ht:ref: fig:gpols:mggp  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-28-16-"><td class="td01" id="TBL-28-16-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-10">plot_13_gpols.py</span> </p></td><td class="td11" id="TBL-28-16-2" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-10">GP-OLS:
+  pruning
+  terms
+  by
+  their
+  error
+  reduction
+  ratio</span> </p></td><td class="td10" id="TBL-28-16-3" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><a href="04-linear-in-parameters-models-ols.html#x6-65009r4"><span class="ec-lmr-10">4.4</span><!-- tex4ht:ref: fig:gpols:gpols  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-28-17-"><td class="td01" id="TBL-28-17-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmtt-10">plot_14_err_guided.py</span> </p></td><td class="td11" id="TBL-28-17-2" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmr-10">ERR-guided
+  variation:
+  an
+  experimental
+  operator
+  (new
+  in
+  eqdisco)</span> </p></td><td class="td10" id="TBL-28-17-3" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><a href="04-linear-in-parameters-models-ols.html#x6-66011r5"><span class="ec-lmr-10">4.5</span><!-- tex4ht:ref: fig:gpols:guided  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-28-18-"><td class="td01" id="TBL-28-18-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmtt-10">plot_15_cooperative.py</span> </p></td><td class="td11" id="TBL-28-18-2" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmr-10">Cooperative
+  GP
+  with
+  OLS
+  credit
+  assignment
+  (new
+  in
+  eqdisco)</span> </p></td><td class="td10" id="TBL-28-18-3" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><a href="04-linear-in-parameters-models-ols.html#x6-67007r6"><span class="ec-lmr-10">4.6</span><!-- tex4ht:ref: fig:gpols:coop  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-28-21-"><td class="td01" id="TBL-28-21-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-28-22-"><td class="td01" id="TBL-28-22-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-28-23-"><td class="td01" id="TBL-28-23-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-28-11-"><td class="td01" colspan="3" id="TBL-28-11-1" style="text-align:left;"></td></tr><tr id="TBL-28-12-"><td class="td01" id="TBL-28-12-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-28-13-"><td class="td01" id="TBL-28-13-1" style="text-align:left;">
+<!-- l. 40 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 48 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.4   </span> <a id="x17-206000C.4"></a>Sparse regression and deterministic search</h3>
+<!-- l. 49 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/04_sparse/</span>. The methods are described in chapter <a href="05-sparse-regression-and-deterministic-search.html#x7-690005">5</a>.
+</p><!-- l. 51 --><p class="indent">
+<a id="x17-206001r4"></a></p> <!-- l. 52 --><div class="longtable"> <table class="longtable" id="TBL-29"><colgroup id="TBL-29-1g"><col id="TBL-29-1"/><col id="TBL-29-2"/><col id="TBL-29-3"/></colgroup>
+<tr id="TBL-29-1-"><td class="td01" colspan="3" id="TBL-29-1-1" style="text-align:left;"></td></tr><tr id="TBL-29-2-"><td class="td01" id="TBL-29-2-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-29-2-2" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-29-2-3" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-29-3-"><td class="td01" colspan="3" id="TBL-29-3-1" style="text-align:left;"></td></tr><tr id="TBL-29-4-"><td class="td01" id="TBL-29-4-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-29-5-"><td class="td01" id="TBL-29-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-29-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-29-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-29-14-"><td class="td01" id="TBL-29-14-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmtt-10">plot_16_sparse_library.py</span> </p></td><td class="td11" id="TBL-29-14-2" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-10">Sparse
+  regression
+  over
+  a
+  library
+  of
+  terms</span> </p></td><td class="td10" id="TBL-29-14-3" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><a href="05-sparse-regression-and-deterministic-search.html#x7-82007r2"><span class="ec-lmr-10">5.2</span><!-- tex4ht:ref: fig:sparse:coef  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-29-15-"><td class="td01" id="TBL-29-15-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmtt-10">plot_17_ffx.py</span> </p></td><td class="td11" id="TBL-29-15-2" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmr-10">Fast
+  Function
+  Extraction
+  (FFX)</span> </p></td><td class="td10" id="TBL-29-15-3" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><a href="05-sparse-regression-and-deterministic-search.html#x7-83007r3"><span class="ec-lmr-10">5.3</span><!-- tex4ht:ref: fig:sparse:ffx  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-29-16-"><td class="td01" id="TBL-29-16-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmtt-10">plot_18_exhaustive.py</span> </p></td><td class="td11" id="TBL-29-16-2" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmr-10">Exhaustive
+  search
+  with
+  a
+  description
+  length</span> </p></td><td class="td10" id="TBL-29-16-3" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><a href="05-sparse-regression-and-deterministic-search.html#x7-84008r4"><span class="ec-lmr-10">5.4</span><!-- tex4ht:ref: fig:sparse:exhaustive  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-29-19-"><td class="td01" id="TBL-29-19-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-29-20-"><td class="td01" id="TBL-29-20-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-29-21-"><td class="td01" id="TBL-29-21-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-29-11-"><td class="td01" colspan="3" id="TBL-29-11-1" style="text-align:left;"></td></tr><tr id="TBL-29-12-"><td class="td01" id="TBL-29-12-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-29-13-"><td class="td01" id="TBL-29-13-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 60 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.5   </span> <a id="x17-207000C.5"></a>Probabilistic and language-guided search</h3>
+<!-- l. 61 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/05_probabilistic/</span>. The methods are described in
+chapter <a href="06-probabilistic-and-language-guided-search.html#x8-860006">6</a>.
+</p><!-- l. 63 --><p class="indent">
+<a id="x17-207001r5"></a></p> <!-- l. 64 --><div class="longtable"> <table class="longtable" id="TBL-30"><colgroup id="TBL-30-1g"><col id="TBL-30-1"/><col id="TBL-30-2"/><col id="TBL-30-3"/></colgroup>
+<tr id="TBL-30-1-"><td class="td01" colspan="3" id="TBL-30-1-1" style="text-align:left;"></td></tr><tr id="TBL-30-2-"><td class="td01" id="TBL-30-2-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-30-2-2" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-30-2-3" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-30-3-"><td class="td01" colspan="3" id="TBL-30-3-1" style="text-align:left;"></td></tr><tr id="TBL-30-4-"><td class="td01" id="TBL-30-4-1" style="text-align:left;">
+<!-- l. 64 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-30-5-"><td class="td01" id="TBL-30-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-30-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-30-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-30-14-"><td class="td01" id="TBL-30-14-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmtt-10">plot_19_bayesian.py</span> </p></td><td class="td11" id="TBL-30-14-2" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-10">Bayesian
+  sampling
+  of
+  model
+  structures</span> </p></td><td class="td10" id="TBL-30-14-3" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><a href="06-probabilistic-and-language-guided-search.html#x8-95008r2"><span class="ec-lmr-10">6.2</span><!-- tex4ht:ref: fig:prob:bms  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-30-15-"><td class="td01" id="TBL-30-15-1" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><span class="ec-lmtt-10">plot_20_grammar_ce.py</span> </p></td><td class="td11" id="TBL-30-15-2" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><span class="ec-lmr-10">Learning
+  a
+  grammar
+  of
+  good
+  expressions
+  (new
+  in
+  eqdisco)</span> </p></td><td class="td10" id="TBL-30-15-3" style="text-align:left;">
+<!-- l. 68 --><p class="noindent"><a href="06-probabilistic-and-language-guided-search.html#x8-96009r3"><span class="ec-lmr-10">6.3</span><!-- tex4ht:ref: fig:prob:gce  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-30-16-"><td class="td01" id="TBL-30-16-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><span class="ec-lmtt-10">plot_21_llm_proposals.py</span> </p></td><td class="td11" id="TBL-30-16-2" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><span class="ec-lmr-10">Language
+  models
+  as
+  proposal
+  generators</span> </p></td><td class="td10" id="TBL-30-16-3" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"><a href="06-probabilistic-and-language-guided-search.html#x8-97012r4"><span class="ec-lmr-10">6.4</span><!-- tex4ht:ref: fig:prob:llm  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-30-19-"><td class="td01" id="TBL-30-19-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-30-20-"><td class="td01" id="TBL-30-20-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-30-21-"><td class="td01" id="TBL-30-21-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-30-11-"><td class="td01" colspan="3" id="TBL-30-11-1" style="text-align:left;"></td></tr><tr id="TBL-30-12-"><td class="td01" id="TBL-30-12-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-30-13-"><td class="td01" id="TBL-30-13-1" style="text-align:left;">
+<!-- l. 66 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 72 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.6   </span> <a id="x17-208000C.6"></a>Dynamic systems</h3>
+<!-- l. 73 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/06_dynamics/</span>. The methods are described in chapter <a href="07-dynamic-systems.html#x9-990007">7</a>.
+</p><!-- l. 75 --><p class="indent">
+<a id="x17-208001r6"></a></p> <!-- l. 76 --><div class="longtable"> <table class="longtable" id="TBL-31"><colgroup id="TBL-31-1g"><col id="TBL-31-1"/><col id="TBL-31-2"/><col id="TBL-31-3"/></colgroup>
+<tr id="TBL-31-1-"><td class="td01" colspan="3" id="TBL-31-1-1" style="text-align:left;"></td></tr><tr id="TBL-31-2-"><td class="td01" id="TBL-31-2-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-31-2-2" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-31-2-3" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-31-3-"><td class="td01" colspan="3" id="TBL-31-3-1" style="text-align:left;"></td></tr><tr id="TBL-31-4-"><td class="td01" id="TBL-31-4-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-31-5-"><td class="td01" id="TBL-31-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-31-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-31-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-31-14-"><td class="td01" id="TBL-31-14-1" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><span class="ec-lmtt-10">plot_22_narx_gpols.py</span> </p></td><td class="td11" id="TBL-31-14-2" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><span class="ec-lmr-10">Nonlinear
+  input–output
+  identification
+  with
+  GP-OLS</span> </p></td><td class="td10" id="TBL-31-14-3" style="text-align:left;">
+<!-- l. 79 --><p class="noindent"><a href="07-dynamic-systems.html#x9-108009r2"><span class="ec-lmr-10">7.2</span><!-- tex4ht:ref: fig:dyn:narx  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-31-15-"><td class="td01" id="TBL-31-15-1" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmtt-10">plot_23_order_selection.py</span> </p></td><td class="td11" id="TBL-31-15-2" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-10">Model
+  order
+  selection
+  for
+  NARX
+  models</span> </p></td><td class="td10" id="TBL-31-15-3" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><a href="07-dynamic-systems.html#x9-109006r3"><span class="ec-lmr-10">7.3</span><!-- tex4ht:ref: fig:dyn:order  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-31-16-"><td class="td01" id="TBL-31-16-1" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmtt-10">plot_24_sindy_lorenz.py</span> </p></td><td class="td11" id="TBL-31-16-2" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><span class="ec-lmr-10">Sparse
+  identification
+  of
+  the
+  Lorenz
+  system</span> </p></td><td class="td10" id="TBL-31-16-3" style="text-align:left;">
+<!-- l. 81 --><p class="noindent"><a href="07-dynamic-systems.html#x9-110008r4"><span class="ec-lmr-10">7.4</span><!-- tex4ht:ref: fig:dyn:lorenz  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-31-17-"><td class="td01" id="TBL-31-17-1" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmtt-10">plot_25_symbolic_ode.py</span> </p></td><td class="td11" id="TBL-31-17-2" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmr-10">Differential
+  equations
+  by
+  genetic
+  programming</span> </p></td><td class="td10" id="TBL-31-17-3" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"><a href="07-dynamic-systems.html#x9-111008r5"><span class="ec-lmr-10">7.5</span><!-- tex4ht:ref: fig:dyn:ode  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-31-20-"><td class="td01" id="TBL-31-20-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-31-21-"><td class="td01" id="TBL-31-21-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-31-22-"><td class="td01" id="TBL-31-22-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-31-11-"><td class="td01" colspan="3" id="TBL-31-11-1" style="text-align:left;"></td></tr><tr id="TBL-31-12-"><td class="td01" id="TBL-31-12-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-31-13-"><td class="td01" id="TBL-31-13-1" style="text-align:left;">
+<!-- l. 78 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 85 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.7   </span> <a id="x17-209000C.7"></a>Beyond regression: classifiers and projections</h3>
+<!-- l. 86 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/07_beyond/</span>. The methods are described in chapter <a href="08-beyond-regression-classifiers-and-projections.html#x10-1130008">8</a>.
+</p><!-- l. 88 --><p class="indent">
+<a id="x17-209001r7"></a></p> <!-- l. 89 --><div class="longtable"> <table class="longtable" id="TBL-32"><colgroup id="TBL-32-1g"><col id="TBL-32-1"/><col id="TBL-32-2"/><col id="TBL-32-3"/></colgroup>
+<tr id="TBL-32-1-"><td class="td01" colspan="3" id="TBL-32-1-1" style="text-align:left;"></td></tr><tr id="TBL-32-2-"><td class="td01" id="TBL-32-2-1" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-32-2-2" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-32-2-3" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-32-3-"><td class="td01" colspan="3" id="TBL-32-3-1" style="text-align:left;"></td></tr><tr id="TBL-32-4-"><td class="td01" id="TBL-32-4-1" style="text-align:left;">
+<!-- l. 89 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-32-5-"><td class="td01" id="TBL-32-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-32-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-32-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-32-14-"><td class="td01" id="TBL-32-14-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmtt-10">plot_26_runaway_classifier.py</span> </p> </td><td class="td11" id="TBL-32-14-2" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><span class="ec-lmr-10">A
+  critical
+  equation
+  for
+  reactor
+  runaway</span> </p></td><td class="td10" id="TBL-32-14-3" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"><a href="08-beyond-regression-classifiers-and-projections.html#x10-120009r2"><span class="ec-lmr-10">8.2</span><!-- tex4ht:ref: fig:beyond:runaway  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-32-15-"><td class="td01" id="TBL-32-15-1" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmtt-10">plot_27_goal_oriented_projection.py</span> </p> </td><td class="td11" id="TBL-32-15-2" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-10">Goal-oriented
+  projection
+  with
+  symbolic
+  features</span> </p></td><td class="td10" id="TBL-32-15-3" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><a href="08-beyond-regression-classifiers-and-projections.html#x10-121009r3"><span class="ec-lmr-10">8.3</span><!-- tex4ht:ref: fig:beyond:wine  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-32-16-"><td class="td01" id="TBL-32-16-1" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtt-10">plot_28_soft_sensor_projection.py</span> </p> </td><td class="td11" id="TBL-32-16-2" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-10">Symbolic
+  features
+  for
+  a
+  soft
+  sensor</span> </p></td><td class="td10" id="TBL-32-16-3" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><a href="08-beyond-regression-classifiers-and-projections.html#x10-122011r4"><span class="ec-lmr-10">8.4</span><!-- tex4ht:ref: fig:beyond:soft  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-32-19-"><td class="td01" id="TBL-32-19-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-32-20-"><td class="td01" id="TBL-32-20-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-32-21-"><td class="td01" id="TBL-32-21-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-32-11-"><td class="td01" colspan="3" id="TBL-32-11-1" style="text-align:left;"></td></tr><tr id="TBL-32-12-"><td class="td01" id="TBL-32-12-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-32-13-"><td class="td01" id="TBL-32-13-1" style="text-align:left;">
+<!-- l. 91 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 97 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.8   </span> <a id="x17-210000C.8"></a>Domain knowledge</h3>
+<!-- l. 98 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/08_knowledge/</span>. The methods are described in chapter <a href="09-domain-knowledge.html#x11-1240009">9</a>.
+</p><!-- l. 100 --><p class="indent">
+<a id="x17-210001r8"></a></p> <!-- l. 101 --><div class="longtable"> <table class="longtable" id="TBL-33"><colgroup id="TBL-33-1g"><col id="TBL-33-1"/><col id="TBL-33-2"/><col id="TBL-33-3"/></colgroup>
+<tr id="TBL-33-1-"><td class="td01" colspan="3" id="TBL-33-1-1" style="text-align:left;"></td></tr><tr id="TBL-33-2-"><td class="td01" id="TBL-33-2-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-33-2-2" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-33-2-3" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-33-3-"><td class="td01" colspan="3" id="TBL-33-3-1" style="text-align:left;"></td></tr><tr id="TBL-33-4-"><td class="td01" id="TBL-33-4-1" style="text-align:left;">
+<!-- l. 101 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-33-5-"><td class="td01" id="TBL-33-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-33-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-33-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-33-14-"><td class="td01" id="TBL-33-14-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmtt-10">plot_29_units.py</span> </p></td><td class="td11" id="TBL-33-14-2" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><span class="ec-lmr-10">Physical
+  units:
+  dimensional
+  consistency
+  and
+  Buckingham
+  groups</span> </p></td><td class="td10" id="TBL-33-14-3" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"><a href="09-domain-knowledge.html#x11-132014r2"><span class="ec-lmr-10">9.2</span><!-- tex4ht:ref: fig:knowledge:units  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-33-15-"><td class="td01" id="TBL-33-15-1" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmtt-10">plot_30_shape_constraints.py</span> </p></td><td class="td11" id="TBL-33-15-2" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-10">Shape
+  constraints
+  for
+  safe
+  extrapolation</span> </p></td><td class="td10" id="TBL-33-15-3" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><a href="09-domain-knowledge.html#x11-133009r3"><span class="ec-lmr-10">9.3</span><!-- tex4ht:ref: fig:knowledge:shape  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-33-16-"><td class="td01" id="TBL-33-16-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmtt-10">plot_31_symmetry.py</span> </p></td><td class="td11" id="TBL-33-16-2" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmr-10">Separability
+  and
+  symmetries
+  detected
+  from
+  data</span> </p></td><td class="td10" id="TBL-33-16-3" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><a href="09-domain-knowledge.html#x11-134010r4"><span class="ec-lmr-10">9.4</span><!-- tex4ht:ref: fig:knowledge:symmetry  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-33-19-"><td class="td01" id="TBL-33-19-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-33-20-"><td class="td01" id="TBL-33-20-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-33-21-"><td class="td01" id="TBL-33-21-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-33-11-"><td class="td01" colspan="3" id="TBL-33-11-1" style="text-align:left;"></td></tr><tr id="TBL-33-12-"><td class="td01" id="TBL-33-12-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-33-13-"><td class="td01" id="TBL-33-13-1" style="text-align:left;">
+<!-- l. 103 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 109 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.9   </span> <a id="x17-211000C.9"></a>Analysis of discovered models</h3>
+<!-- l. 110 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/09_analysis/</span>. The methods are described in chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>.
+</p><!-- l. 112 --><p class="indent">
+<a id="x17-211001r9"></a></p> <!-- l. 113 --><div class="longtable"> <table class="longtable" id="TBL-34"><colgroup id="TBL-34-1g"><col id="TBL-34-1"/><col id="TBL-34-2"/><col id="TBL-34-3"/></colgroup>
+<tr id="TBL-34-1-"><td class="td01" colspan="3" id="TBL-34-1-1" style="text-align:left;"></td></tr><tr id="TBL-34-2-"><td class="td01" id="TBL-34-2-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-34-2-2" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-34-2-3" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-34-3-"><td class="td01" colspan="3" id="TBL-34-3-1" style="text-align:left;"></td></tr><tr id="TBL-34-4-"><td class="td01" id="TBL-34-4-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-34-5-"><td class="td01" id="TBL-34-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-34-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-34-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-34-14-"><td class="td01" id="TBL-34-14-1" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmtt-10">plot_32_simplification.py</span> </p></td><td class="td11" id="TBL-34-14-2" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><span class="ec-lmr-10">Simplification
+  of
+  evolved
+  models</span> </p></td><td class="td10" id="TBL-34-14-3" style="text-align:left;">
+<!-- l. 116 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-148010r2"><span class="ec-lmr-10">10.2</span><!-- tex4ht:ref: fig:analysis:simplify  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-15-"><td class="td01" id="TBL-34-15-1" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><span class="ec-lmtt-10">plot_33_validation_uncertainty.py</span> </p> </td><td class="td11" id="TBL-34-15-2" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><span class="ec-lmr-10">Validation
+  and
+  uncertainty
+  of
+  a
+  discovered
+  law</span> </p></td><td class="td10" id="TBL-34-15-3" style="text-align:left;">
+<!-- l. 117 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-149008r3"><span class="ec-lmr-10">10.3</span><!-- tex4ht:ref: fig:analysis:uncertainty  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-16-"><td class="td01" id="TBL-34-16-1" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"><span class="ec-lmtt-10">plot_34_sensitivity.py</span> </p></td><td class="td11" id="TBL-34-16-2" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"><span class="ec-lmr-10">Sensitivity
+  analysis
+  of
+  a
+  discovered
+  model</span> </p></td><td class="td10" id="TBL-34-16-3" style="text-align:left;">
+<!-- l. 118 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-150012r4"><span class="ec-lmr-10">10.4</span><!-- tex4ht:ref: fig:analysis:sensitivity  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-17-"><td class="td01" id="TBL-34-17-1" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmtt-10">plot_35_building_blocks.py</span> </p></td><td class="td11" id="TBL-34-17-2" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmr-10">Building
+  blocks
+  and
+  variable
+  interactions</span> </p></td><td class="td10" id="TBL-34-17-3" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-151009r5"><span class="ec-lmr-10">10.5</span><!-- tex4ht:ref: fig:analysis:blocks  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-18-"><td class="td01" id="TBL-34-18-1" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"><span class="ec-lmtt-10">plot_36_model_families.py</span> </p></td><td class="td11" id="TBL-34-18-2" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"><span class="ec-lmr-10">Model
+  families:
+  how
+  many
+  different
+  models
+  do
+  the
+  data
+  support?
+  (new
+  in
+  eqdisco)</span> </p></td><td class="td10" id="TBL-34-18-3" style="text-align:left;">
+<!-- l. 120 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-152011r6"><span class="ec-lmr-10">10.6</span><!-- tex4ht:ref: fig:analysis:families  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-19-"><td class="td01" id="TBL-34-19-1" style="text-align:left;">
+<!-- l. 121 --><p class="noindent"><span class="ec-lmtt-10">plot_37_ensemble.py</span> </p></td><td class="td11" id="TBL-34-19-2" style="text-align:left;">
+<!-- l. 121 --><p class="noindent"><span class="ec-lmr-10">Bootstrap
+  ensembles:
+  model
+  uncertainty
+  and
+  stable
+  structure</span> </p></td><td class="td10" id="TBL-34-19-3" style="text-align:left;">
+<!-- l. 121 --><p class="noindent"><a href="10-analysis-of-discovered-models.html#x12-153008r7"><span class="ec-lmr-10">10.7</span><!-- tex4ht:ref: fig:analysis:ensemble  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-34-22-"><td class="td01" id="TBL-34-22-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-34-23-"><td class="td01" id="TBL-34-23-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-34-24-"><td class="td01" id="TBL-34-24-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-34-11-"><td class="td01" colspan="3" id="TBL-34-11-1" style="text-align:left;"></td></tr><tr id="TBL-34-12-"><td class="td01" id="TBL-34-12-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-34-13-"><td class="td01" id="TBL-34-13-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 124 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">C.10   </span> <a id="x17-212000C.10"></a>From discovery to deployment</h3>
+<!-- l. 125 --><p class="noindent">Folder <span class="ec-lmtt-10x-x-109">examples/10_mlops/</span>. The methods are described in chapter <a href="11-from-discovery-to-deployment.html#x13-15500011">11</a>.
+</p><!-- l. 127 --><p class="indent">
+<a id="x17-212001r10"></a></p> <!-- l. 128 --><div class="longtable"> <table class="longtable" id="TBL-35"><colgroup id="TBL-35-1g"><col id="TBL-35-1"/><col id="TBL-35-2"/><col id="TBL-35-3"/></colgroup>
+<tr id="TBL-35-1-"><td class="td01" colspan="3" id="TBL-35-1-1" style="text-align:left;"></td></tr><tr id="TBL-35-2-"><td class="td01" id="TBL-35-2-1" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-10">Script</span> </p></td><td class="td11" id="TBL-35-2-2" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-10">Topic</span> </p></td><td class="td10" id="TBL-35-2-3" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-10">Figure</span></p></td>
+</tr><tr id="TBL-35-3-"><td class="td01" colspan="3" id="TBL-35-3-1" style="text-align:left;"></td></tr><tr id="TBL-35-4-"><td class="td01" id="TBL-35-4-1" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-35-5-"><td class="td01" id="TBL-35-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-35-5-2" style="text-align:left;"> </td><td class="td10" id="TBL-35-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-35-14-"><td class="td01" id="TBL-35-14-1" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmtt-10">plot_38_export.py</span> </p></td><td class="td11" id="TBL-35-14-2" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><span class="ec-lmr-10">Exporting
+  equations
+  to
+  code,
+  spreadsheets
+  and
+  PMML</span> </p></td><td class="td10" id="TBL-35-14-3" style="text-align:left;">
+<!-- l. 131 --><p class="noindent"><a href="11-from-discovery-to-deployment.html#x13-167010r2"><span class="ec-lmr-10">11.2</span><!-- tex4ht:ref: fig:mlops:export  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-35-15-"><td class="td01" id="TBL-35-15-1" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><span class="ec-lmtt-10">plot_39_registry_monitoring.py</span> </p> </td><td class="td11" id="TBL-35-15-2" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><span class="ec-lmr-10">Registry,
+  model
+  card
+  and
+  drift
+  monitoring</span> </p></td><td class="td10" id="TBL-35-15-3" style="text-align:left;">
+<!-- l. 132 --><p class="noindent"><a href="11-from-discovery-to-deployment.html#x13-168021r3"><span class="ec-lmr-10">11.3</span><!-- tex4ht:ref: fig:mlops:monitor  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-35-16-"><td class="td01" id="TBL-35-16-1" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmtt-10">plot_40_benchmark.py</span> </p></td><td class="td11" id="TBL-35-16-2" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><span class="ec-lmr-10">A
+  small
+  benchmark
+  of
+  methods</span> </p></td><td class="td10" id="TBL-35-16-3" style="text-align:left;">
+<!-- l. 133 --><p class="noindent"><a href="11-from-discovery-to-deployment.html#x13-169014r4"><span class="ec-lmr-10">11.4</span><!-- tex4ht:ref: fig:mlops:bench  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-35-17-"><td class="td01" id="TBL-35-17-1" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmtt-10">plot_41_dashboard.py</span> </p></td><td class="td11" id="TBL-35-17-2" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmr-10">A
+  one-page
+  report
+  of
+  a
+  search</span> </p></td><td class="td10" id="TBL-35-17-3" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><a href="11-from-discovery-to-deployment.html#x13-170010r5"><span class="ec-lmr-10">11.5</span><!-- tex4ht:ref: fig:mlops:dashboard  --></a></p></td>
+</tr><tr class="vspace" style="font-size:2.0pt"><td> </td><td> </td><td> </td></tr><tr id="TBL-35-20-"><td class="td01" id="TBL-35-20-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-35-21-"><td class="td01" id="TBL-35-21-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-35-22-"><td class="td01" id="TBL-35-22-1" style="text-align:left;">
+<!-- l. 135 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-35-11-"><td class="td01" colspan="3" id="TBL-35-11-1" style="text-align:left;"></td></tr><tr id="TBL-35-12-"><td class="td01" id="TBL-35-12-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-35-13-"><td class="td01" id="TBL-35-13-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 42 -->
+<!-- l. 42 --><p class="indent"> <a id="tailmain_webap3.html"></a> </p>
+<nav class='pager'><a class='prev' href='b-from-the-gp-ols-matlab.html'><small>Previous</small>From the GP-OLS MATLAB toolbox</a><a class='next' href='bibliography.html'><small>Next</small>Bibliography</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x17-203000C.1'>C.1 First steps: expressions, search spaces, scaling</a></li><li><a href='#x17-204000C.2'>C.2 Genetic programming</a></li><li><a href='#x17-205000C.3'>C.3 Linear-in-parameters models, OLS and GP-OLS</a></li><li><a href='#x17-206000C.4'>C.4 Sparse regression and deterministic search</a></li><li><a href='#x17-207000C.5'>C.5 Probabilistic and language-guided search</a></li><li><a href='#x17-208000C.6'>C.6 Dynamic systems</a></li><li><a href='#x17-209000C.7'>C.7 Beyond regression: classifiers and projections</a></li><li><a href='#x17-210000C.8'>C.8 Domain knowledge</a></li><li><a href='#x17-211000C.9'>C.9 Analysis of discovered models</a></li><li><a href='#x17-212000C.10'>C.10 From discovery to deployment</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

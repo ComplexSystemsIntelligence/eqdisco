@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.list\_problems
+===============================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: list_problems
+
+.. include:: eqdisco.datasets.list_problems.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

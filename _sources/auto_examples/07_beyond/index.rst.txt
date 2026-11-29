@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_auto_examples_07_beyond:
+
+Beyond regression: classification and symbolic features
+--------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An exothermic reactor runs away when heat generation outgrows heat removal. Kummer, Varga and Abonyi (2019) formulated the prediction of runaway as a classification problem whose decision boundary is an equation, and identified the equation by genetic programming. SymbolicClassifier with decision=&quot;sign&quot; does the same: the reactor is classified as running away where the evolved f is positive. With decision=&quot;logistic&quot; the probability of runaway is \sigma(a+bf), and the parameters of the best offspring are tuned on the cross-entropy. The labels come from the classical Semenov criterion, so the true boundary is known. As in an Arrhenius plot, the temperature enters as 1000/T_0.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_beyond/images/thumb/sphx_glr_plot_26_runaway_classifier_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_beyond/plot_26_runaway_classifier`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A critical equation for reactor runaway</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Dimension reduction optimizes a cost: variance for principal components, distances for Sammon mapping. Dörgő, Kulcsár and Abonyi (2021) proposed to define the cost by the goal of the analysis and to find the projection functions by multi-gene genetic programming, so that the map is made of a few explicit, interpretable equations. SymbolicTransformer evolves two features that separate the three cultivars of the wine data set (goal &quot;fisher&quot;) and compares the map with the first two principal components.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_beyond/images/thumb/sphx_glr_plot_27_goal_oriented_projection_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_beyond/plot_27_goal_oriented_projection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Goal-oriented projection with symbolic features</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In soft sensing, a hard-to-measure quality is estimated from easily measured process variables. With goal &quot;target&quot; the SymbolicTransformer evolves features that make the quality predictable by a linear model -- a goal-oriented projection in the sense of Dörgő, Kulcsár and Abonyi (2021). The data imitate a spectral analyzer: twenty correlated absorbances, of which the quality depends nonlinearly on three.">
+
+.. only:: html
+
+  .. image:: /auto_examples/07_beyond/images/thumb/sphx_glr_plot_28_soft_sensor_projection_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/07_beyond/plot_28_soft_sensor_projection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Symbolic features for a soft sensor</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/07_beyond/plot_26_runaway_classifier
+   /auto_examples/07_beyond/plot_27_goal_oriented_projection
+   /auto_examples/07_beyond/plot_28_soft_sensor_projection
+

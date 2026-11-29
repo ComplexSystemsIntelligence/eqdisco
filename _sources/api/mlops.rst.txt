@@ -1,0 +1,33 @@
+MLOps
+=====
+
+.. currentmodule:: eqdisco.mlops
+
+.. automodule:: eqdisco.mlops
+   :no-members:
+
+Model registry, model cards, run tracking and drift monitoring.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   ModelRegistry
+   ModelCard
+   RunTracker
+   DriftMonitor
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   fingerprint
+   environment_info
+   population_stability_index
+   psi_critical_value

@@ -1,0 +1,12 @@
+﻿eqdisco.generate.ptc2
+=====================
+
+.. currentmodule:: eqdisco.generate
+
+.. autofunction:: ptc2
+
+.. include:: eqdisco.generate.ptc2.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

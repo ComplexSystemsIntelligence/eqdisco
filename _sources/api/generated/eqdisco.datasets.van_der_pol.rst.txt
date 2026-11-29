@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.van\_der\_pol
+==============================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: van_der_pol
+
+.. include:: eqdisco.datasets.van_der_pol.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

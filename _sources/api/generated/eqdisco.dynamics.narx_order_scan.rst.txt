@@ -1,0 +1,12 @@
+﻿eqdisco.dynamics.narx\_order\_scan
+==================================
+
+.. currentmodule:: eqdisco.dynamics
+
+.. autofunction:: narx_order_scan
+
+.. include:: eqdisco.dynamics.narx_order_scan.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

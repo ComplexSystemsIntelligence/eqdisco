@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>1 Introduction · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/01-introduction.html" />
+<meta property="og:title" content="1 Introduction · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/01-introduction.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li class='current'><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 1</span><br/><a id="x3-70001"></a>Introduction</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   This chapter states the problem of equation discovery, explains why it is
+harder and more rewarding than fitting a model of fixed form, and maps the
+families of search methods onto the chapters of the book. It then places <span class="ec-lmtt-10x-x-109">eqdisco</span>
+among the existing software, fixes the notation used throughout, describes the
+conventions shared by all estimators of the package, and ends with a first
+search that rediscovers Kepler’s third law from the orbits of the eight
+planets.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.1   </span> <a id="x3-80001.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Given <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+observations of <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math>
+input variables, collected in the rows of a matrix
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>n</mi></mrow></msup></mrow></math>, and of a target
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi></mrow></msup></mrow></math>, regression looks
+for a function <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> with
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">≈</mo><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>. Classical regression
+fixes the form of <!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+and estimates its parameters: a straight line, a polynomial of given degree, a rate
+law chosen by the chemist. Machine learning replaces the fixed form by a flexible
+one, such as a tree ensemble or a neural network, whose parameters are many
+and whose form explains little. <span class="ec-lmri-10x-x-109">Symbolic regression </span>treats the form itself as
+unknown: it searches over the expressions that can be built from the
+variables, numerical constants and a set of functions, and returns the
+expressions that fit the data well and are short enough to be read [<a id="x3-8001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>, <a id="x3-8002"></a><a href="bibliography.html#cite.0@schmidt:2009:science">17</a>, <a id="x3-8003"></a><a href="bibliography.html#cite.0@kronberger:2024:book">18</a>,
+<a id="x3-8004"></a><a href="bibliography.html#cite.0@makke:2024:review">19</a>].
+</p><!-- l. 10 --><p class="indent">   The reward is a model that is also a hypothesis. When Kepler compared the orbital
+periods <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> and the
+mean distances <!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>
+of the planets known to him, he found in 1619 that
+<!-- l. 10 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>T</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><msup><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msup></mrow></math> is the
+same for all of them. The law is short, it holds far outside the range of the data
+                                                                     
+
+                                                                     
+that suggested it, and it later became a consequence of Newton’s theory of
+gravitation. A neural network trained on the same data would predict the periods
+of the planets just as well, but it would not have suggested Newton’s question.
+Equation discovery is the attempt to automate the step from data to
+such compact laws, or at least to propose candidates that a scientist can
+examine.
+</p><!-- l. 12 --><p class="indent">   The difficulty is the size of the space to be searched. With two variables and
+the four arithmetic operations, section <a href="02-expressions-search-spaces-and-parameters.html#x4-220002.2.5">2.2.5</a> counts 8 558 structurally distinct
+expressions of seven nodes; with exponential and logarithm added, the number of
+structures with seven nodes is close to twenty thousand, and every one of them
+has numerical constants to be estimated. Finding the expression of a given size
+that fits a data set best is NP-hard [<a id="x3-8005"></a><a href="bibliography.html#cite.0@virgolin:2022:nphard">20</a>]. Every practical method therefore
+restricts or guides the search, and the methods differ mainly in how they do so
+(fig. <a href="#x3-8006r1">1.1</a>): genetic programming evolves a population of trees by selection and
+variation; linear-in-parameters models restrict the search to sums of terms whose
+weights are estimated by least squares; sparse regression enumerates a
+large library of candidate terms and keeps few of them; exhaustive search
+enumerates all short expressions; Bayesian and probabilistic methods
+sample expressions from a distribution that is updated by the data; and
+language models propose expressions from their knowledge of the scientific
+literature.
+</p>
+<figure class="figure">
+<!-- l. 15 --><p class="noindent"><img alt="Figure 1.1" src="main_web0x.svg"/>
+<a id="x3-8006r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.1. </span></span><span class="content"><span class="ec-lmr-10">The organization of the book. Data and domain knowledge enter one
+of four families of search methods; every family returns a set of equations ordered by
+accuracy and complexity, from which one model is selected, analyzed and deployed.
+The chapters on dynamics, classification and knowledge show how the same searches
+are adapted to other tasks and constrained by physical insight.</span>
+</span></figcaption><!-- tex4ht:label?: x3-8006r1  -->
+</figure>
+<!-- l. 33 --><p class="indent">   The idea of the book follows from this picture. Instead of presenting one
+algorithm, it presents the search as a sequence of decisions that every method
+makes, explicitly or implicitly: how equations are represented, which building
+blocks are allowed, how numerical constants are estimated, how the search moves
+through the space, how accuracy is traded against complexity, which prior
+knowledge restricts the space, and how one model is finally selected and checked.
+<span class="ec-lmtt-10x-x-109">eqdisco </span>implements each decision as a separate, exchangeable component, so
+that the methods can be compared on the same data and combined where they
+complement each other.
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.2   </span> <a id="x3-90001.2"></a>What an equation buys</h3>
+<!-- l. 37 --><p class="noindent">The advantages of a discovered equation over a black-box model recur
+throughout the book and are summarized in chapter <a href="12-synthesis-choosing-and-combining-methods.html#x14-17200012">12</a>.
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Interpretability.</span> </dt><dd class="description">
+<!-- l. 40 --><p class="noindent"> An equation of ten or twenty nodes can be read term by term; the
+     error reduction ratio of each term (chapter <a href="04-linear-in-parameters-models-ols.html#x6-530004">4</a>) and its variance-based
+     sensitivity (chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>) say how much each part contributes.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Extrapolation.</span> </dt><dd class="description">
+<!-- l. 41 --><p class="noindent"> A correct structure holds outside the range of the data, which no
+     interpolating  model  does.  Shape  constraints  and  units  (chapter <a href="09-domain-knowledge.html#x11-1240009">9</a>)
+     make  wrong  extrapolation  less  likely  when  the  structure  is  only
+     approximately right.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Analysis.</span> </dt><dd class="description">
+<!-- l. 42 --><p class="noindent">  An  explicit  formula  can  be  differentiated,  bounded  by  interval
+     arithmetic, simplified, and examined for parameters that cannot be
+     identified from the data (chapters <a href="02-expressions-search-spaces-and-parameters.html#x4-150002">2</a> and <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Deployment.</span> </dt><dd class="description">
+<!-- l. 43 --><p class="noindent"> A formula of a few dozen operations compiles to a few lines of C, a
+     spreadsheet cell or a PMML document, needs no runtime library, and
+     can be certified by inspection (chapter <a href="11-from-discovery-to-deployment.html#x13-15500011">11</a>).
+                                                                     
+
+                                                                     
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Knowledge.</span> </dt><dd class="description">
+<!-- l. 44 --><p class="noindent"> A discovered law can be compared with theory, and the building
+     blocks shared by many good models point to the mechanisms in the
+     data (chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>).</p></dd></dl>
+<!-- l. 47 --><p class="indent">   The disadvantages are equally real. The search is expensive, stochastic and
+without guarantees; small data sets admit many equations of similar accuracy;
+and an equation that fits well need not be the true mechanism. Much of the
+book is therefore about doing the search well and checking its results
+honestly.
+</p><!-- l. 49 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.3   </span> <a id="x3-100001.3"></a>The software landscape</h3>
+<!-- l. 51 --><p class="noindent">Symbolic regression software appeared soon after Koza’s book [<a id="x3-10001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>]. GPTIPS [<a id="x3-10002"></a><a href="bibliography.html#cite.0@searson:2010:gptips">21</a>,
+<a id="x3-10003"></a><a href="bibliography.html#cite.0@searson:2015:gptips2">22</a>] brought multi-gene genetic programming to MATLAB; HeuristicLab and its
+successor Operon [<a id="x3-10004"></a><a href="bibliography.html#cite.0@burlacu:2020:operon">23</a>] implement tree-based GP with nonlinear least-squares
+tuning of constants [<a id="x3-10005"></a><a href="bibliography.html#cite.0@kommenda:2020:nls">24</a>]; PySR [<a id="x3-10006"></a><a href="bibliography.html#cite.0@cranmer:2023:pysr">25</a>] combines a multi-population evolutionary
+search written in Julia with a Python interface; DEAP [<a id="x3-10007"></a><a href="bibliography.html#cite.0@fortin:2012:deap">26</a>] is a general
+evolutionary computation framework in which GP can be assembled; PySINDy
+[<a id="x3-10008"></a><a href="bibliography.html#cite.0@kaptanoglu:2022:pysindy">27</a>] implements sparse identification of dynamical systems; and the SRBench
+project [<a id="x3-10009"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>] compared more than a dozen methods on more than two hundred
+problems. The GP-OLS MATLAB toolbox of the author’s group [<a id="x3-10010"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>] combined
+genetic programming with orthogonal least squares for the identification of
+input–output models.
+</p><!-- l. 53 --><p class="indent"> <span class="ec-lmtt-10x-x-109">eqdisco </span>does not aim to be the fastest of these systems. Its purpose is
+breadth and transparency: it implements the main families of methods side by
+side, in plain Python and NumPy, with a common representation of equations
+and a common interface, so that a method can be studied, modified and
+compared. It adds the analysis and deployment tools that turn a discovered
+equation into a usable model, and it reproduces the methods of the author’s
+group that were previously available only in MATLAB. Where speed matters
+more than transparency, the equations found by other systems can be
+imported as text (<span class="ec-lmtt-10x-x-109">Equation.from_string</span>) and analyzed with the same
+tools.
+                                                                     
+
+                                                                     
+</p><!-- l. 55 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.4   </span> <a id="x3-110001.4"></a>Notation</h3>
+<!-- l. 57 --><p class="noindent">Table <a href="#x3-11001r1">1.1</a> collects the symbols used in more than one chapter. Vectors are
+bold lowercase, matrices bold uppercase, sets calligraphic. An <span class="ec-lmri-10x-x-109">expression</span>
+is a tree built from functions, variables and constants; an <span class="ec-lmri-10x-x-109">equation </span>is
+an expression together with fitted parameters and the metadata of a
+search.
+</p>
+<div class="table">
+<!-- l. 59 --><p class="indent"> </p><figure class="float">
+<a id="x3-11001r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 1.1.  </span></span><span class="content"><span class="ec-lmr-10">Notation  used  throughout  the  book.  The  last  column  gives  the
+corresponding attribute or argument of </span><span class="ec-lmtt-10">eqdisco </span><span class="ec-lmr-10">where there is one.</span> </span></figcaption><!-- tex4ht:label?: x3-11001r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-2"><colgroup id="TBL-2-1g"><col id="TBL-2-1"/><col id="TBL-2-2"/><col id="TBL-2-3"/></colgroup><tr id="TBL-2-1-"><td class="td01" id="TBL-2-1-1" style="text-align:left;"><!-- l. 65 --><p class="noindent"><span class="ec-lmr-9">Symbol</span> </p></td><td class="td11" id="TBL-2-1-2" style="text-align:left;"> <!-- l. 65 --><p class="noindent"><span class="ec-lmr-9">Meaning</span> </p></td><td class="td10" id="TBL-2-1-3" style="text-align:left;"> <!-- l. 65 --><p class="noindent"><span class="ec-lmr-9">In
+  </span><span class="ec-lmtt-9">eqdisco</span> </p></td>
+</tr><tr id="TBL-2-2-"><td class="td01" id="TBL-2-2-1" style="text-align:left;"><!-- l. 66 --><p class="noindent"><!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>X</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>n</mi></mrow></msup></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-2-2" style="text-align:left;"> <!-- l. 66 --><p class="noindent"><span class="ec-lmr-9">data
+  matrix,
+  its</span>
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math><span class="ec-lmr-9">-th
+  row
+  (sample)</span> </p></td><td class="td10" id="TBL-2-2-3" style="text-align:left;"> <!-- l. 66 --><p class="noindent"><span class="ec-lmtt-9">X</span> </p></td>
+</tr><tr id="TBL-2-3-"><td class="td01" id="TBL-2-3-1" style="text-align:left;"><!-- l. 67 --><p class="noindent"><!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi></mrow></msup></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle></mrow><mo accent="true">^</mo></mover></math> </p></td><td class="td11" id="TBL-2-3-2" style="text-align:left;"> <!-- l. 67 --><p class="noindent"><span class="ec-lmr-9">target,
+  predictions</span> </p></td><td class="td10" id="TBL-2-3-3" style="text-align:left;"> <!-- l. 67 --><p class="noindent"><span class="ec-lmtt-9">y</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">predict(X)</span> </p></td>
+</tr><tr id="TBL-2-4-"><td class="td01" id="TBL-2-4-1" style="text-align:left;"><!-- l. 68 --><p class="noindent"><!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-punc" stretchy="false">;</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-4-2" style="text-align:left;"> <!-- l. 68 --><p class="noindent"><span class="ec-lmr-9">expression
+  with
+  parameters</span>
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>p</mi></mrow></msup></mrow></math> </p></td><td class="td10" id="TBL-2-4-3" style="text-align:left;"> <!-- l. 68 --><p class="noindent"><span class="ec-lmtt-9">Expression</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">theta</span> </p></td>
+</tr><tr id="TBL-2-5-"><td class="td01" id="TBL-2-5-1" style="text-align:left;"><!-- l. 69 --><p class="noindent"><!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>F</mi></mstyle></math><span class="ec-lmr-9">,</span>
+<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>T</mi></mstyle></math> </p></td><td class="td11" id="TBL-2-5-2" style="text-align:left;"> <!-- l. 69 --><p class="noindent"><span class="ec-lmr-9">function
+  set,
+  terminal
+  set
+  (variables
+  and
+  constants)</span> </p></td><td class="td10" id="TBL-2-5-3" style="text-align:left;"> <!-- l. 69 --><p class="noindent"><span class="ec-lmtt-9">functions</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">PrimitiveSet</span> </p></td>
+</tr><tr id="TBL-2-6-"><td class="td01" id="TBL-2-6-1" style="text-align:left;"><!-- l. 70 --><p class="noindent"><!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> depth</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-6-2" style="text-align:left;"> <!-- l. 70 --><p class="noindent"><span class="ec-lmr-9">size
+  (number
+  of
+  nodes)
+  and
+  depth
+  of
+  a
+  tree</span> </p></td><td class="td10" id="TBL-2-6-3" style="text-align:left;"> <!-- l. 70 --><p class="noindent"><span class="ec-lmtt-9">size</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">depth</span> </p></td>
+</tr><tr id="TBL-2-7-"><td class="td01" id="TBL-2-7-1" style="text-align:left;"><!-- l. 71 --><p class="noindent"><!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-7-2" style="text-align:left;"> <!-- l. 71 --><p class="noindent"><span class="ec-lmr-9">complexity
+  of
+  an
+  expression
+  (section </span><a href="02-expressions-search-spaces-and-parameters.html#x4-230002.2.6"><span class="ec-lmr-9">2.2.6</span></a><span class="ec-lmr-9">)</span> </p></td><td class="td10" id="TBL-2-7-3" style="text-align:left;"> <!-- l. 71 --><p class="noindent"><span class="ec-lmtt-9">complexity</span> </p></td>
+</tr><tr id="TBL-2-8-"><td class="td01" id="TBL-2-8-1" style="text-align:left;"><!-- l. 72 --><p class="noindent"><!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>L</mi></mstyle></math><span class="ec-lmr-9">,</span>
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="normal"><mi>MSE</mi></mstyle></math><span class="ec-lmr-9">,</span>
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="normal"><mi>NMSE</mi></mstyle></math> </p></td><td class="td11" id="TBL-2-8-2" style="text-align:left;"> <!-- l. 72 --><p class="noindent"><span class="ec-lmr-9">loss,
+  mean
+  squared
+  error,
+  MSE
+  divided
+  by</span>
+<!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td10" id="TBL-2-8-3" style="text-align:left;"> <!-- l. 72 --><p class="noindent"><span class="ec-lmtt-9">loss</span> </p></td>
+</tr><tr id="TBL-2-9-"><td class="td01" id="TBL-2-9-1" style="text-align:left;"><!-- l. 73 --><p class="noindent"><!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><mi>f</mi></mrow></math> </p></td><td class="td11" id="TBL-2-9-2" style="text-align:left;"> <!-- l. 73 --><p class="noindent"><span class="ec-lmr-9">linear
+  scaling
+  of
+  an
+  expression
+  (section </span><a href="02-expressions-search-spaces-and-parameters.html#x4-250002.2.8"><span class="ec-lmr-9">2.2.8</span></a><span class="ec-lmr-9">)</span> </p></td><td class="td10" id="TBL-2-9-3" style="text-align:left;"> <!-- l. 73 --><p class="noindent"><span class="ec-lmtt-9">linear_scaling</span> </p></td>
+</tr><tr id="TBL-2-10-"><td class="td01" id="TBL-2-10-1" style="text-align:left;"><!-- l. 74 --><p class="noindent"><!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>P</mi></mstyle></math><span class="ec-lmr-9">,</span>
+<!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math><span class="ec-lmr-9">,</span>
+<!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi></math> </p></td><td class="td11" id="TBL-2-10-2" style="text-align:left;"> <!-- l. 74 --><p class="noindent"><span class="ec-lmr-9">population,
+  its
+  size,
+  number
+  of
+  generations</span> </p></td><td class="td10" id="TBL-2-10-3" style="text-align:left;"> <!-- l. 74 --><p class="noindent"><span class="ec-lmtt-9">population_size</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">generations</span> </p></td>
+</tr><tr id="TBL-2-11-"><td class="td01" id="TBL-2-11-1" style="text-align:left;"><!-- l. 75 --><p class="noindent"><!-- l. 75 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Φ</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo><msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>m</mi></mrow></msup></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 75 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>w</mi></mstyle></math> </p></td><td class="td11" id="TBL-2-11-2" style="text-align:left;"> <!-- l. 75 --><p class="noindent"><span class="ec-lmr-9">regressor
+  matrix
+  of</span>
+<!-- l. 75 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>
+<span class="ec-lmr-9">terms,
+  their
+  weights</span> </p></td><td class="td10" id="TBL-2-11-3" style="text-align:left;"> <!-- l. 75 --><p class="noindent"><span class="ec-lmtt-9">gene_table()</span> </p></td>
+</tr><tr id="TBL-2-12-"><td class="td01" id="TBL-2-12-1" style="text-align:left;"><!-- l. 76 --><p class="noindent"><!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mstyle mathvariant="normal"><mi>ERR</mi></mstyle></mrow><mrow><mi>j</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-12-2" style="text-align:left;"> <!-- l. 76 --><p class="noindent"><span class="ec-lmr-9">error
+  reduction
+  ratio
+  of
+  term</span>
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math>
+<span class="ec-lmr-9">(section </span><a href="04-linear-in-parameters-models-ols.html#x6-560004.2.1"><span class="ec-lmr-9">4.2.1</span></a><span class="ec-lmr-9">)</span> </p></td><td class="td10" id="TBL-2-12-3" style="text-align:left;"> <!-- l. 76 --><p class="noindent"><span class="ec-lmtt-9">err</span> </p></td>
+</tr><tr id="TBL-2-13-"><td class="td01" id="TBL-2-13-1" style="text-align:left;"><!-- l. 77 --><p class="noindent"><!-- l. 77 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle></math><span class="ec-lmr-9">,</span>
+<!-- l. 77 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi mathvariant="bold">Ξ</mi></mstyle></mstyle></math> </p></td><td class="td11" id="TBL-2-13-2" style="text-align:left;"> <!-- l. 77 --><p class="noindent"><span class="ec-lmr-9">candidate
+  library,
+  sparse
+  coefficient
+  matrix</span> </p></td><td class="td10" id="TBL-2-13-3" style="text-align:left;"> <!-- l. 77 --><p class="noindent"><span class="ec-lmtt-9">SparseRegressor</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">SINDy</span> </p></td>
+</tr><tr id="TBL-2-14-"><td class="td01" id="TBL-2-14-1" style="text-align:left;"><!-- l. 78 --><p class="noindent"><!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-2-14-2" style="text-align:left;"> <!-- l. 78 --><p class="noindent"><span class="ec-lmr-9">input
+  and
+  output
+  of
+  a
+  dynamic
+  system
+  at
+  sample</span>
+<!-- l. 78 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> </p></td><td class="td10" id="TBL-2-14-3" style="text-align:left;"> <!-- l. 78 --><p class="noindent"><span class="ec-lmtt-9">NARXRegressor</span> </p></td>
+</tr><tr id="TBL-2-15-"><td class="td01" id="TBL-2-15-1" style="text-align:left;"><!-- l. 79 --><p class="noindent"><!-- l. 79 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub></math><span class="ec-lmr-9">,</span>
+<!-- l. 79 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub></math><span class="ec-lmr-9">,</span>
+<!-- l. 79 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-15-2" style="text-align:left;"> <!-- l. 79 --><p class="noindent"><span class="ec-lmr-9">output
+  and
+  input
+  orders,
+  input
+  delay</span> </p></td><td class="td10" id="TBL-2-15-3" style="text-align:left;"> <!-- l. 79 --><p class="noindent"><span class="ec-lmtt-9">na</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">nb</span><span class="ec-lmr-9">,
+  </span><span class="ec-lmtt-9">nk</span> </p></td>
+</tr><tr id="TBL-2-16-"><td class="td01" id="TBL-2-16-1" style="text-align:left;"><!-- l. 80 --><p class="noindent"><!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>z</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>z</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> </p></td><td class="td11" id="TBL-2-16-2" style="text-align:left;"> <!-- l. 80 --><p class="noindent"><span class="ec-lmr-9">interval
+  bound
+  of
+  a
+  quantity</span>
+<!-- l. 80 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> </p></td><td class="td10" id="TBL-2-16-3" style="text-align:left;"> <!-- l. 80 --><p class="noindent"><span class="ec-lmtt-9">interval</span> </p></td>
+</tr><tr id="TBL-2-17-"><td class="td01" id="TBL-2-17-1" style="text-align:left;"><!-- l. 81 --><p class="noindent"><!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi>j</mi></mrow></msub></math><span class="ec-lmr-9">,</span>
+<!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>S</mi></mrow><mrow><mi mathvariant="italic">Tj</mi></mrow></msub></math> </p></td><td class="td11" id="TBL-2-17-2" style="text-align:left;"> <!-- l. 81 --><p class="noindent"><span class="ec-lmr-9">first-order
+  and
+  total
+  Sobol
+  indices
+  of
+  input</span>
+<!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>j</mi></math> </p></td><td class="td10" id="TBL-2-17-3" style="text-align:left;"> <!-- l. 81 --><p class="noindent"><span class="ec-lmtt-9">sobol_indices</span> </p></td>
+</tr><tr id="TBL-2-18-"><td class="td01" id="TBL-2-18-1" style="text-align:left;"><!-- l. 82 --><p class="noindent"><!-- l. 82 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>A</mi></mstyle></math> </p></td><td class="td11" id="TBL-2-18-2" style="text-align:left;"> <!-- l. 82 --><p class="noindent"><span class="ec-lmr-9">Pareto
+  archive
+  of
+  non-dominated
+  equations</span> </p></td><td class="td10" id="TBL-2-18-3" style="text-align:left;"> <!-- l. 82 --><p class="noindent"><span class="ec-lmtt-9">pareto_front_</span> </p></td>
+</tr></table> </div>
+</figure>
+</div>
+<h3 class="sectionHead"><span class="titlemark">1.5   </span> <a id="x3-120001.5"></a>Conventions of the package</h3>
+<!-- l. 89 --><p class="noindent">Every search method of <span class="ec-lmtt-10x-x-109">eqdisco </span>is a scikit-learn estimator [<a id="x3-12001"></a><a href="bibliography.html#cite.0@pedregosa:2011:sklearn">12</a>]. It is configured
+by the arguments of its constructor, trained by <span class="ec-lmtt-10x-x-109">fit(X, y)</span>, and used through
+<span class="ec-lmtt-10x-x-109">predict(X) </span>and <span class="ec-lmtt-10x-x-109">score(X, y)</span>, which returns the coefficient of determination
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>;
+it can therefore be cross-validated, placed in pipelines and tuned with
+the tools of scikit-learn. After fitting, every estimator exposes the same
+attributes:
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">equation_</span> </dt><dd class="description">
+<!-- l. 92 --><p class="noindent"> the  selected  model,  an  <span class="ec-lmtt-10x-x-109">Equation </span>with  <span class="ec-lmtt-10x-x-109">predict</span>,  <span class="ec-lmtt-10x-x-109">score</span>,  <span class="ec-lmtt-10x-x-109">metrics</span>,
+     <span class="ec-lmtt-10x-x-109">sympy()</span>,  <span class="ec-lmtt-10x-x-109">latex()</span>,  <span class="ec-lmtt-10x-x-109">to_json() </span>and  the  underlying  <span class="ec-lmtt-10x-x-109">Expression </span>in
+     <span class="ec-lmtt-10x-x-109">expr</span>;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">pareto_front_</span> </dt><dd class="description">
+<!-- l. 93 --><p class="noindent"> the  non-dominated  equations  of  the  run,  ordered  by  complexity,
+     from which <span class="ec-lmtt-10x-x-109">equation_ </span>was selected by the rule in <span class="ec-lmtt-10x-x-109">model_selection</span>
+     (section <a href="03-genetic-programming.html#x5-420003.2.7">3.2.7</a>);
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">history_</span> </dt><dd class="description">
+<!-- l. 94 --><p class="noindent"> a pandas data frame with one row per generation or iteration (best
+     and median loss, sizes, diversity, number of evaluations, time).</p></dd></dl>
+<!-- l. 97 --><p class="indent">   Feature names can be given by <span class="ec-lmtt-10x-x-109">feature_names</span>; otherwise the variables are
+called <span class="ec-lmtt-10x-x-109">x0</span>, <span class="ec-lmtt-10x-x-109">x1</span>, …. All randomness is controlled by <span class="ec-lmtt-10x-x-109">random_state</span>. Operators are
+protected: division by a number close to zero returns one, logarithm and square
+root act on the absolute value, and the argument of the exponential is clipped at
+100 (section <a href="02-expressions-search-spaces-and-parameters.html#x4-190002.2.2">2.2.2</a>). The same conventions are used by the code generators of
+chapter <a href="11-from-discovery-to-deployment.html#x13-15500011">11</a>, so an exported model computes exactly what the search
+evaluated.
+</p><!-- l. 99 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">1.6   </span> <a id="x3-130001.6"></a>A first session</h3>
+<!-- l. 101 --><p class="noindent">The eight planets give eight pairs of semi-major axis
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math> (in astronomical units)
+and sidereal period <!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>
+(in years), taken from the planetary fact sheet of NASA. A genetic programming
+search with a population of 300 equations, 25 generations and the function set
+<!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-bin" stretchy="false">+</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">÷</mo><mo class="MathClass-punc" stretchy="false">,</mo><msqrt><mrow><mo class="MathClass-bin" stretchy="false">⋅</mo></mrow></msqrt><mo class="MathClass-close" stretchy="false">}</mo></mrow></math> is
+two lines of code:
+</p>
+<!-- l. 103 --><pre class="lstinputlisting" id="listing-1"><span class="label"><a id="x3-13002r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">planets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.datasets.load_kepler()</span> 
+</span><span class="label"><a id="x3-13003r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">T = planets[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">a</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">planets[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">T</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">].</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_numpy</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span> 
+<span class="label"><a id="x3-13004r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(population_size=300, generations=25, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0)</span> 
+</span><span class="label"><a id="x3-13005r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">T)</span> 
+</span><span class="label"><a id="x3-13006r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">about 1.0 * a * sqrt(a), i.e. T = a^1.5</span> 
+</span><span class="label"><a id="x3-13007r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sr.pareto_front_:</span> 
+</span><span class="label"><a id="x3-13008r29"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">e</span></span><span style="color:#008662"><span class="ec-lmtt-9">.</span></span><span style="color:#008662"><span class="ec-lmtt-9">complexity</span></span><span style="color:#008662"><span class="ec-lmtt-9">:3</span></span><span style="color:#008662"><span class="ec-lmtt-9">d</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662">  <span class="ec-lmtt-9">R2 = {e.metrics[’r2’]:.6f}  {e}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 105 --><p class="indent">   The run returns a front of four equations. The simplest,
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>8.794</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>5.385</mn><mspace class="thinspace" width="0.17em"></mspace><mi>a</mi></mrow></math> with
+five nodes, explains 97.6% of the variance; a quadratic form with seven nodes
+explains 98.8%; the equation with eight nodes, </p><table class="equation-star"><tr><td>
+<!-- l. 106 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi>T</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.003055</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.9994</mn><mspace class="thinspace" width="0.17em"></mspace><mi>a</mi><msqrt><mrow><mi>a</mi></mrow></msqrt><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td></tr></table>
+<!-- l. 109 --><p class="indent">   explains the data to the precision of the rounded table
+(<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.000000</mn></mrow></math>),
+and a 27-node equation adds nothing. The Bayesian information
+criterion selects the eight-node equation, which is Kepler’s law
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>a</mi></mrow><mrow><mn>3</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></msup></mrow></math> with
+a scale factor that differs from one by less than the rounding of the data.
+                                                                     
+
+                                                                     
+Figure <a href="#x3-13011r2">1.2</a> shows the law, the front and the tree of the selected equation. Genetic
+programming is a stochastic search, so the script repeats it with ten random
+seeds and two population sizes: the law is found in all ten runs with a population
+of 50 and in nine of ten runs with a population of 300. A larger population does
+not guarantee success; it changes which equations compete in the early
+generations, and on eight data points a slightly different equation of the same
+accuracy can win.
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 1.2" class="exfig" src="figures/01_basics/plot_02_kepler_1.png"/> <a id="x3-13011r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 1.2. </span></span><span class="content"><span class="ec-lmr-10">Kepler’s third law rediscovered from eight planets. Left: periods and
+semi-major axes on logarithmic axes with the selected equation. Middle: the Pareto
+front of mean squared error against size; the eight-node equation (circled) is selected
+by the Bayesian information criterion. Right: its expression tree, with operators in
+blue, the variable in green and the two constants of linear scaling in orange.</span> </span></figcaption><!-- tex4ht:label?: x3-13011r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/01_basics/plot_02_kepler.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/01_basics/plot_02_kepler.html" target="_blank" rel="noopener">Example <code>plot_02_kepler.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">1.7   </span> <a id="x3-140001.7"></a>Further reading</h3>
+<!-- l. 115 --><p class="noindent">Koza’s book [<a id="x3-14001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>] introduced genetic programming and symbolic regression; the
+field guide of Poli, Langdon and McPhee [<a id="x3-14002"></a><a href="bibliography.html#cite.0@poli:2008:fieldguide">28</a>] is a free and compact introduction
+to GP, and the book of Kronberger et al. [<a id="x3-14003"></a><a href="bibliography.html#cite.0@kronberger:2024:book">18</a>] is a modern, practical account of
+GP for symbolic regression. Makke and Chawla [<a id="x3-14004"></a><a href="bibliography.html#cite.0@makke:2024:review">19</a>] review the methods and
+applications of symbolic regression in science, including the neural and
+transformer-based approaches [<a id="x3-14005"></a><a href="bibliography.html#cite.0@biggio:2021:nesymres">29</a>, <a id="x3-14006"></a><a href="bibliography.html#cite.0@kamienny:2022:e2e">30</a>] that this book does not implement. La
+Cava et al. [<a id="x3-14007"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>] compare the main methods on a common benchmark, and
+Virgolin and Pissis [<a id="x3-14008"></a><a href="bibliography.html#cite.0@virgolin:2022:nphard">20</a>] prove that the problem is NP-hard. The paper of Schmidt
+and Lipson [<a id="x3-14009"></a><a href="bibliography.html#cite.0@schmidt:2009:science">17</a>], which rediscovered conservation laws of mechanical systems from
+motion-tracking data, did much to bring equation discovery to the attention of
+the natural sciences.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch1.html"></a> </p>
+<nav class='pager'><a class='prev' href='preface.html'><small>Previous</small>Preface</a><a class='next' href='02-expressions-search-spaces-and-parameters.html'><small>Next</small>Expressions, search spaces and parameters</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x3-80001.1'>1.1 Problem and idea</a></li><li><a href='#x3-90001.2'>1.2 What an equation buys</a></li><li><a href='#x3-100001.3'>1.3 The software landscape</a></li><li><a href='#x3-110001.4'>1.4 Notation</a></li><li><a href='#x3-120001.5'>1.5 Conventions of the package</a></li><li><a href='#x3-130001.6'>1.6 A first session</a></li><li><a href='#x3-140001.7'>1.7 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

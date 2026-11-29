@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>eqdisco.fitness.COMPLEXITY_KINDS &#8212; eqdisco</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=a2269192" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../../_static/documentation_options.js?v=f2a433a1"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/generated/eqdisco.fitness.COMPLEXITY_KINDS';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/new-tab.js?v=4c3773f5"></script>
+    <link rel="icon" href="../../_static/favicon.png"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Parameter estimation" href="../optimize.html" />
+    <link rel="prev" title="eqdisco.fitness.LOSSES" href="eqdisco.fitness.LOSSES.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">eqdisco</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../installation.html">
+    Installation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../auto_examples/index.html">
+    Example gallery
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../book.html">
+    The book
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../migration.html">
+    From the GP-OLS MATLAB toolbox
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../citing.html">
+    Citing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-external" href="https://complexsystemsintelligence.github.io/#textbooks">
+    All textbooks
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ComplexSystemsIntelligence/eqdisco" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../expr.html">Expressions</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.Primitive.html">eqdisco.expr.Primitive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.Node.html">eqdisco.expr.Node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.PrimitiveSet.html">eqdisco.expr.PrimitiveSet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.Expression.html">eqdisco.expr.Expression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.register_primitive.html">eqdisco.expr.register_primitive</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.subtree_end.html">eqdisco.expr.subtree_end</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.check_safe_text.html">eqdisco.expr.check_safe_text</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.FUNC.html">eqdisco.expr.FUNC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.VAR.html">eqdisco.expr.VAR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.CONST.html">eqdisco.expr.CONST</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.PRIMITIVES.html">eqdisco.expr.PRIMITIVES</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.expr.DEFAULT_FUNCTIONS.html">eqdisco.expr.DEFAULT_FUNCTIONS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../equation.html">Equations</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.equation.Equation.html">eqdisco.equation.Equation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.equation.scaled_expression.html">eqdisco.equation.scaled_expression</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.equation.regression_metrics.html">eqdisco.equation.regression_metrics</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="../fitness.html">Losses and criteria</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.mse.html">eqdisco.fitness.mse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.rmse.html">eqdisco.fitness.rmse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.nmse.html">eqdisco.fitness.nmse</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.mae.html">eqdisco.fitness.mae</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.r2.html">eqdisco.fitness.r2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.max_error.html">eqdisco.fitness.max_error</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.huber.html">eqdisco.fitness.huber</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.log_loss.html">eqdisco.fitness.log_loss</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.misclassification.html">eqdisco.fitness.misclassification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.balanced_error.html">eqdisco.fitness.balanced_error</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.get_loss.html">eqdisco.fitness.get_loss</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.complexity.html">eqdisco.fitness.complexity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.gaussian_loglik.html">eqdisco.fitness.gaussian_loglik</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.aic.html">eqdisco.fitness.aic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.aicc.html">eqdisco.fitness.aicc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.bic.html">eqdisco.fitness.bic</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.information_criterion.html">eqdisco.fitness.information_criterion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.description_length.html">eqdisco.fitness.description_length</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.per_case_errors.html">eqdisco.fitness.per_case_errors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.fitness.LOSSES.html">eqdisco.fitness.LOSSES</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">eqdisco.fitness.COMPLEXITY_KINDS</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../optimize.html">Parameter estimation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.FitResult.html">eqdisco.optimize.FitResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.linear_scaling.html">eqdisco.optimize.linear_scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.lstsq.html">eqdisco.optimize.lstsq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.fit_parameters.html">eqdisco.optimize.fit_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.jacobian_rank.html">eqdisco.optimize.jacobian_rank</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.optimize.redundant_parameters.html">eqdisco.optimize.redundant_parameters</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ols.html">Orthogonal least squares</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.ols.OLSResult.html">eqdisco.ols.OLSResult</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.ols.ols_err.html">eqdisco.ols.ols_err</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.ols.forward_ols.html">eqdisco.ols.forward_ols</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../generate.html">Initialization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.generate.grow.html">eqdisco.generate.grow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.generate.full.html">eqdisco.generate.full</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.generate.ramped_half_and_half.html">eqdisco.generate.ramped_half_and_half</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.generate.ptc2.html">eqdisco.generate.ptc2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.generate.random_expression.html">eqdisco.generate.random_expression</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../variation.html">Variation operators</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.choose_node.html">eqdisco.variation.choose_node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.within_limits.html">eqdisco.variation.within_limits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.subtree_crossover.html">eqdisco.variation.subtree_crossover</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.subtree_mutation.html">eqdisco.variation.subtree_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.point_mutation.html">eqdisco.variation.point_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.hoist_mutation.html">eqdisco.variation.hoist_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.shrink_mutation.html">eqdisco.variation.shrink_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.insert_mutation.html">eqdisco.variation.insert_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.constant_mutation.html">eqdisco.variation.constant_mutation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.variation.semantic_crossover.html">eqdisco.variation.semantic_crossover</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../selection.html">Selection</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.tournament.html">eqdisco.selection.tournament</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.double_tournament.html">eqdisco.selection.double_tournament</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.epsilon_lexicase.html">eqdisco.selection.epsilon_lexicase</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.nondominated_sort.html">eqdisco.selection.nondominated_sort</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.crowding_distance.html">eqdisco.selection.crowding_distance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.nsga2_survivors.html">eqdisco.selection.nsga2_survivors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.crowded_tournament.html">eqdisco.selection.crowded_tournament</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.selection.pareto_mask.html">eqdisco.selection.pareto_mask</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../models.html">Estimators</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.SymbolicRegressor.html">eqdisco.models.SymbolicRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.SymbolicClassifier.html">eqdisco.models.SymbolicClassifier</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.MultiGeneRegressor.html">eqdisco.models.MultiGeneRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.GPOLSRegressor.html">eqdisco.models.GPOLSRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.SymbolicTransformer.html">eqdisco.models.SymbolicTransformer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.Genes.html">eqdisco.models.Genes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.CooperativeOLSRegressor.html">eqdisco.models.CooperativeOLSRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.SparseRegressor.html">eqdisco.models.SparseRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.FFXRegressor.html">eqdisco.models.FFXRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.ExhaustiveRegressor.html">eqdisco.models.ExhaustiveRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.BayesianSymbolicRegressor.html">eqdisco.models.BayesianSymbolicRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.GrammarCERegressor.html">eqdisco.models.GrammarCERegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.LLMGuidedRegressor.html">eqdisco.models.LLMGuidedRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.SymbolicEnsemble.html">eqdisco.models.SymbolicEnsemble</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.logistic_scaling.html">eqdisco.models.logistic_scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.split_terms.html">eqdisco.models.split_terms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.polynomial_library.html">eqdisco.models.polynomial_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.function_library.html">eqdisco.models.function_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.hinge_library.html">eqdisco.models.hinge_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.make_library.html">eqdisco.models.make_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.library_matrix.html">eqdisco.models.library_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.stlsq.html">eqdisco.models.stlsq</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.models.enumerate_expressions.html">eqdisco.models.enumerate_expressions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../llm.html">Language-model proposals</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.llm.TemplateProposer.html">eqdisco.llm.TemplateProposer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.llm.LLMGuidedRegressor.html">eqdisco.llm.LLMGuidedRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.llm.build_prompt.html">eqdisco.llm.build_prompt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.llm.parse_proposals.html">eqdisco.llm.parse_proposals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.llm.propose_expressions.html">eqdisco.llm.propose_expressions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../dynamics.html">Dynamic systems</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.NARXRegressor.html">eqdisco.dynamics.NARXRegressor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.ODEModel.html">eqdisco.dynamics.ODEModel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.SINDy.html">eqdisco.dynamics.SINDy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.SymbolicODE.html">eqdisco.dynamics.SymbolicODE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.lagged_regressors.html">eqdisco.dynamics.lagged_regressors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.narx_order_scan.html">eqdisco.dynamics.narx_order_scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.derivative.html">eqdisco.dynamics.derivative</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.dynamics.simulate_ode.html">eqdisco.dynamics.simulate_ode</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../knowledge.html">Domain knowledge</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.Unit.html">eqdisco.knowledge.Unit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.ShapeConstraint.html">eqdisco.knowledge.ShapeConstraint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.parse_unit.html">eqdisco.knowledge.parse_unit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.check_units.html">eqdisco.knowledge.check_units</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.unit_violations.html">eqdisco.knowledge.unit_violations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.buckingham_pi.html">eqdisco.knowledge.buckingham_pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.dimensionless_features.html">eqdisco.knowledge.dimensionless_features</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.check_constraints.html">eqdisco.knowledge.check_constraints</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.constraint_violation.html">eqdisco.knowledge.constraint_violation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.fit_surrogate.html">eqdisco.knowledge.fit_surrogate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.separability.html">eqdisco.knowledge.separability</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.interaction_matrix.html">eqdisco.knowledge.interaction_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.symmetry_tests.html">eqdisco.knowledge.symmetry_tests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.knowledge.suggest_structure.html">eqdisco.knowledge.suggest_structure</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../simplify.html">Simplification</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.fold_constants.html">eqdisco.simplify.fold_constants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.apply_rules.html">eqdisco.simplify.apply_rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.merge_parameters.html">eqdisco.simplify.merge_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.simplify_sympy.html">eqdisco.simplify.simplify_sympy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.round_coefficients.html">eqdisco.simplify.round_coefficients</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.simplify.html">eqdisco.simplify.simplify</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.simplify.canonical_form.html">eqdisco.simplify.canonical_form</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../analysis.html">Model analysis</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.pareto_front_indices.html">eqdisco.analysis.pareto_front_indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.pareto_front.html">eqdisco.analysis.pareto_front</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.knee_index.html">eqdisco.analysis.knee_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.hypervolume_2d.html">eqdisco.analysis.hypervolume_2d</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.select_model.html">eqdisco.analysis.select_model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.front_table.html">eqdisco.analysis.front_table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.cross_validate_search.html">eqdisco.analysis.cross_validate_search</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.extrapolation_split.html">eqdisco.analysis.extrapolation_split</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.residual_diagnostics.html">eqdisco.analysis.residual_diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.term_table.html">eqdisco.analysis.term_table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.learning_curve.html">eqdisco.analysis.learning_curve</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.structure_agreement.html">eqdisco.analysis.structure_agreement</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.parameter_covariance.html">eqdisco.analysis.parameter_covariance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.confidence_intervals.html">eqdisco.analysis.confidence_intervals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.prediction_intervals.html">eqdisco.analysis.prediction_intervals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.partial_derivatives.html">eqdisco.analysis.partial_derivatives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.local_sensitivity.html">eqdisco.analysis.local_sensitivity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.sobol_indices.html">eqdisco.analysis.sobol_indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.permutation_importance.html">eqdisco.analysis.permutation_importance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.canonical_subtree.html">eqdisco.analysis.canonical_subtree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.subtree_counts.html">eqdisco.analysis.subtree_counts</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.frequent_building_blocks.html">eqdisco.analysis.frequent_building_blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.building_block_network.html">eqdisco.analysis.building_block_network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.variable_interaction_network.html">eqdisco.analysis.variable_interaction_network</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.mine_library.html">eqdisco.analysis.mine_library</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.semantic_distance_matrix.html">eqdisco.analysis.semantic_distance_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.model_families.html">eqdisco.analysis.model_families</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.family_map.html">eqdisco.analysis.family_map</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.analysis.SELECTION_RULES.html">eqdisco.analysis.SELECTION_RULES</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../viz.html">Visualization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_tree.html">eqdisco.viz.plot_tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_pareto.html">eqdisco.viz.plot_pareto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_convergence.html">eqdisco.viz.plot_convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_parity.html">eqdisco.viz.plot_parity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_residuals.html">eqdisco.viz.plot_residuals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_partial_dependence.html">eqdisco.viz.plot_partial_dependence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_sensitivity.html">eqdisco.viz.plot_sensitivity</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_sobol.html">eqdisco.viz.plot_sobol</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_terms.html">eqdisco.viz.plot_terms</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_err_path.html">eqdisco.viz.plot_err_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_building_blocks.html">eqdisco.viz.plot_building_blocks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_variable_interactions.html">eqdisco.viz.plot_variable_interactions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_families.html">eqdisco.viz.plot_families</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_simulation.html">eqdisco.viz.plot_simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_phase_portrait.html">eqdisco.viz.plot_phase_portrait</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_equation.html">eqdisco.viz.plot_equation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_prediction_band.html">eqdisco.viz.plot_prediction_band</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_interaction_matrix.html">eqdisco.viz.plot_interaction_matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_posterior.html">eqdisco.viz.plot_posterior</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_benchmark.html">eqdisco.viz.plot_benchmark</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_compare_convergence.html">eqdisco.viz.plot_compare_convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_drift.html">eqdisco.viz.plot_drift</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.plot_dashboard.html">eqdisco.viz.plot_dashboard</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.BRAND.html">eqdisco.viz.BRAND</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.OKABE_ITO.html">eqdisco.viz.OKABE_ITO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.viz.PALETTE.html">eqdisco.viz.PALETTE</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../interactive.html">Interactive figures</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.interactive.pareto_figure.html">eqdisco.interactive.pareto_figure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.interactive.response_surface.html">eqdisco.interactive.response_surface</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.interactive.convergence_figure.html">eqdisco.interactive.convergence_figure</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../export.html">Export</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.sanitize_names.html">eqdisco.export.sanitize_names</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_python.html">eqdisco.export.to_python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_numpy_function.html">eqdisco.export.to_numpy_function</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_c.html">eqdisco.export.to_c</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_matlab.html">eqdisco.export.to_matlab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_julia.html">eqdisco.export.to_julia</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_excel.html">eqdisco.export.to_excel</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_latex.html">eqdisco.export.to_latex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_pmml.html">eqdisco.export.to_pmml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.export.to_code.html">eqdisco.export.to_code</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../mlops.html">MLOps</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.ModelRegistry.html">eqdisco.mlops.ModelRegistry</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.ModelCard.html">eqdisco.mlops.ModelCard</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.RunTracker.html">eqdisco.mlops.RunTracker</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.DriftMonitor.html">eqdisco.mlops.DriftMonitor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.fingerprint.html">eqdisco.mlops.fingerprint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.environment_info.html">eqdisco.mlops.environment_info</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.population_stability_index.html">eqdisco.mlops.population_stability_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.mlops.psi_critical_value.html">eqdisco.mlops.psi_critical_value</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../datasets.html">Data sets</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.Problem.html">eqdisco.datasets.Problem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.get_problem.html">eqdisco.datasets.get_problem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.list_problems.html">eqdisco.datasets.list_problems</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.load_kepler.html">eqdisco.datasets.load_kepler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.make_runaway.html">eqdisco.datasets.make_runaway</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.make_regression_problem.html">eqdisco.datasets.make_regression_problem</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.lorenz.html">eqdisco.datasets.lorenz</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.van_der_pol.html">eqdisco.datasets.van_der_pol</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.lotka_volterra.html">eqdisco.datasets.lotka_volterra</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.duffing.html">eqdisco.datasets.duffing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.pendulum.html">eqdisco.datasets.pendulum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.narendra_parthasarathy.html">eqdisco.datasets.narendra_parthasarathy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.PROBLEMS.html">eqdisco.datasets.PROBLEMS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.datasets.FEYNMAN.html">eqdisco.datasets.FEYNMAN</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../benchmarks.html">Benchmarks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.benchmarks.is_symbolic_solution.html">eqdisco.benchmarks.is_symbolic_solution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.benchmarks.run_benchmark.html">eqdisco.benchmarks.run_benchmark</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eqdisco.benchmarks.summarize.html">eqdisco.benchmarks.summarize</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="../fitness.html" class="nav-link">Losses and criteria</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">eqdisco.fitness.COMPLEXITY_KINDS</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="eqdisco-fitness-complexity-kinds">
+<h1>eqdisco.fitness.COMPLEXITY_KINDS<a class="headerlink" href="#eqdisco-fitness-complexity-kinds" title="Link to this heading">#</a></h1>
+<dl class="py data">
+<dt class="sig sig-object py" id="eqdisco.fitness.COMPLEXITY_KINDS">
+<span class="sig-prename descclassname"><span class="pre">eqdisco.fitness.</span></span><span class="sig-name descname"><span class="pre">COMPLEXITY_KINDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('size',</span> <span class="pre">'depth',</span> <span class="pre">'weighted',</span> <span class="pre">'recursive',</span> <span class="pre">'n_params',</span> <span class="pre">'n_variables')</span></span><a class="headerlink" href="#eqdisco.fitness.COMPLEXITY_KINDS" title="Link to this definition">#</a></dt>
+<dd><p>Names accepted by <a class="reference internal" href="eqdisco.fitness.complexity.html#eqdisco.fitness.complexity" title="eqdisco.fitness.complexity"><code class="xref py py-func docutils literal notranslate"><span class="pre">complexity()</span></code></a>.</p>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="eqdisco.fitness.LOSSES.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">eqdisco.fitness.LOSSES</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../optimize.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Parameter estimation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#eqdisco.fitness.COMPLEXITY_KINDS"><code class="docutils literal notranslate"><span class="pre">COMPLEXITY_KINDS</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../../_sources/api/generated/eqdisco.fitness.COMPLEXITY_KINDS.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, János Abonyi.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.1.
+  </p>
+</div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

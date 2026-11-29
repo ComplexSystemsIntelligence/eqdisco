@@ -1,0 +1,12 @@
+﻿eqdisco.mlops.psi\_critical\_value
+==================================
+
+.. currentmodule:: eqdisco.mlops
+
+.. autofunction:: psi_critical_value
+
+.. include:: eqdisco.mlops.psi_critical_value.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

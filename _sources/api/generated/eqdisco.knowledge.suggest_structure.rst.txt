@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.suggest\_structure
+====================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: suggest_structure
+
+.. include:: eqdisco.knowledge.suggest_structure.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.expr.register\_primitive
+================================
+
+.. currentmodule:: eqdisco.expr
+
+.. autofunction:: register_primitive
+
+.. include:: eqdisco.expr.register_primitive.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,120 @@
+
+
+.. _sphx_glr_auto_examples_03_gpols:
+
+Linear-in-parameters models: OLS, multi-gene GP and GP-OLS
+------------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A linear-in-parameters model y=w_0+\sum_i w_iF_i(\mathbf x) can be assessed term by term. Orthogonal least squares (Chen, Billings and Luo, 1989) orthogonalizes the regressors and assigns each term its error reduction ratio (ERR): the share of the output variance it explains beyond the terms before it. Forward selection by ERR (FROLS) builds a model term by term; the ERR values also show that a term&#x27;s contribution depends on the order of orthogonalization when regressors are correlated.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_gpols/images/thumb/sphx_glr_plot_11_ols_err_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_gpols/plot_11_ols_err`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Orthogonal least squares and the error reduction ratio</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Instead of one tree, a multi-gene individual carries several small trees, the genes F_1,\dots,F_m, and the model is their least-squares combination w_0+\sum_i w_iF_i (Searson, Leahy and Willis, 2010). Genes evolve by crossover inside genes and by exchanging whole genes between individuals. The data come from a reaction rate with an inhibition term, r=2c_Ac_B-0.5c_A^2+0.3\,c_B/(1+c_A).">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_gpols/images/thumb/sphx_glr_plot_12_mggp_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_gpols/plot_12_mggp`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Multi-gene genetic programming</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="GP-OLS (Madár, Abonyi and Szeifert, 2005) evolves linear-in-parameters models with the function set \{+,\times\}, reads every individual as a sum of terms, and lets orthogonal least squares judge them: terms whose error reduction ratio is below a threshold are removed from the individual. The search is spared from carrying useless terms and returns compact, interpretable models. eqdisco adds a backward check of the unique contribution of every term, which removes collinear terms that received a high ERR only because of their position.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_gpols/images/thumb/sphx_glr_plot_13_gpols_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_gpols/plot_13_gpols`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">GP-OLS: pruning terms by their error reduction ratio</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Orthogonal least squares tells not only which terms to prune but also which genes are weak and which are strong. ERR-guided variation uses this: the gene to be mutated or replaced is drawn with probability inversely proportional to its ERR, and the gene donated to another individual with probability proportional to it (``err_guided=True``) or uniformly (``err_guided=&quot;replace&quot;``). Does the guidance help? Ten runs of each variant on a six-term polynomial target answer the question -- an honest benchmark is part of proposing an operator.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_gpols/images/thumb/sphx_glr_plot_14_err_guided_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_gpols/plot_14_err_guided`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">ERR-guided variation: an experimental operator (new in eqdisco)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="In CooperativeOLSRegressor the population is a shared library of basis functions. Each generation, forward orthogonal least squares selects the subset that best explains the data; selected individuals earn their ERR, the others the share of the residual they could explain, so the population keeps searching for what the model still misses. The selection path gives nested models of every size, a Pareto front at no extra cost. The target mixes a periodic, a multiplicative and a rational term.">
+
+.. only:: html
+
+  .. image:: /auto_examples/03_gpols/images/thumb/sphx_glr_plot_15_cooperative_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/03_gpols/plot_15_cooperative`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Cooperative GP with OLS credit assignment (new in eqdisco)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/03_gpols/plot_11_ols_err
+   /auto_examples/03_gpols/plot_12_mggp
+   /auto_examples/03_gpols/plot_13_gpols
+   /auto_examples/03_gpols/plot_14_err_guided
+   /auto_examples/03_gpols/plot_15_cooperative
+

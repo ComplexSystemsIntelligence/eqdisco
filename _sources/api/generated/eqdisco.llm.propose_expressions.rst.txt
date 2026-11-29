@@ -1,0 +1,12 @@
+﻿eqdisco.llm.propose\_expressions
+================================
+
+.. currentmodule:: eqdisco.llm
+
+.. autofunction:: propose_expressions
+
+.. include:: eqdisco.llm.propose_expressions.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

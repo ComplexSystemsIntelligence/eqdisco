@@ -1,0 +1,33 @@
+Dynamic systems
+===============
+
+.. currentmodule:: eqdisco.dynamics
+
+.. automodule:: eqdisco.dynamics
+   :no-members:
+
+NARX models, order scan, derivatives, SINDy, symbolic ODEs.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   NARXRegressor
+   ODEModel
+   SINDy
+   SymbolicODE
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   lagged_regressors
+   narx_order_scan
+   derivative
+   simulate_ode

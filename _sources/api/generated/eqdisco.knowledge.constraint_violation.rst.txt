@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.constraint\_violation
+=======================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: constraint_violation
+
+.. include:: eqdisco.knowledge.constraint_violation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

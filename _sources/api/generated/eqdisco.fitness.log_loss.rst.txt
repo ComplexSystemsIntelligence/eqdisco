@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.log\_loss
+=========================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: log_loss
+
+.. include:: eqdisco.fitness.log_loss.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

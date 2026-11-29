@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_auto_examples_05_probabilistic:
+
+Probabilistic search: Bayesian sampling, grammars and language models
+----------------------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="How certain is a discovered law? BayesianSymbolicRegressor samples expressions by Metropolis moves with parallel tempering. The energy is half the Bayesian information criterion plus a prior that charges every operation, so that e^{-E} approximates the posterior probability of a structure -- the idea of the Bayesian machine scientist (Guimerà et al., 2020). The posterior is estimated over the visited structures from their energies. The data: twenty noisy rates of an enzyme reaction obeying Michaelis--Menten kinetics, v=V_{\max}S/(K_m+S).">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_probabilistic/images/thumb/sphx_glr_plot_19_bayesian_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_probabilistic/plot_19_bayesian`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Bayesian sampling of model structures</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="GrammarCERegressor keeps a probability table over the symbols of an expression, conditioned on the parent symbol and the argument position. Each iteration samples a batch of expressions, keeps only the best few percent -- the risk-seeking elite of deep symbolic regression (Petersen et al., 2021) -- and moves the table toward their symbol frequencies, as the cross-entropy method does. The search distribution concentrates on the useful structure. The target is Nguyen-10, 2\sin x\cos y.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_probabilistic/images/thumb/sphx_glr_plot_20_grammar_ce_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_probabilistic/plot_20_grammar_ce`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Learning a grammar of good expressions (new in eqdisco)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Large language models know many scientific laws and can propose plausible equation skeletons from a description of the variables; a numerical optimizer then fits the constants (Merler et al., 2024; Shojaee et al., 2025). eqdisco supports this through a proposer: any function that maps a prompt to text. Here the proposer is offline -- TemplateProposer answers with templates of enzyme kinetics -- so the example runs anywhere; a real model is plugged in the same way (see the last section). Proposals are parsed by a whitelist parser and are never executed.">
+
+.. only:: html
+
+  .. image:: /auto_examples/05_probabilistic/images/thumb/sphx_glr_plot_21_llm_proposals_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/05_probabilistic/plot_21_llm_proposals`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Language models as proposal generators</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/05_probabilistic/plot_19_bayesian
+   /auto_examples/05_probabilistic/plot_20_grammar_ce
+   /auto_examples/05_probabilistic/plot_21_llm_proposals
+

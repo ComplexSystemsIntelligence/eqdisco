@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_benchmark
+===========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_benchmark
+
+.. include:: eqdisco.viz.plot_benchmark.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

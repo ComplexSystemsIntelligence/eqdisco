@@ -1,0 +1,12 @@
+﻿eqdisco.models.logistic\_scaling
+================================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: logistic_scaling
+
+.. include:: eqdisco.models.logistic_scaling.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

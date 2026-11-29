@@ -1,0 +1,24 @@
+Simplification
+==============
+
+.. currentmodule:: eqdisco.simplify
+
+.. automodule:: eqdisco.simplify
+   :no-members:
+
+Rewrite rules, parameter merging, SymPy simplification, coefficient rounding.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   fold_constants
+   apply_rules
+   merge_parameters
+   simplify_sympy
+   round_coefficients
+   simplify
+   canonical_form

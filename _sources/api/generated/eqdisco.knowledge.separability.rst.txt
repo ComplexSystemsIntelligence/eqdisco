@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.separability
+==============================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: separability
+
+.. include:: eqdisco.knowledge.separability.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

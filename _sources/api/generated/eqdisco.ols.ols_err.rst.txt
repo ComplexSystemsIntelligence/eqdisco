@@ -1,0 +1,12 @@
+﻿eqdisco.ols.ols\_err
+====================
+
+.. currentmodule:: eqdisco.ols
+
+.. autofunction:: ols_err
+
+.. include:: eqdisco.ols.ols_err.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>
