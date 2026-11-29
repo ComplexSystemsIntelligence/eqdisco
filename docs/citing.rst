@@ -6,7 +6,11 @@ the original publications of the methods you use — every docstring and every
 chapter of the book lists them.
 
    J. Abonyi, *eqdisco: equation discovery, symbolic regression and genetic
-   programming in Python*, version 1.0, 2026.
+   programming in Python*, version 1.0, 2026,
+   `doi:10.5281/zenodo.24646548 <https://doi.org/10.5281/zenodo.24646548>`__.
+
+This DOI identifies version 1.0; `doi:10.5281/zenodo.24646547 <https://doi.org/10.5281/zenodo.24646547>`__ always
+resolves to the latest version.
 
 GP-OLS, the method the package grew out of, is described in
 
