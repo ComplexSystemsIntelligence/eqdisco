@@ -261,6 +261,7 @@ def build_site() -> None:
         text = href_re.sub(lambda m: rename.get(m.group(1), m.group(1)), text)
         soup = BeautifulSoup(text, "lxml")
         tidy(soup)
+        ep.fix_mathml_soup(soup)
         colab_links(soup)
         body = soup.body
         sections = []

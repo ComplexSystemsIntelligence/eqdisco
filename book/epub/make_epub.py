@@ -155,6 +155,64 @@ def figure_png(pdf: pathlib.Path) -> None:
     img.save(png, optimize=True)
 
 
+# --- MathML repair -------------------------------------------------------------
+# Recent tex4ht versions (TeX Live 2025) leave the characters of many formulas as
+# bare text inside <math>/<mrow>; MathML renders text only inside token elements,
+# so browsers and reading systems would show nothing. The text is split into
+# numbers (<mn>), identifiers (<mi>) and operators (<mo>).
+MATH_TOKENS = {"mi", "mn", "mo", "mtext", "ms", "mspace", "annotation", "annotation-xml"}
+MATH_FIXED_ARITY = {"msub", "msup", "msubsup", "mfrac", "mroot", "munder", "mover", "munderover", "mmultiscripts"}
+MATH_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)|([A-Za-z]{2,})|([A-Za-z\u0370-\u03ff\u2113\U0001d400-\U0001d7ff])|(\S)")
+
+
+def fix_mathml_soup(root) -> None:
+    """Wrap bare text inside MathML layout elements of a BeautifulSoup tree into token elements."""
+    from bs4 import NavigableString
+    for math in root.find_all("math"):
+        for node in list(math.find_all(string=True)):
+            parent = node.parent
+            if parent is None or parent.name in MATH_TOKENS or type(node) is not NavigableString:
+                continue
+            text = str(node)
+            if not text.strip():
+                continue
+            soup = math
+            while soup.parent is not None:
+                soup = soup.parent
+            tokens = []
+            for m in MATH_TOKEN_RE.finditer(text):
+                num, word, letter, other = m.groups()
+                name = "mn" if num else "mi" if (word or letter) else "mo"
+                tag = soup.new_tag(name)
+                tag.string = m.group(0)
+                tokens.append(tag)
+            if parent.name in MATH_FIXED_ARITY and len(tokens) > 1:
+                row = soup.new_tag("mrow")
+                for t in tokens:
+                    row.append(t)
+                tokens = [row]
+            for t in reversed(tokens):
+                node.insert_after(t)
+            node.extract()
+
+
+MATH_RE = re.compile(r"<math\b.*?</math>", re.S)
+
+
+def fix_mathml_text(page: str) -> str:
+    """The same repair on the XHTML text of an EPUB page, formula by formula."""
+    from bs4 import BeautifulSoup
+
+    def one(m: re.Match) -> str:
+        frag = BeautifulSoup(m.group(0), "html.parser")
+        before = str(frag)
+        fix_mathml_soup(frag)
+        after = str(frag)
+        return m.group(0) if after == before else after
+    page = MATH_RE.sub(one, page)
+    # XHTML needs the MathML namespace on every formula (also missing in recent tex4ht output)
+    return re.sub(r"<math\b(?![^>]*\bxmlns=)", "<math xmlns='http://www.w3.org/1998/Math/MathML'", page)
+
 FIG_RE = re.compile(r"<figure class='figure'>.*?</figure>", re.S)
 ID_RE = re.compile(r"<span class='id'>\s*(Figure|Table)\s*([\d.A-Z]+)", re.S)
 IMG_RE = re.compile(r"<img\b[^>]*?/>", re.S)
@@ -189,6 +247,7 @@ def tidy_and_pack(src: pathlib.Path, out: pathlib.Path) -> None:
         t = QOP_RE.sub(lambda m: m.group(1) + TEXT_RE.sub(
             lambda x: x.group(1) + (f"<mi>{x.group(2).strip()}</mi>" if x.group(2).strip() else x.group(2)),
             m.group(2)) + m.group(3), t)
+        t = fix_mathml_text(t)
         if t != s:
             page.write_text(t, encoding="utf-8")
     opf = src / "OEBPS" / "content.opf"
