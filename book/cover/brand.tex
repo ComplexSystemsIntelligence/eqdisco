@@ -17,13 +17,27 @@
 \definecolor{fcpaper}{HTML}{F4F6F8}
 \definecolor{fclight}{HTML}{9CC3E6}  % light accent on dark backgrounds
 
-% display face: Raleway (Type 1 via the raleway package)
-\providecommand{\fcdisplay}{\fontfamily{Raleway-TLF}\selectfont}
-\providecommand{\fcblack}{\fontfamily{Raleway-TLF}\fontseries{k}\selectfont}
-\providecommand{\fcbold}{\fontfamily{Raleway-TLF}\fontseries{b}\selectfont}
-\providecommand{\fcsemi}{\fontfamily{Raleway-TLF}\fontseries{sb}\selectfont}
-\providecommand{\fcmedium}{\fontfamily{Raleway-TLF}\fontseries{mb}\selectfont}
-\providecommand{\fclightface}{\fontfamily{Raleway-TLF}\fontseries{l}\selectfont}
+% display face: Raleway (Type 1 via the raleway package). Version 1.6 of the
+% package (TeX Live 2025) renamed the families (Raleway-TLF -> Raleway-LF) and
+% the series (b -> bold, k -> black, ...); the names in use are looked up here,
+% so that the same sources build with both generations of TeX Live.
+\makeatletter
+\IfFileExists{T1Raleway-LF.fd}{\def\fc@ralfam{Raleway-LF}}{\def\fc@ralfam{Raleway-TLF}}
+\sbox\z@{\fontfamily{\fc@ralfam}\selectfont x}% loads the font definitions
+\def\fc@ralseries#1#2{\ifcsname T1/\fc@ralfam/#1/n\endcsname#1\else#2\fi}
+\edef\fc@ralreg{\fc@ralseries{regular}{m}}
+\edef\fc@ralblack{\fc@ralseries{black}{k}}
+\edef\fc@ralbold{\fc@ralseries{bold}{b}}
+\edef\fc@ralsemi{\fc@ralseries{semibold}{sb}}
+\edef\fc@ralmedium{\fc@ralseries{medium}{mb}}
+\edef\fc@rallight{\fc@ralseries{light}{l}}
+\providecommand{\fcdisplay}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralreg}\selectfont}
+\providecommand{\fcblack}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralblack}\selectfont}
+\providecommand{\fcbold}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralbold}\selectfont}
+\providecommand{\fcsemi}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralsemi}\selectfont}
+\providecommand{\fcmedium}{\fontfamily{\fc@ralfam}\fontseries{\fc@ralmedium}\selectfont}
+\providecommand{\fclightface}{\fontfamily{\fc@ralfam}\fontseries{\fc@rallight}\selectfont}
+\makeatother
 
 % logo mark of eqdisco: an expression tree, the object every search method of
 % the package manipulates, in the colours of the tree figures of the book:

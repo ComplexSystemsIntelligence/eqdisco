@@ -29,6 +29,11 @@ jobs:
             biber latexmk poppler-utils dvisvgm tidy
       - run: pip install -e ".[book]"
       - run: book/build.sh
+      - name: Check that the display face is embedded
+        run: |
+          for f in book/_build/main.pdf book/cover/cover.pdf; do
+            pdffonts "$f" | grep -q Raleway || { echo "::error::Raleway is missing from $f"; exit 1; }
+          done
       - name: Show the LaTeX errors
         if: failure()
         run: grep -n -A8 '^!' book/_build/main.log | head -80 || tail -80 book/_build/main.log
