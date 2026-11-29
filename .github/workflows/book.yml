@@ -33,6 +33,10 @@ jobs:
         run: |
           for f in book/_build/main.pdf book/cover/cover.pdf; do
             pdffonts "$f" | grep -q Raleway || { echo "::error::Raleway is missing from $f"; exit 1; }
+            # an unnamed Type 3 font is a bitmap stand-in for a font that was not found
+            if pdffonts "$f" | grep -qE '^F[0-9]+ +Type 3'; then
+              echo "::error::$f contains bitmap fallback fonts"; pdffonts "$f" | grep -E '^F[0-9]+ +Type 3'; exit 1
+            fi
           done
       - name: Show the LaTeX errors
         if: failure()
