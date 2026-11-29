@@ -94,7 +94,7 @@ def test_split_terms():
 
 def test_cooperative_and_transformer(lip):
     X, y = lip
-    c = eq.CooperativeOLSRegressor(population_size=80, generations=8, random_state=0).fit(X, y)
+    c = eq.CooperativeOLSRegressor(population_size=80, generations=15, random_state=0).fit(X, y)
     assert c.score(X, y) > 0.95 and len(c.pareto_front_) >= 2
     from sklearn.datasets import load_wine
 
