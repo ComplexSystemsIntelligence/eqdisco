@@ -1,0 +1,53 @@
+{
+  "title": "eqdisco: equation discovery, symbolic regression and genetic programming in Python",
+  "upload_type": "software",
+  "description": "<p>eqdisco is a Python package for discovering equations from data. It is the successor of the GP-OLS MATLAB toolbox (Madár, Abonyi and Szeifert, Industrial &amp; Engineering Chemistry Research 2005), in which genetic programming proposes the structure of a linear-in-parameters model and orthogonal least squares prunes the terms that do not contribute. Around this method the package collects the families of symbolic regression that have proved themselves in the literature and adds several new ones: tree-based genetic programming with lexicase, NSGA-II and age-fitness Pareto selection, linear scaling, Levenberg–Marquardt constant tuning, islands and library learning; multi-gene GP, GP-OLS, ERR-guided variation and cooperative OLS–GP; sparse regression, fast function extraction and exhaustive search; the Bayesian machine scientist, grammar cross-entropy search and language-model proposers; NARX identification, SINDy and symbolic ODEs; critical-equation classifiers and goal-oriented projections; physical units, shape constraints and symmetry tests; simplification, validation, uncertainty and sensitivity analysis, building blocks, variable interaction networks and model families; and export to Python, C, MATLAB, Julia, Excel, LaTeX and PMML with a model registry, model cards, run tracking and drift monitoring.</p><p>The archive contains the source code, the tests, the 41 gallery examples, the Sphinx documentation and the LaTeX source of the companion book <em>Discovering Equations from Data with Python: Symbolic regression, genetic programming and the eqdisco toolbox</em>.</p>",
+  "notes": "Code: MIT License. Book (book/ directory): CC BY 4.0. Documentation: https://complexsystemsintelligence.github.io/eqdisco. Supported by the National Research, Development and Innovation Office of Hungary (NKFIH) through the OTKA K 143482 project.",
+  "creators": [
+    {
+      "name": "Abonyi, János",
+      "affiliation": "University of Pannonia, Veszprém, Hungary",
+      "orcid": "0000-0001-8593-1493"
+    }
+  ],
+  "language": "eng",
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "symbolic regression",
+    "genetic programming",
+    "equation discovery",
+    "orthogonal least squares",
+    "GP-OLS",
+    "system identification",
+    "SINDy",
+    "interpretable machine learning",
+    "MLOps",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://complexsystemsintelligence.github.io/eqdisco",
+      "relation": "isDocumentedBy"
+    },
+    {
+      "identifier": "https://github.com/ComplexSystemsIntelligence/eqdisco",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "10.1021/ie049626e",
+      "relation": "isDerivedFrom",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.compchemeng.2019.106582",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1016/j.ces.2021.116769",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
+}

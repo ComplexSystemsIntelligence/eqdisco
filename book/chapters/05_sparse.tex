@@ -1,0 +1,131 @@
+\chapter{Sparse regression and deterministic search}\label{ch:sparse}
+\begin{roadmap}
+If the unknown law is a short combination of terms from a known list, the search for an equation becomes a regression problem with a sparsity requirement. This chapter presents the libraries of candidate terms and four ways to select a few of them: sequentially thresholded least squares, the Lasso, forward orthogonal least squares and best-subset search. It then describes fast function extraction, which generates thousands of nonlinear bases and follows a regularization path, and exhaustive search, which enumerates every expression up to a given size and ranks them by their description length. All three are deterministic: the same data give the same answer, which genetic programming cannot promise.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:sparse:problem}
+
+Genetic programming searches the space of expressions without assuming anything about the form of the answer. Often a weaker but useful assumption is possible: the law is a linear combination of a few terms taken from a large, known list. In chemical kinetics the list contains products of concentrations; in mechanics, polynomials of positions and velocities and trigonometric functions of angles; in empirical correlations, powers and logarithms of dimensionless groups. Once the list, the \emph{library}, is fixed, the search is replaced by a regression with a sparsity requirement: among the $M$ candidate terms, find the few whose combination explains the data (\cref{fig:sparse:idea}). The problem is still combinatorial, but it has excellent heuristics, and their results are reproducible.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+  % y
+  \draw[fcgreen!70!black, thick, fill=fcgreen!8] (0,0) rectangle (0.5,3.0);
+  \node at (0.25,1.5) {$\yv$};
+  \node at (0.95,1.5) {$\approx$};
+  % library
+  \foreach \j/\lab in {0/$1$,1/$x_0$,2/$x_1$,3/$x_2$,4/$x_0^2$,5/$x_0x_1$,6/$x_0x_2$,7/$\cdots$,8/$x_0^2x_1$,9/$x_2^3$} {
+    \draw[fcbrand, thick, fill=fcbrand!7] (1.4+\j*0.5,0) rectangle (1.4+\j*0.5+0.42,3.0);
+    \node[rotate=90, font=\scriptsize] at (1.61+\j*0.5,1.5) {\lab};
+  }
+  \node[note] at (3.9,-0.35) {library $\Thm(\Xm)$, $M$ candidate terms};
+  % xi
+  \foreach \j/\v in {0/0,1/0,2/0,3/1,4/0,5/0,6/1,7/0,8/1,9/0} {
+    \pgfmathsetmacro{\c}{\v>0 ? 1 : 0}
+    \ifnum\v=1 \fill[fcverm] (7.0,2.85-\j*0.3) rectangle (7.4,2.6-\j*0.3); \else \draw[fcgray!60] (7.0,2.85-\j*0.3) rectangle (7.4,2.6-\j*0.3); \fi
+  }
+  \node[note] at (7.2,-0.35) {sparse $\boldsymbol\xi$};
+  \node at (6.65,1.5) {$\cdot$};
+  \node[note, text width=38mm, anchor=west] at (7.9,1.5) {only three coefficients are nonzero: $\hat y=\xi_3x_2+\xi_6x_0x_2+\xi_8x_0^2x_1$};
+\end{tikzpicture}
+\caption[Sparse regression over a library of candidate terms.]{Sparse regression over a library of candidate terms. Every column of $\Thm(\Xm)$ is one term evaluated on the data; a sparse coefficient vector $\boldsymbol\xi$ selects the few that form the equation.}
+\label{fig:sparse:idea}
+\end{figure}
+
+The price of the library is that a term outside it cannot be found, and a library that is too large makes the selection ambiguous. The second half of the chapter goes in the opposite direction: exhaustive search makes no library assumption at all but restricts the size of the equations, and enumerates the whole space below that size.
+
+\section{Theory}\label{sec:sparse:theory}
+
+\subsection{Libraries}\label{sec:sparse:libraries}
+
+A library $\Thm(\Xm)=[\theta_1(\Xm),\dots,\theta_M(\Xm)]$ holds candidate terms evaluated on the data. \code{eqdisco} builds three kinds: all monomials of the inputs up to a given degree (with $n=3$ and degree 3 there are 19 terms besides the constant), unary functions of the inputs (sines, cosines, exponentials, logarithms) optionally multiplied by the monomials, and hinge functions $\max(0,x_j-\kappa)$ and $\max(0,\kappa-x_j)$ at quantile knots $\kappa$, the building blocks of multivariate adaptive regression splines \cite{friedman:1991:mars}. Every term is an \code{Expression}, so the selected model is an ordinary \code{Equation} that can be analyzed and exported like any other.
+
+\subsection{Selecting terms}\label{sec:sparse:selection}
+
+The model is $\yv=\xi_0+\Thm\boldsymbol\xi+\ev$ with a sparse $\boldsymbol\xi$. Four selection methods are available.
+
+\paragraph{Sequentially thresholded least squares (STLSQ).} Brunton, Proctor and Kutz \cite{brunton:2016:sindy} estimate $\boldsymbol\xi$ by least squares, set the coefficients below a threshold $\lambda$ to zero, refit on the remaining terms, and repeat until the support no longer changes. With normalized columns the threshold is relative to the scale of each term. STLSQ is simple and fast, and on well-conditioned libraries it recovers the true support reliably; its weakness is the threshold, which must lie between the smallest true coefficient and the largest spurious one.
+
+\paragraph{The Lasso.} The $\ell_1$-penalized least squares problem $\min\norm{\yv-\xi_0-\Thm\boldsymbol\xi}^2/(2N)+\alpha\norm{\boldsymbol\xi}_1$ \cite{tibshirani:1996:lasso} sets coefficients exactly to zero; the penalty $\alpha$ is chosen by cross-validation along the regularization path computed by coordinate descent \cite{friedman:2010:glmnet}. The Lasso shrinks the surviving coefficients and, with correlated terms, tends to keep several of them with small weights.
+
+\paragraph{Forward orthogonal least squares.} FROLS (\cref{alg:frols}) adds the term with the largest error reduction ratio until an information criterion stops improving.
+
+\paragraph{Best subset.} For small libraries and few terms, every subset of up to $k$ terms is fitted and the one with the lowest information criterion is kept. The search is exact but grows as $\binom{M}{k}$; Bertsimas, King and Mazumder \cite{bertsimas:2016:subset} solve larger instances by mixed-integer optimization.
+
+\begin{algobox}{Sequentially thresholded least squares (STLSQ)}{stlsq}
+\begin{enumerate}
+  \item Scale the columns of $\Thm$ to unit standard deviation; compute the least-squares $\boldsymbol\xi$ (with an optional ridge term).
+  \item Repeat: set $\xi_i=0$ for every $\abs{\xi_i}<\lambda$; refit the remaining coefficients by least squares on their columns; until the support does not change or no term is left.
+  \item Undo the scaling; compute the intercept from the means; optionally keep the $k$ largest terms only (\code{max\_terms}).
+\end{enumerate}
+\end{algobox}
+\index{STLSQ}\index{sparse regression}\index{SparseRegressor@\code{SparseRegressor}}
+
+\subsection{Fast function extraction}\label{sec:sparse:ffx}
+
+McConaghy's FFX \cite{mcconaghy:2011:ffx} takes the library idea to its limit and drops evolution altogether. It generates univariate bases ($x_j$, $x_j^2$, $\sqrt{\abs{x_j}}$, $\abs{x_j}$, $\ln\abs{x_j}$ and hinge functions at quantile knots) and, optionally, all pairwise products of them, and follows the regularization path of the elastic net with a mostly-$\ell_1$ penalty (\code{l1\_ratio}$=0.95$). Every point of the path selects a different set of bases; \code{eqdisco} refits each support by least squares and keeps the models that are non-dominated in the number of bases and the error, which gives a Pareto front in a fraction of a second. The front is selected from by the rules of \cref{sec:gp:selection}. FFX is deterministic and fast; its models are sums of many simple bases, accurate but less compact than evolved equations.
+
+\subsection{Exhaustive search}\label{sec:sparse:exhaustive}
+
+For small equations the whole space can be searched. \code{ExhaustiveRegressor} enumerates every canonical expression up to a maximum size (\cref{sec:expr:space}): commutative arguments are ordered, subtrees without variables are merged into a single parameter, at most \code{max\_params} parameters are allowed, and nestings that are rarely meaningful (an exponential inside an exponential, a logarithm of a logarithm) are pruned. The parameters of every candidate are fitted by Levenberg--Marquardt, candidates that compute the same values on the data as an earlier, not larger one are removed, and the rest are ranked by a criterion. Bartlett, Desmond and Ferreira \cite{bartlett:2024:esr} showed with their exhaustive symbolic regression that the ranking criterion matters as much as the search, and proposed the minimum description length: the number of nats needed to transmit the data given the model plus the number needed to transmit the model. \code{eqdisco} uses the simplified two-part code of \cref{sec:expr:losses}, which charges the structure by $\size{f}\ln n_s$ and each parameter by $\tfrac12\ln N$; the BIC and the AIC can be chosen instead. Kammerer et al.\ \cite{kammerer:2020:exhaustive} reduce the search space further by a grammar and deduplicate structures by semantic hashing. The number of candidates grows exponentially with the maximum size, so exhaustive search is practical up to about seven nodes with a few variables, where it gives a guarantee that no other method gives: no equation of that size was missed.
+
+\begin{algobox}{Exhaustive search with description length}{exhaustive}
+\begin{enumerate}
+  \item Enumerate the canonical expressions over $\Fs$ and the inputs up to size $s_{\max}$ and at most $p_{\max}$ parameters, pruning implausible nestings.
+  \item For each candidate: fit its parameters by Levenberg--Marquardt (optionally from several starts); discard it if its predictions are not finite or coincide with those of an earlier candidate that is not larger.
+  \item Compute the description length $-\ln\hat L+\size{f}\ln n_s+\tfrac p2\ln N$ (or the BIC, AIC) of every surviving candidate.
+  \item Return the table ranked by the criterion, the best equation, and the Pareto front of error and size.
+\end{enumerate}
+\end{algobox}
+\index{exhaustive search}\index{minimum description length}\index{ExhaustiveRegressor@\code{ExhaustiveRegressor}}
+
+\begin{summarybox}{Sparse and deterministic search}
+\begin{itemize}
+  \item A library of candidate terms turns the search into sparse regression; terms outside the library cannot be found.
+  \item STLSQ (\cref{alg:stlsq}) thresholds and refits; the Lasso penalizes the $\ell_1$ norm; FROLS adds terms by error reduction ratio; best subset is exact for small problems.
+  \item FFX follows the elastic-net path over thousands of univariate and pairwise bases and returns a front in a fraction of a second.
+  \item Exhaustive search (\cref{alg:exhaustive}) enumerates all canonical expressions up to a size, removes duplicates and ranks by description length; it guarantees that no small equation was missed.
+  \item All are deterministic: the same data give the same equation.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:sparse:api}
+
+\begin{apibox}{SparseRegressor(library=None, degree=2, functions=(), method="stlsq", threshold=0.05, max\_terms=None, criterion="bic", ...)}
+\begin{description}
+  \item[\code{library}] a list of \code{Expression} terms; if \code{None}, monomials up to \code{degree} and the unary \code{functions} of the inputs (\code{interactions} adds their products with the monomials).
+  \item[\code{method}] \code{"stlsq"}, \code{"lasso"}, \code{"frols"} or \code{"best\_subset"}; \code{threshold} and \code{ridge} for STLSQ, \code{criterion} and \code{err\_tol} for FROLS and best subset.
+  \item[Results] \code{equation\_}, \code{terms\_}, \code{coef\_}, \code{support\_}.
+  \item[Related] \code{FFXRegressor(interactions, n\_knots, operators, l1\_ratio, max\_bases, model\_selection)}; \code{ExhaustiveRegressor(functions, max\_size, max\_params, criterion="mdl", restarts)} with \code{results\_}, \code{n\_candidates\_}; \code{models.polynomial\_library}, \code{function\_library}, \code{hinge\_library}, \code{library\_matrix}, \code{stlsq}; \code{models.enumerate\_expressions}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:sparse:examples}
+
+\paragraph{Four ways to select terms.} A polynomial heat-release model, $y=1.5\,T^2p-0.8\,c+0.6\,Tc$ with 2\% noise, is regressed on all 19 monomials of $T$, $p$ and $c$ up to degree 3:
+
+\pysnippet{examples/04_sparse/plot_16_sparse_library.py}{sparse}
+
+STLSQ, FROLS and best subset return the same three terms with coefficients $1.501$, $-0.799$ and $0.602$ and $R^2=0.99898$ (\cref{fig:sparse:coef}). The cross-validated Lasso reaches a marginally higher training $R^2$ of 0.99904 with twelve terms, nine of them with coefficients below 0.012: the $\ell_1$ penalty that is optimal for prediction keeps small spurious terms, which is why the sparse identification literature prefers thresholding or forward selection. The parameter study shows how the threshold of STLSQ interacts with the noise. At 2\% noise, thresholds of 0.001, 0.007, 0.043 and 0.285 keep 16, 5, 3 and 3 terms; at 10\% noise, 19, 14, 3 and 3; at 30\% noise, 18, 16, 6 and 3. The larger the noise, the larger the threshold needed to separate the true terms from the spurious ones.
+
+\exfig{04_sparse/plot_16_sparse_library_1}[Coefficients selected by four sparse regression methods.]{Coefficients of the 19 monomials selected by STLSQ, the Lasso, FROLS and best-subset search for a three-term polynomial target. The Lasso keeps nine additional terms with tiny coefficients.}{sparse:coef}
+
+\paragraph{Fast function extraction.} Vladislavleva-1, a Gaussian bump divided by a quadratic in two variables, is a hard target for a sum of bases:
+
+\pysnippet{examples/04_sparse/plot_17_ffx.py}{ffx}
+
+FFX generates 36 candidate bases and returns a front of 14 models in a fraction of a second. The selected model uses 14 bases (a logarithm, eight hinge functions and five products) and reaches a test error of $1-R^2=0.034$ (\cref{fig:sparse:ffx}); it is accurate but not a closed-form law. The parameter study switches the two kinds of bases on and off: univariate bases alone give a best test error of 0.160, adding hinges 0.138, adding pairwise interactions 0.035, and both 0.034. The interactions matter because the target couples the two variables.
+
+\exfig{04_sparse/plot_17_ffx_1}[The FFX front on Vladislavleva-1.]{The FFX front on Vladislavleva-1. Left: training and test error against the number of bases. Right: test predictions of the selected model.}{sparse:ffx}
+
+\paragraph{Exhaustive search.} The energy of a spring, $E=\tfrac12kx^2$ (Feynman I.14.4), is sampled at 100 points with 1\% noise, and every canonical expression of up to six nodes with at most two parameters over $\{+,-,\times,\div,x^2\}$ is enumerated:
+
+\pysnippet{examples/04_sparse/plot_18_exhaustive.py}{exhaustive}
+
+There are 2\,461 candidates, which compute 913 distinct functions on the data. The description length ranks $0.5005\,x^2k$ first, by more than 300 nats ahead of the next candidate, $(x-1.219)^2k$ (\cref{fig:sparse:exhaustive}): the law is found, and the margin says that nothing of this size competes. The cost of the guarantee grows quickly: with a maximum size of 3, 4, 5 and 6 nodes there are 29, 89, 591 and 2\,461 candidates, enumerated and fitted in 0.03, 0.06, 0.49 and 2.2 seconds.
+
+\exfig{04_sparse/plot_18_exhaustive_1}[Exhaustive search for the energy of a spring.]{Exhaustive search for the energy of a spring. Left: description length of all distinct candidates by size; the best is circled. Right: the ten best candidates, with the description length above the best on a logarithmic scale.}{sparse:exhaustive}
+
+\section{Further reading}\label{sec:sparse:further}
+
+Brunton, Proctor and Kutz \cite{brunton:2016:sindy} introduced sparse identification of nonlinear dynamics with STLSQ; PySINDy \cite{kaptanoglu:2022:pysindy} implements many of its variants. Tibshirani \cite{tibshirani:1996:lasso} introduced the Lasso and Friedman, Hastie and Tibshirani \cite{friedman:2010:glmnet} the coordinate-descent path; Hastie, Tibshirani and Friedman \cite{hastie:2009:esl} cover subset selection, shrinkage and splines. McConaghy \cite{mcconaghy:2011:ffx} describes FFX. Bartlett, Desmond and Ferreira \cite{bartlett:2024:esr} and Kammerer et al.\ \cite{kammerer:2020:exhaustive} develop exhaustive symbolic regression with description-length ranking and grammar-based enumeration.

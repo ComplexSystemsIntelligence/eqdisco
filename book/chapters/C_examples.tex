@@ -1,0 +1,136 @@
+\chapter{The example gallery}\label{app:examples}
+\begin{roadmap}
+Every method of the toolbox has at least one runnable example script. The scripts generate or load their own data, explain the method in their comments, and end with a study of the main parameters. The same scripts produce the gallery of the online documentation, the Jupyter notebooks, and every computed figure and code listing of this book. The tables below list them by folder of \code{examples/}, with the first figure of the book that each script produced.
+\end{roadmap}
+
+\section[First steps: expressions]{First steps: expressions, search spaces, scaling}
+Folder \code{examples/01\_basics/}. The methods are described in \cref{ch:expr}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_01\_expressions.py} & Expressions: trees, evaluation, derivatives and bounds & \ref{fig:expr:views} \\[2pt]
+\code{plot\_02\_kepler.py} & A first search: Kepler's third law from the planets & \ref{fig:intro:kepler} \\[2pt]
+\code{plot\_03\_search\_space.py} & The size of the search space and the meaning of complexity & \ref{fig:expr:space} \\[2pt]
+\code{plot\_04\_linear\_scaling.py} & Linear scaling: let regression handle offset and scale & \ref{fig:expr:scaling} \\[2pt]
+\end{longtable}}
+
+\section[Genetic programming]{Genetic programming}
+Folder \code{examples/02\_gp/}. The methods are described in \cref{ch:gp}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_05\_selection\_schemes.py} & Five selection schemes on one problem & \ref{fig:gp:selection} \\[2pt]
+\code{plot\_06\_bloat\_control.py} & Bloat and its control & \ref{fig:gp:bloat} \\[2pt]
+\code{plot\_07\_parameter\_optimization.py} & Parameter optimization inside the search & \ref{fig:gp:lm} \\[2pt]
+\code{plot\_08\_pareto\_selection.py} & The Pareto front and the choice of one model & \ref{fig:gp:pareto} \\[2pt]
+\code{plot\_09\_diversity.py} & Diversity: semantic crossover and islands & \ref{fig:gp:diversity} \\[2pt]
+\code{plot\_10\_library\_learning.py} & Library learning: reusing building blocks (new in eqdisco) & \ref{fig:gp:library} \\[2pt]
+\end{longtable}}
+
+\section[Linear-in-parameters models]{Linear-in-parameters models, OLS and GP-OLS}
+Folder \code{examples/03\_gpols/}. The methods are described in \cref{ch:gpols}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_11\_ols\_err.py} & Orthogonal least squares and the error reduction ratio & \ref{fig:gpols:err} \\[2pt]
+\code{plot\_12\_mggp.py} & Multi-gene genetic programming & \ref{fig:gpols:mggp} \\[2pt]
+\code{plot\_13\_gpols.py} & GP-OLS: pruning terms by their error reduction ratio & \ref{fig:gpols:gpols} \\[2pt]
+\code{plot\_14\_err\_guided.py} & ERR-guided variation: an experimental operator (new in eqdisco) & \ref{fig:gpols:guided} \\[2pt]
+\code{plot\_15\_cooperative.py} & Cooperative GP with OLS credit assignment (new in eqdisco) & \ref{fig:gpols:coop} \\[2pt]
+\end{longtable}}
+
+\section[Sparse regression]{Sparse regression and deterministic search}
+Folder \code{examples/04\_sparse/}. The methods are described in \cref{ch:sparse}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_16\_sparse\_library.py} & Sparse regression over a library of terms & \ref{fig:sparse:coef} \\[2pt]
+\code{plot\_17\_ffx.py} & Fast Function Extraction (FFX) & \ref{fig:sparse:ffx} \\[2pt]
+\code{plot\_18\_exhaustive.py} & Exhaustive search with a description length & \ref{fig:sparse:exhaustive} \\[2pt]
+\end{longtable}}
+
+\section[Probabilistic and language-guided search]{Probabilistic and language-guided search}
+Folder \code{examples/05\_probabilistic/}. The methods are described in \cref{ch:prob}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_19\_bayesian.py} & Bayesian sampling of model structures & \ref{fig:prob:bms} \\[2pt]
+\code{plot\_20\_grammar\_ce.py} & Learning a grammar of good expressions (new in eqdisco) & \ref{fig:prob:gce} \\[2pt]
+\code{plot\_21\_llm\_proposals.py} & Language models as proposal generators & \ref{fig:prob:llm} \\[2pt]
+\end{longtable}}
+
+\section[Dynamic systems]{Dynamic systems}
+Folder \code{examples/06\_dynamics/}. The methods are described in \cref{ch:dyn}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_22\_narx\_gpols.py} & Nonlinear input--output identification with GP-OLS & \ref{fig:dyn:narx} \\[2pt]
+\code{plot\_23\_order\_selection.py} & Model order selection for NARX models & \ref{fig:dyn:order} \\[2pt]
+\code{plot\_24\_sindy\_lorenz.py} & Sparse identification of the Lorenz system & \ref{fig:dyn:lorenz} \\[2pt]
+\code{plot\_25\_symbolic\_ode.py} & Differential equations by genetic programming & \ref{fig:dyn:ode} \\[2pt]
+\end{longtable}}
+
+\section[Beyond regression: classifiers]{Beyond regression: classifiers and projections}
+Folder \code{examples/07\_beyond/}. The methods are described in \cref{ch:beyond}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_26\_runaway\_classifier.py} & A critical equation for reactor runaway & \ref{fig:beyond:runaway} \\[2pt]
+\code{plot\_27\_goal\_oriented\_projection.py} & Goal-oriented projection with symbolic features & \ref{fig:beyond:wine} \\[2pt]
+\code{plot\_28\_soft\_sensor\_projection.py} & Symbolic features for a soft sensor & \ref{fig:beyond:soft} \\[2pt]
+\end{longtable}}
+
+\section[Domain knowledge]{Domain knowledge}
+Folder \code{examples/08\_knowledge/}. The methods are described in \cref{ch:knowledge}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_29\_units.py} & Physical units: dimensional consistency and Buckingham groups & \ref{fig:knowledge:units} \\[2pt]
+\code{plot\_30\_shape\_constraints.py} & Shape constraints for safe extrapolation & \ref{fig:knowledge:shape} \\[2pt]
+\code{plot\_31\_symmetry.py} & Separability and symmetries detected from data & \ref{fig:knowledge:symmetry} \\[2pt]
+\end{longtable}}
+
+\section[Analysis of discovered models]{Analysis of discovered models}
+Folder \code{examples/09\_analysis/}. The methods are described in \cref{ch:analysis}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_32\_simplification.py} & Simplification of evolved models & \ref{fig:analysis:simplify} \\[2pt]
+\code{plot\_33\_validation\_uncertainty.py} & Validation and uncertainty of a discovered law & \ref{fig:analysis:uncertainty} \\[2pt]
+\code{plot\_34\_sensitivity.py} & Sensitivity analysis of a discovered model & \ref{fig:analysis:sensitivity} \\[2pt]
+\code{plot\_35\_building\_blocks.py} & Building blocks and variable interactions & \ref{fig:analysis:blocks} \\[2pt]
+\code{plot\_36\_model\_families.py} & Model families: how many different models do the data support? (new in eqdisco) & \ref{fig:analysis:families} \\[2pt]
+\code{plot\_37\_ensemble.py} & Bootstrap ensembles: model uncertainty and stable structure & \ref{fig:analysis:ensemble} \\[2pt]
+\end{longtable}}
+
+\section[From discovery to deployment]{From discovery to deployment}
+Folder \code{examples/10\_mlops/}. The methods are described in \cref{ch:mlops}.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedleft\arraybackslash}p{0.09\textwidth}@{}}
+\toprule Script & Topic & Figure \\\midrule\endfirsthead
+\toprule Script & Topic & Figure \\\midrule\endhead
+\bottomrule\endfoot
+\code{plot\_38\_export.py} & Exporting equations to code, spreadsheets and PMML & \ref{fig:mlops:export} \\[2pt]
+\code{plot\_39\_registry\_monitoring.py} & Registry, model card and drift monitoring & \ref{fig:mlops:monitor} \\[2pt]
+\code{plot\_40\_benchmark.py} & A small benchmark of methods & \ref{fig:mlops:bench} \\[2pt]
+\code{plot\_41\_dashboard.py} & A one-page report of a search & \ref{fig:mlops:dashboard} \\[2pt]
+\end{longtable}}
+

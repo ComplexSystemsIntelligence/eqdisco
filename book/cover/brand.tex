@@ -1,0 +1,45 @@
+% ---------------------------------------------------------------------------
+% eqdisco visual identity (the house style of the group's toolboxes): colors, display font and the logo mark.
+% Shared by the book (preamble.tex), the cover, the banner and the software
+% documentation. Colors: Pannon blue for structure, the Okabe--Ito triple
+% (blue, vermilion, bluish green) of the logo and of every data figure.
+% ---------------------------------------------------------------------------
+\definecolor{fcnavy}{HTML}{14304A}   % cover and dark backgrounds
+\definecolor{fcbrand}{HTML}{285780}  % headings, rules, links
+\definecolor{fcink}{HTML}{1F2A36}    % running text in headings
+\definecolor{fcblue}{HTML}{0072B2}
+\definecolor{fcverm}{HTML}{D55E00}
+\definecolor{fcgreen}{HTML}{009E73}
+\definecolor{fcpurple}{HTML}{CC79A7}
+\definecolor{fcorange}{HTML}{E69F00}
+\definecolor{fcsky}{HTML}{56B4E9}
+\definecolor{fcgray}{HTML}{6B7785}
+\definecolor{fcpaper}{HTML}{F4F6F8}
+\definecolor{fclight}{HTML}{9CC3E6}  % light accent on dark backgrounds
+
+% display face: Raleway (Type 1 via the raleway package)
+\providecommand{\fcdisplay}{\fontfamily{Raleway-TLF}\selectfont}
+\providecommand{\fcblack}{\fontfamily{Raleway-TLF}\fontseries{k}\selectfont}
+\providecommand{\fcbold}{\fontfamily{Raleway-TLF}\fontseries{b}\selectfont}
+\providecommand{\fcsemi}{\fontfamily{Raleway-TLF}\fontseries{sb}\selectfont}
+\providecommand{\fcmedium}{\fontfamily{Raleway-TLF}\fontseries{mb}\selectfont}
+\providecommand{\fclightface}{\fontfamily{Raleway-TLF}\fontseries{l}\selectfont}
+
+% logo mark of eqdisco: an expression tree, the object every search method of
+% the package manipulates, in the colours of the tree figures of the book:
+% operators blue, variables bluish green, the constant orange; edge widths shrink with depth.
+% \fclogo[<scale>]; unit = 1cm at scale 1.
+\newcommand{\fclogo}[1][1]{\fclogoink[#1]{fcgray}}
+\newcommand{\fclogoinv}[1][1]{\fclogoink[#1]{fclight}}
+\newcommand{\fclogoink}[2][1]{%
+  \begin{tikzpicture}[scale=#1, every node/.style={transform shape}]
+    \coordinate (r) at (0,0.78); \coordinate (a) at (-1.1,-0.02); \coordinate (b) at (1.1,-0.02);
+    \coordinate (c) at (-1.8,-0.82); \coordinate (d) at (-0.4,-0.82); \coordinate (e) at (1.8,-0.82);
+    \draw[#2, line width=3.0pt, line cap=round] (r) -- (a);
+    \draw[#2, line width=3.0pt, line cap=round] (r) -- (b);
+    \draw[#2, line width=1.8pt, line cap=round] (a) -- (c);
+    \draw[#2, line width=1.8pt, line cap=round] (a) -- (d);
+    \draw[#2, line width=1.8pt, line cap=round] (b) -- (e);
+    \fill[fcblue] (r) circle (0.38); \fill[fcsky] (a) circle (0.31); \fill[fcsky] (b) circle (0.29);
+    \fill[fcgreen] (c) circle (0.24); \fill[fcorange] (d) circle (0.24); \fill[fcgreen] (e) circle (0.24);
+  \end{tikzpicture}}

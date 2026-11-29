@@ -1,0 +1,110 @@
+\chapter{Domain knowledge}\label{ch:knowledge}
+\begin{roadmap}
+Data alone rarely determine an equation, especially when they are few, noisy and cover a narrow range of the inputs. Physical knowledge narrows the search. This chapter shows three kinds of knowledge that \code{eqdisco} can use: physical units, which forbid adding quantities of different dimensions and reduce the variables to dimensionless groups; shape constraints, which require a model to be monotone, convex or bounded where it will be used, beyond the range of the data; and symmetries and separability, which are detected from the data before the search and suggest the form of the law.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:knowledge:problem}
+
+A heat-transfer coefficient measured at fifteen flow rates between 0.5 and 3 can be fitted by many equations; most of them do something absurd at a flow rate of 8, where the model will be used. A formula for the focal length of a lens that adds a distance to a refractive index may fit the data, but it is wrong. An equation for the center of mass of two bodies that does not depend on the ratio of their masses alone contradicts a symmetry of the problem. In each case the analyst knows something that the data do not show, and a search that ignores it wastes effort on equations that will be rejected anyway.
+
+\code{eqdisco} lets knowledge enter in three ways (\cref{fig:knowledge:idea}). \emph{Units} are attached to the variables and the target; inconsistent candidates are penalized during the search, and the Buckingham $\Pi$ theorem reduces the inputs to dimensionless groups before it. \emph{Shape constraints} state monotonicity, convexity or bounds on a domain that may extend beyond the data; candidates that violate them are penalized. \emph{Symmetry tests} probe a smooth surrogate of the data for separability and invariances and suggest a simpler problem to search.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm, >={Latex[length=2mm]}, every node/.style={font=\footnotesize}]
+  \node[data, text width=26mm] (k1) {units of variables\\ and target};
+  \node[data, below=of k1, text width=26mm] (k2) {monotone, convex,\\ bounded on a domain};
+  \node[data, below=of k2, text width=26mm] (k3) {data: surrogate\\ and its symmetries};
+  \node[block, right=10mm of k1, text width=30mm] (u1) {Buckingham $\Pi$ groups;\\ unit-violation penalty};
+  \node[block, right=10mm of k2, text width=30mm] (s1) {constraint violation by\\ sampling or intervals};
+  \node[block, right=10mm of k3, text width=30mm] (y1) {separability, $x_i-x_j$,\\ $x_i/x_j$: simpler problem};
+  \node[result, right=10mm of s1, text width=24mm] (gp) {search with\\ penalized loss};
+  \draw[arrow] (k1) -- (u1); \draw[arrow] (k2) -- (s1); \draw[arrow] (k3) -- (y1);
+  \draw[arrow] (u1.east) -- (gp.west); \draw[arrow] (s1) -- (gp); \draw[arrow] (y1.east) -- (gp.west);
+\end{tikzpicture}
+\caption[Three ways of bringing domain knowledge into the search.]{Three ways of bringing domain knowledge into the search. Units and shape constraints become penalties of the loss, symmetries detected on a surrogate model reduce the problem before the search.}
+\label{fig:knowledge:idea}
+\end{figure}
+
+\section{Theory}\label{sec:knowledge:theory}
+
+\subsection{Physical units}\label{sec:knowledge:units}
+
+Every SI unit is a vector of exponents of the seven base dimensions; a unit string such as \code{"kg*m/s\^{}2"} is parsed into such a vector. Units propagate through an expression bottom-up: multiplication and division add and subtract the vectors, integer powers scale them, the square root halves them. Addition and subtraction require equal units; transcendental functions (exponential, logarithm, trigonometric functions) require a dimensionless argument and return a dimensionless value. Keijzer and Babovic \cite{keijzer:1999:dimension} proposed to make genetic programming dimensionally aware in this way. \code{eqdisco} counts the violations of an expression (incompatible sums, dimensional arguments of transcendental functions, an output unit that differs from the unit of the target) and adds a penalty proportional to their number, scaled by the variance of the target and \code{constraint\_weight}. Fitted constants may carry any unit, as the gravitational constant or the Boltzmann constant do, so a constant never causes a violation by itself.
+
+The \emph{Buckingham $\Pi$ theorem} \cite{buckingham:1914} states that a physically meaningful relation between $n$ quantities whose units span $r$ independent dimensions can be written as a relation between $n-r$ dimensionless products of them. The exponents of these products form a basis of the null space of the $r\times n$ dimension matrix; \code{eqdisco} computes a basis with small integer or half-integer exponents. Replacing the variables by the $\Pi$ groups before the search reduces the number of inputs and guarantees dimensional consistency; it is the first step of AI Feynman \cite{udrescu:2020:feynman}.
+
+\subsection{Shape constraints}\label{sec:knowledge:shape}
+
+A shape constraint states that the model, or one of its derivatives, has a sign on a domain: increasing in a variable ($\partial f/\partial x_j\ge0$), decreasing, convex ($\partial^2f/\partial x_j^2\ge0$), concave, or bounded between two values. Kronberger et al.\ \cite{kronberger:2022:shape} showed that such constraints improve the extrapolation of symbolic regression models considerably, because they rule out the oscillations and turns that fit the data but not the physics. The derivatives are obtained symbolically by SymPy and converted back into expressions. Their sign is checked in two ways: by \emph{sampling} the domain on a grid or at random points, which is fast but can miss a short violation, or by \emph{interval arithmetic} (\cref{sec:expr:interval}), which bounds the derivative over the whole domain and is conservative but never misses one. The violation is the share of sampled points (or the extent of the interval) on the wrong side, and it is added to the loss with the weight \code{constraint\_weight}. The domain can, and usually should, extend beyond the range of the data, since that is where the constraint has an effect.
+
+\subsection{Separability and symmetries}\label{sec:knowledge:symmetry}
+
+Many physical laws are separable or invariant: $f(x_1,x_2,x_3)=g(x_1)+h(x_2,x_3)$ or $g(x_1)h(x_2,x_3)$, or $f$ depends on two variables only through their difference or their ratio. Udrescu and Tegmark \cite{udrescu:2020:feynman} detect these properties by fitting a neural network to the data and probing it, and use them to split a problem into smaller ones. \code{eqdisco} fits a smooth multilayer perceptron surrogate $\hat f$ and tests:
+
+\begin{description}
+  \item[additive separability] of a group of variables $A$ from the rest $B$: the mixed differences $\hat f(\xv_A,\xv_B)+\hat f(\xv'_A,\xv'_B)-\hat f(\xv_A,\xv'_B)-\hat f(\xv'_A,\xv_B)$ vanish for random pairs of samples;
+  \item[multiplicative separability] the same test on $\ln\abs{\hat f}$;
+  \item[translational symmetry] of a pair $(x_i,x_j)$: $\hat f$ changes little when both are shifted by the same amount;
+  \item[scaling symmetry] of a pair: $\hat f$ changes little when both are multiplied by the same factor.
+\end{description}
+
+The changes are compared with a reference, the change caused by shifting one variable alone. A pairwise additive interaction matrix summarizes which variables interact, and \code{suggest\_structure} turns the passed tests into suggestions such as ``$f$ depends on $m_1/m_2$''. The tests are only as good as the surrogate, so they need enough data to fit it well.
+
+\begin{algobox}{Search with units and shape constraints}{knowledge}
+\begin{enumerate}
+  \item Optionally replace the inputs by Buckingham $\Pi$ groups computed from their units.
+  \item For every candidate $f$: compute its loss after linear scaling; propagate units and count violations; differentiate symbolically and measure the violation of each shape constraint on its domain by sampling or by interval arithmetic.
+  \item Add the penalties, scaled by the variance of the target and the constraint weight, to the loss; continue the search with the penalized loss.
+  \item Report the selected equation with its unit check and its constraint violations on the full domain.
+\end{enumerate}
+\end{algobox}
+\index{dimensional analysis}\index{Buckingham Pi theorem}\index{shape constraints}\index{symmetry test}
+
+\begin{summarybox}{Domain knowledge}
+\begin{itemize}
+  \item Units propagate through expressions; inconsistent sums, dimensional arguments of transcendental functions and wrong output units are penalized; constants may carry any unit.
+  \item The Buckingham $\Pi$ theorem reduces $n$ variables in $r$ dimensions to $n-r$ dimensionless groups.
+  \item Shape constraints (monotonicity, convexity, bounds) on a domain beyond the data are checked by sampling or by interval arithmetic and penalized (\cref{alg:knowledge}).
+  \item Separability and translational or scaling symmetries are tested on a neural surrogate and suggest a simpler problem.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:knowledge:api}
+
+\begin{apibox}{SymbolicRegressor(..., units=None, constraints=None, constraint\_weight=10.0)}
+\begin{description}
+  \item[\code{units}] a dictionary from variable names (and \code{"\_\_target\_\_"}) to unit strings such as \code{"m"}, \code{"kg*m/s\^{}2"}, \code{"1"}.
+  \item[\code{constraints}] a list of \code{knowledge.ShapeConstraint(kind, variable, domain, lower, upper)} with \code{kind} in \code{"increasing"}, \code{"decreasing"}, \code{"convex"}, \code{"concave"}, \code{"bounded"}.
+  \item[Related] \code{knowledge.parse\_unit}, \code{knowledge.check\_units(model, units)}, \code{knowledge.unit\_violations}, \code{knowledge.buckingham\_pi(units, target)}, \code{knowledge.dimensionless\_features}; \code{knowledge.check\_constraints(model, constraints, method)}, \code{knowledge.constraint\_violation}; \code{knowledge.fit\_surrogate}, \code{knowledge.separability}, \code{knowledge.interaction\_matrix}, \code{knowledge.symmetry\_tests}, \code{knowledge.suggest\_structure}; \code{viz.plot\_interaction\_matrix}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:knowledge:examples}
+
+\paragraph{Units.} The thin-lens equation of the Feynman collection, $f=1/(1/d_1+n/d_2)$ with distances $d_1,d_2$ in metres and a dimensionless refractive index $n$, is sampled at 60 points with 5\% noise. Five searches without and five with units are compared:
+
+\pysnippet{examples/08_knowledge/plot_29_units.py}{units}
+
+None of the five equations found without units is dimensionally consistent; a typical one adds the index $n$ to the distance $d_2$. With units, three of the five are consistent, and the first of them, $0.00624+0.9965\,d_2/(n+d_2/d_1)$, is the lens equation itself (\cref{fig:knowledge:units}). The unit penalty is a soft constraint, so some runs still return inconsistent equations; the parameter study shows that the share of consistent equations in four runs is 0 without the penalty and 0.75, 0.5 and 0.75 with weights 0.1, 1 and 10, so the weight matters less than the presence of the penalty. The second part of the example computes the Buckingham group of a pendulum from the units of its period $T$, length $l$ and gravitational acceleration $g$: the single group is $\Pi=T\,g^{1/2}l^{-1/2}$, and the law $T=2\pi\sqrt{l/g}$ reduces to the statement that $\Pi$ is constant.
+
+\exfig{08_knowledge/plot_29_units_1}[Searches with and without units for the thin-lens equation.]{Searches with and without units for the thin-lens equation. Left: test error against size of the selected equations; circled equations are dimensionally consistent. Right: periods of pendulums of different lengths against $l/g$; the Buckingham group $\Pi=T\sqrt{g/l}$ equals $2\pi$ for all of them.}{knowledge:units}
+
+\paragraph{Shape constraints and extrapolation.} Fifteen measurements of a heat-transfer coefficient follow a power law $h=120F^{0.6}$ with 5\% noise in a narrow range of flow rates, $0.5\le F\le3$; the model will be used between 0.1 and 8. One search is unconstrained, the other requires $h$ to be increasing and concave in $F$ on $[0.1,8]$:
+
+\pysnippet{examples/08_knowledge/plot_30_shape_constraints.py}{shape}
+
+Inside the range of the data the two models agree; outside they differ (\cref{fig:knowledge:shape}). The unconstrained model is concave at only 12.5\% of the sampled points of the use domain and grows almost linearly beyond the data. The constrained model is increasing everywhere and concave at all but 0.4\% of the points; it saturates beyond the data, below the true power law but with the right qualitative shape. A constraint guarantees the shape, not the values: with fifteen points in a narrow range, no method can know how fast the coefficient grows at $F=8$. Repeated over six seeds, three of the unconstrained models but none of the constrained ones violate a constraint at more than 5\% of the points.
+
+\exfig[0.62\textwidth]{08_knowledge/plot_30_shape_constraints_1}[Shape constraints and extrapolation.]{Shape constraints and extrapolation. Fifteen measurements (gray points) in the shaded range, the true power law (dotted), and the models found without constraints (vermilion) and with the constraints increasing and concave on $[0.1,8]$ (blue).}{knowledge:shape}
+
+\paragraph{Symmetries.} The center of mass of two bodies, $r=(m_1r_1+m_2r_2)/(m_1+m_2)$ (Feynman I.18.4), is sampled at 800 points, a surrogate network is fitted, and the symmetry tests are run on all pairs of variables:
+
+\pysnippet{examples/08_knowledge/plot_31_symmetry.py}{symmetry}
+
+Scaling $m_1$ and $m_2$ together changes the surrogate by 0.6\% on average, less than a third of the change caused by shifting one variable alone (2.1\%); every other pair changes it by 7 to 37\%. The test suggests that $f$ depends on the masses only through $m_1/m_2$, which is correct and reduces the problem from four variables to three (\cref{fig:knowledge:symmetry}). The test depends on the quality of the surrogate: with 100, 200, 400 and 800 samples the error of the scaling test for $(m_1,m_2)$ is 1.4\%, 0.7\%, 0.5\% and 0.6\%.
+
+\exfig{08_knowledge/plot_31_symmetry_1}[Symmetry tests on a neural surrogate.]{Symmetry tests on a neural surrogate of the center of mass. Left: additive interaction of the variable pairs. Right: relative change of the surrogate under joint scaling and joint translation of each pair, compared with the change caused by one variable alone (black marks); only the joint scaling of $m_1$ and $m_2$ falls below the reference.}{knowledge:symmetry}
+
+\section{Further reading}\label{sec:knowledge:further}
+
+Keijzer and Babovic \cite{keijzer:1999:dimension} introduced dimensionally aware genetic programming; Buckingham \cite{buckingham:1914} stated the theorem of dimensionless groups. Kronberger et al.\ \cite{kronberger:2022:shape} develop shape-constrained symbolic regression with interval arithmetic and compare it with sampling; Moore, Kearfott and Cloud \cite{moore:2009:interval} explain the interval methods. Udrescu and Tegmark \cite{udrescu:2020:feynman} combine dimensional analysis, neural surrogates and symmetry tests in AI Feynman and provide the Feynman equations used as benchmarks throughout this book. Cranmer et al.\ \cite{cranmer:2020:inductive} build inductive biases into neural networks and distill them into symbolic models.

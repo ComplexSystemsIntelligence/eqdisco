@@ -1,0 +1,115 @@
+\chapter{Introduction}\label{ch:intro}
+\begin{roadmap}
+This chapter states the problem of equation discovery, explains why it is harder and more rewarding than fitting a model of fixed form, and maps the families of search methods onto the chapters of the book. It then places \code{eqdisco} among the existing software, fixes the notation used throughout, describes the conventions shared by all estimators of the package, and ends with a first search that rediscovers Kepler's third law from the orbits of the eight planets.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:intro:problem}
+
+Given $N$ observations of $n$ input variables, collected in the rows of a matrix $\Xm\in\R^{N\times n}$, and of a target $\yv\in\R^N$, regression looks for a function $f$ with $y_i\approx f(\xv_i)$. Classical regression fixes the form of $f$ and estimates its parameters: a straight line, a polynomial of given degree, a rate law chosen by the chemist. Machine learning replaces the fixed form by a flexible one, such as a tree ensemble or a neural network, whose parameters are many and whose form explains little. \emph{Symbolic regression} treats the form itself as unknown: it searches over the expressions that can be built from the variables, numerical constants and a set of functions, and returns the expressions that fit the data well and are short enough to be read \cite{koza:1992,schmidt:2009:science,kronberger:2024:book,makke:2024:review}.
+
+The reward is a model that is also a hypothesis. When Kepler compared the orbital periods $T$ and the mean distances $a$ of the planets known to him, he found in 1619 that $T^2/a^3$ is the same for all of them. The law is short, it holds far outside the range of the data that suggested it, and it later became a consequence of Newton's theory of gravitation. A neural network trained on the same data would predict the periods of the planets just as well, but it would not have suggested Newton's question. Equation discovery is the attempt to automate the step from data to such compact laws, or at least to propose candidates that a scientist can examine.
+
+The difficulty is the size of the space to be searched. With two variables and the four arithmetic operations, \cref{sec:expr:space} counts 8\,558 structurally distinct expressions of seven nodes; with exponential and logarithm added, the number of structures with seven nodes is close to twenty thousand, and every one of them has numerical constants to be estimated. Finding the expression of a given size that fits a data set best is NP-hard \cite{virgolin:2022:nphard}. Every practical method therefore restricts or guides the search, and the methods differ mainly in how they do so (\cref{fig:intro:map}): genetic programming evolves a population of trees by selection and variation; linear-in-parameters models restrict the search to sums of terms whose weights are estimated by least squares; sparse regression enumerates a large library of candidate terms and keeps few of them; exhaustive search enumerates all short expressions; Bayesian and probabilistic methods sample expressions from a distribution that is updated by the data; and language models propose expressions from their knowledge of the scientific literature.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=3mm and 5mm, >={Latex[length=2mm]}]
+  \node[data, text width=14mm, font=\footnotesize] (data) {data\\ $\Xm,\yv$\\ units, knowledge};
+  \node[block, right=4mm of data, yshift=21mm, text width=30mm, font=\footnotesize] (s1) {genetic programming\\ trees, selection, variation\\ Ch.~\ref{ch:expr}--\ref{ch:gp}};
+  \node[block, below=2.5mm of s1, text width=30mm, font=\footnotesize] (s2) {linear-in-parameters models\\ OLS, ERR, GP-OLS, MGGP\\ Ch.~\ref{ch:gpols}};
+  \node[block, below=2.5mm of s2, text width=30mm, font=\footnotesize] (s3) {sparse and exhaustive search\\ SINDy, FFX, enumeration\\ Ch.~\ref{ch:sparse}};
+  \node[block, below=2.5mm of s3, text width=30mm, font=\footnotesize] (s4) {probabilistic and guided search\\ Bayesian, grammar, LLM\\ Ch.~\ref{ch:prob}};
+  \node[block, right=4mm of s2, yshift=-6mm, text width=19mm, font=\footnotesize, fill=fcbrand!14] (front) {Pareto front\\ of equations,\\ model selection};
+  \node[result, right=4mm of front, yshift=11mm, text width=22mm, font=\footnotesize] (a1) {analysis: simplify,\\ validate, uncertainty,\\ sensitivity, families\\ Ch.~\ref{ch:analysis}};
+  \node[result, below=3mm of a1, text width=22mm, font=\footnotesize] (a2) {deployment: code,\\ PMML, registry,\\ monitoring\\ Ch.~\ref{ch:mlops}};
+  \foreach \s in {s1,s2,s3,s4} { \draw[arrow] (data.east) -- (\s.west); \draw[arrow] (\s.east) -- (front.west); }
+  \draw[arrow] (front.east) -- (a1.west);
+  \draw[arrow] (front.east) -- (a2.west);
+  \node[note, below=13mm of front, text width=40mm] (k) {dynamics (Ch.~\ref{ch:dyn}), classifiers and projections (Ch.~\ref{ch:beyond}), units and constraints (Ch.~\ref{ch:knowledge}) apply to every family};
+\end{tikzpicture}
+\caption[The organization of the book.]{The organization of the book. Data and domain knowledge enter one of four families of search methods; every family returns a set of equations ordered by accuracy and complexity, from which one model is selected, analyzed and deployed. The chapters on dynamics, classification and knowledge show how the same searches are adapted to other tasks and constrained by physical insight.}
+\label{fig:intro:map}
+\end{figure}
+
+The idea of the book follows from this picture. Instead of presenting one algorithm, it presents the search as a sequence of decisions that every method makes, explicitly or implicitly: how equations are represented, which building blocks are allowed, how numerical constants are estimated, how the search moves through the space, how accuracy is traded against complexity, which prior knowledge restricts the space, and how one model is finally selected and checked. \code{eqdisco} implements each decision as a separate, exchangeable component, so that the methods can be compared on the same data and combined where they complement each other.
+
+\section{What an equation buys}\label{sec:intro:buys}
+
+The advantages of a discovered equation over a black-box model recur throughout the book and are summarized in \cref{ch:synthesis}.
+
+\begin{description}
+  \item[Interpretability.] An equation of ten or twenty nodes can be read term by term; the error reduction ratio of each term (\cref{ch:gpols}) and its variance-based sensitivity (\cref{ch:analysis}) say how much each part contributes.
+  \item[Extrapolation.] A correct structure holds outside the range of the data, which no interpolating model does. Shape constraints and units (\cref{ch:knowledge}) make wrong extrapolation less likely when the structure is only approximately right.
+  \item[Analysis.] An explicit formula can be differentiated, bounded by interval arithmetic, simplified, and examined for parameters that cannot be identified from the data (\cref{ch:expr,ch:analysis}).
+  \item[Deployment.] A formula of a few dozen operations compiles to a few lines of C, a spreadsheet cell or a PMML document, needs no runtime library, and can be certified by inspection (\cref{ch:mlops}).
+  \item[Knowledge.] A discovered law can be compared with theory, and the building blocks shared by many good models point to the mechanisms in the data (\cref{ch:analysis}).
+\end{description}
+
+The disadvantages are equally real. The search is expensive, stochastic and without guarantees; small data sets admit many equations of similar accuracy; and an equation that fits well need not be the true mechanism. Much of the book is therefore about doing the search well and checking its results honestly.
+
+\section{The software landscape}\label{sec:intro:software}
+
+Symbolic regression software appeared soon after Koza's book \cite{koza:1992}. GPTIPS \cite{searson:2010:gptips,searson:2015:gptips2} brought multi-gene genetic programming to MATLAB; HeuristicLab and its successor Operon \cite{burlacu:2020:operon} implement tree-based GP with nonlinear least-squares tuning of constants \cite{kommenda:2020:nls}; PySR \cite{cranmer:2023:pysr} combines a multi-population evolutionary search written in Julia with a Python interface; DEAP \cite{fortin:2012:deap} is a general evolutionary computation framework in which GP can be assembled; PySINDy \cite{kaptanoglu:2022:pysindy} implements sparse identification of dynamical systems; and the SRBench project \cite{lacava:2021:srbench} compared more than a dozen methods on more than two hundred problems. The GP-OLS MATLAB toolbox of the author's group \cite{madar:2005:gpols} combined genetic programming with orthogonal least squares for the identification of input--output models.
+
+\code{eqdisco} does not aim to be the fastest of these systems. Its purpose is breadth and transparency: it implements the main families of methods side by side, in plain Python and NumPy, with a common representation of equations and a common interface, so that a method can be studied, modified and compared. It adds the analysis and deployment tools that turn a discovered equation into a usable model, and it reproduces the methods of the author's group that were previously available only in MATLAB. Where speed matters more than transparency, the equations found by other systems can be imported as text (\code{Equation.from\_string}) and analyzed with the same tools.
+
+\section{Notation}\label{sec:intro:notation}
+
+\Cref{tab:intro:notation} collects the symbols used in more than one chapter. Vectors are bold lowercase, matrices bold uppercase, sets calligraphic. An \emph{expression} is a tree built from functions, variables and constants; an \emph{equation} is an expression together with fitted parameters and the metadata of a search.
+
+\begin{table}[htbp]\centering\small
+\caption[Notation used throughout the book.]{Notation used throughout the book. The last column gives the corresponding attribute or argument of \code{eqdisco} where there is one.}
+\label{tab:intro:notation}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{0.19\textwidth}>{\raggedright}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+\toprule
+Symbol & Meaning & In \code{eqdisco} \\ \midrule
+$\Xm\in\R^{N\times n}$, $\xv_i$ & data matrix, its $i$-th row (sample) & \code{X} \\
+$\yv\in\R^N$, $\yhv$ & target, predictions & \code{y}, \code{predict(X)} \\
+$f(\xv;\thv)$ & expression with parameters $\thv\in\R^p$ & \code{Expression}, \code{theta} \\
+$\Fs$, $\Ts$ & function set, terminal set (variables and constants) & \code{functions}, \code{PrimitiveSet} \\
+$\size{f}$, $\depth(f)$ & size (number of nodes) and depth of a tree & \code{size}, \code{depth} \\
+$C(f)$ & complexity of an expression (\cref{sec:expr:complexity}) & \code{complexity} \\
+$\Lf$, $\MSE$, $\NMSE$ & loss, mean squared error, MSE divided by $\Var(\yv)$ & \code{loss} \\
+$a+b\,f$ & linear scaling of an expression (\cref{sec:expr:scaling}) & \code{linear\_scaling} \\
+$\Ps$, $\mu$, $G$ & population, its size, number of generations & \code{population\_size}, \code{generations} \\
+$\Phim\in\R^{N\times m}$, $\wv$ & regressor matrix of $m$ terms, their weights & \code{gene\_table()} \\
+$\ERR_j$ & error reduction ratio of term $j$ (\cref{sec:gpols:ols}) & \code{err} \\
+$\Thm$, $\Xim$ & candidate library, sparse coefficient matrix & \code{SparseRegressor}, \code{SINDy} \\
+$u(k)$, $y(k)$ & input and output of a dynamic system at sample $k$ & \code{NARXRegressor} \\
+$n_a$, $n_b$, $n_k$ & output and input orders, input delay & \code{na}, \code{nb}, \code{nk} \\
+$[\underline{z},\overline{z}]$ & interval bound of a quantity $z$ & \code{interval} \\
+$S_j$, $S_{Tj}$ & first-order and total Sobol indices of input $j$ & \code{sobol\_indices} \\
+$\As$ & Pareto archive of non-dominated equations & \code{pareto\_front\_} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conventions of the package}\label{sec:intro:api}
+
+Every search method of \code{eqdisco} is a scikit-learn estimator \cite{pedregosa:2011:sklearn}. It is configured by the arguments of its constructor, trained by \code{fit(X, y)}, and used through \code{predict(X)} and \code{score(X, y)}, which returns the coefficient of determination $R^2$; it can therefore be cross-validated, placed in pipelines and tuned with the tools of scikit-learn. After fitting, every estimator exposes the same attributes:
+
+\begin{description}
+  \item[\code{equation\_}] the selected model, an \code{Equation} with \code{predict}, \code{score}, \code{metrics}, \code{sympy()}, \code{latex()}, \code{to\_json()} and the underlying \code{Expression} in \code{expr};
+  \item[\code{pareto\_front\_}] the non-dominated equations of the run, ordered by complexity, from which \code{equation\_} was selected by the rule in \code{model\_selection} (\cref{sec:gp:selection});
+  \item[\code{history\_}] a pandas data frame with one row per generation or iteration (best and median loss, sizes, diversity, number of evaluations, time).
+\end{description}
+
+Feature names can be given by \code{feature\_names}; otherwise the variables are called \code{x0}, \code{x1}, \dots. All randomness is controlled by \code{random\_state}. Operators are protected: division by a number close to zero returns one, logarithm and square root act on the absolute value, and the argument of the exponential is clipped at 100 (\cref{sec:expr:primitives}). The same conventions are used by the code generators of \cref{ch:mlops}, so an exported model computes exactly what the search evaluated.
+
+\section{A first session}\label{sec:intro:first}
+
+The eight planets give eight pairs of semi-major axis $a$ (in astronomical units) and sidereal period $T$ (in years), taken from the planetary fact sheet of NASA. A genetic programming search with a population of 300 equations, 25 generations and the function set $\{+,-,\times,\div,\sqrt{\cdot}\}$ is two lines of code:
+
+\pysnippet{examples/01_basics/plot_02_kepler.py}{fit}
+
+The run returns a front of four equations. The simplest, $T=-8.794+5.385\,a$ with five nodes, explains 97.6\% of the variance; a quadratic form with seven nodes explains 98.8\%; the equation with eight nodes,
+\[
+T=0.003055+0.9994\,a\sqrt{a},
+\]
+explains the data to the precision of the rounded table ($R^2=1.000000$), and a 27-node equation adds nothing. The Bayesian information criterion selects the eight-node equation, which is Kepler's law $T=a^{3/2}$ with a scale factor that differs from one by less than the rounding of the data. \Cref{fig:intro:kepler} shows the law, the front and the tree of the selected equation. Genetic programming is a stochastic search, so the script repeats it with ten random seeds and two population sizes: the law is found in all ten runs with a population of 50 and in nine of ten runs with a population of 300. A larger population does not guarantee success; it changes which equations compete in the early generations, and on eight data points a slightly different equation of the same accuracy can win.
+
+\exfig{01_basics/plot_02_kepler_1}[Kepler's third law rediscovered from eight planets.]{Kepler's third law rediscovered from eight planets. Left: periods and semi-major axes on logarithmic axes with the selected equation. Middle: the Pareto front of mean squared error against size; the eight-node equation (circled) is selected by the Bayesian information criterion. Right: its expression tree, with operators in blue, the variable in green and the two constants of linear scaling in orange.}{intro:kepler}
+
+\section{Further reading}\label{sec:intro:further}
+
+Koza's book \cite{koza:1992} introduced genetic programming and symbolic regression; the field guide of Poli, Langdon and McPhee \cite{poli:2008:fieldguide} is a free and compact introduction to GP, and the book of Kronberger et al.\ \cite{kronberger:2024:book} is a modern, practical account of GP for symbolic regression. Makke and Chawla \cite{makke:2024:review} review the methods and applications of symbolic regression in science, including the neural and transformer-based approaches \cite{biggio:2021:nesymres,kamienny:2022:e2e} that this book does not implement. La Cava et al.\ \cite{lacava:2021:srbench} compare the main methods on a common benchmark, and Virgolin and Pissis \cite{virgolin:2022:nphard} prove that the problem is NP-hard. The paper of Schmidt and Lipson \cite{schmidt:2009:science}, which rediscovered conservation laws of mechanical systems from motion-tracking data, did much to bring equation discovery to the attention of the natural sciences.

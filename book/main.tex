@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper,twoside,openright]{book}
+\input{preamble}
+\newcommand{\fcversion}{1.0}
+\newcommand{\fcdate}{November 2026}
+\addbibresource{references.bib}
+\hypersetup{pdftitle={Discovering Equations from Data with Python},pdfauthor={J\'anos Abonyi},pdfsubject={Symbolic regression, genetic programming and the eqdisco toolbox},pdfkeywords={symbolic regression, genetic programming, equation discovery, orthogonal least squares, GP-OLS, sparse regression, system identification, interpretable machine learning, Python}}
+\begin{document}
+\pagenumbering{alph}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\cleardoublepage
+\frontmatter
+\input{titlepage}
+\cleardoublepage
+\input{chapters/00_preface}
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\mainmatter
+\input{chapters/01_introduction}
+\input{chapters/02_expressions}
+\input{chapters/03_gp}
+\input{chapters/04_gpols}
+\input{chapters/05_sparse}
+\input{chapters/06_probabilistic}
+\input{chapters/07_dynamics}
+\input{chapters/08_beyond}
+\input{chapters/09_knowledge}
+\input{chapters/10_analysis}
+\input{chapters/11_mlops}
+\input{chapters/12_synthesis}
+\appendix
+\input{chapters/A_api}
+\input{chapters/B_migration}
+\input{chapters/C_examples}
+\backmatter
+\printbibliography[heading=bibintoc]
+% the back cover goes on a left-hand (even) page
+\clearpage
+\ifodd\value{page}\null\thispagestyle{empty}\newpage\fi
+\includepdf[pages=2,pagecommand={\thispagestyle{empty}}]{cover/cover.pdf}
+\end{document}

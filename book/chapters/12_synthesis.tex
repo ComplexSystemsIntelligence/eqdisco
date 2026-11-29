@@ -1,0 +1,92 @@
+\chapter{Synthesis: choosing and combining methods}\label{ch:synthesis}
+\begin{roadmap}
+The previous chapters presented the methods one family at a time. This chapter puts them side by side: it summarizes their properties, offers a decision guide for choosing a method from what is known about the problem, shows how the methods combine into a workflow, collects the lessons of the examples, and lists the open problems that the field and the package have not solved.
+\end{roadmap}
+
+\section{The families side by side}\label{sec:synthesis:families}
+
+\Cref{tab:synthesis:families} compares the method families of \code{eqdisco} by what they assume, what they return and what they cost. No family dominates. Genetic programming assumes least and costs most; sparse regression and FFX are fast and deterministic but cannot leave their library; exhaustive search guarantees optimality only for small equations; the Bayesian machine scientist is the only family that quantifies the uncertainty of the structure; language-model proposals bring knowledge that no data-driven method has, at the price of an external model whose proposals must be checked like any other.
+
+\begin{table}[htbp]\centering\small
+\caption[Properties of the method families.]{Properties of the method families of \code{eqdisco}. ``Inner constants'' means constants inside nonlinear functions; ``uncertainty'' refers to the structure of the equation, not to its parameters, which every family can treat by the tools of \cref{ch:analysis}.}
+\label{tab:synthesis:families}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.17\textwidth}p{0.1\textwidth}p{0.1\textwidth}p{0.11\textwidth}p{0.1\textwidth}@{}}
+\toprule
+Family (chapter) & Assumption & Determi\-nistic & Inner constants & Structure uncertainty & Cost \\ \midrule
+GP with LM (\ref{ch:gp}) & none beyond $\Fs$ & no & yes & via families & high \\
+GP-OLS, MGGP (\ref{ch:gpols}) & sum of terms & no & with LM & via families & medium \\
+Sparse regression (\ref{ch:sparse}) & terms in a library & yes & no & no & very low \\
+FFX (\ref{ch:sparse}) & sum of bases & yes & no & no & very low \\
+Exhaustive (\ref{ch:sparse}) & small size & yes & yes & ranking & grows exponentially \\
+Bayesian (\ref{ch:prob}) & prior over operations & no & yes & posterior & high \\
+Grammar CE (\ref{ch:prob}) & none beyond $\Fs$ & no & yes & learned table & medium \\
+LLM proposals (\ref{ch:prob}) & knowledge in the model & no & yes & no & external \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A decision guide}\label{sec:synthesis:guide}
+
+\Cref{fig:synthesis:guide} turns the table into a sequence of questions. They are not a recipe: a careful analyst runs more than one method and compares the results, which is cheap with a common interface. But the questions put the cheap and safe methods first, and keep the expensive general search for problems that need it.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm and 4mm, >={Latex[length=2mm]}, every node/.style={font=\footnotesize}]
+  \tikzset{q/.style={draw=fcbrand, fill=fcbrand!7, rounded corners=2pt, thick, align=center, text width=34mm, minimum height=8mm}, a/.style={result, text width=30mm}}
+  \node[q] (q0) {data in time?\\ dynamics wanted?};
+  \node[a, right=10mm of q0] (a0) {NARX + GP-OLS, SINDy,\\ symbolic ODE (Ch.~\ref{ch:dyn})};
+  \node[q, below=of q0] (q1) {units known? symmetries\\ in a surrogate?};
+  \node[a, right=10mm of q1] (a1) {$\Pi$ groups, separation,\\ unit penalty (Ch.~\ref{ch:knowledge})};
+  \node[q, below=of q1] (q2) {law = few terms\\ from a known list?};
+  \node[a, right=10mm of q2] (a2) {STLSQ, FROLS, best subset\\ (Ch.~\ref{ch:sparse})};
+  \node[q, below=of q2] (q3) {expected size\\ $\le 7$ nodes?};
+  \node[a, right=10mm of q3] (a3) {exhaustive search\\ with MDL (Ch.~\ref{ch:sparse})};
+  \node[q, below=of q3] (q4) {sum of unknown\\ nonlinear terms?};
+  \node[a, right=10mm of q4] (a4) {GP-OLS, MGGP\\ (Ch.~\ref{ch:gpols})};
+  \node[a, below=of q4, text width=34mm, fill=fcbrand!14, draw=fcbrand] (a5) {GP with LM tuning,\\ NSGA-II or BIC selection\\ (Ch.~\ref{ch:gp})};
+  \node[note, right=10mm of a5, text width=34mm] (n5) {add: LLM or template seeds, Bayesian check of the structure (Ch.~\ref{ch:prob})};
+  \foreach \i in {0,1,2,3,4} \draw[arrow] (q\i) -- node[note, above] {yes} (a\i);
+  \foreach \i/\j in {0/1,1/2,2/3,3/4} \draw[arrow] (q\i) -- node[note, left] {no} (q\j);
+  \draw[arrow] (q4) -- node[note, left] {no} (a5);
+  \draw[arrow, dashed] (a1.south) to[bend left=25] node[note, right] {then} (q2.east);
+  \draw[arrow, dashed] (a5) -- (n5);
+\end{tikzpicture}
+\caption[A decision guide for choosing a method.]{A decision guide for choosing a method. Dynamic data lead to the methods of \cref{ch:dyn}; available knowledge reduces the problem before the search; cheap deterministic methods come before general genetic programming. Every path ends with the analysis of \cref{ch:analysis}.}
+\label{fig:synthesis:guide}
+\end{figure}
+
+\section{Combining methods}\label{sec:synthesis:combine}
+
+The methods are more useful together than apart, and the common representation of equations makes the combinations simple. A typical workflow for an unknown relation might proceed as follows.
+
+\begin{enumerate}
+  \item Check the units and compute the Buckingham groups; fit a surrogate and test separability and symmetries; reduce the problem accordingly (\cref{ch:knowledge}).
+  \item Run the cheap methods first: sparse regression on a polynomial and function library, FFX, and exhaustive search up to six or seven nodes (\cref{ch:sparse}). If one of them explains the data to the noise level with a small equation, the search may be over.
+  \item Otherwise run genetic programming with constant tuning and multi-objective selection, several seeds, and optionally seed it with the equations of step 2 or with language-model proposals (\cref{ch:gp,ch:prob}); for sums of terms use GP-OLS (\cref{ch:gpols}).
+  \item Collect the accurate equations of all runs, simplify them, and group them into families; compare the families outside the data range; run the Bayesian sampler near the best structures to see how decisive the data are (\cref{ch:analysis,ch:prob}).
+  \item Validate the chosen equation by cross-validation of the search and by residual diagnostics; give intervals for its parameters and bands for its predictions; quantify its sensitivities (\cref{ch:analysis}).
+  \item Export, register and document the equation, and monitor it in operation (\cref{ch:mlops}).
+\end{enumerate}
+
+\section{Lessons of the examples}\label{sec:synthesis:lessons}
+
+The examples of the book were chosen to show the methods at work, not to rank them, and their budgets are small. Still, several lessons recur and agree with the literature.
+
+\begin{description}
+  \item[Constants are the bottleneck of genetic programming.] Linear scaling (\cref{sec:expr:examples}) and Levenberg--Marquardt tuning (\cref{sec:gp:examples}) each improved the error by more than an order of magnitude at the same number of fitness evaluations.
+  \item[Local optima are real.] On Keijzer-14 most runs of every selection scheme ended at the same paraboloid; the choice of the scheme changed the size of the returned equation more than its accuracy.
+  \item[Multi-objective selection controls bloat without losing accuracy.] NSGA-II kept programs at a third of the size of unconstrained GP and reached the lowest test error on Nguyen-6.
+  \item[Structure helps when it is there.] GP-OLS returned the exact three-term polynomial where multi-gene GP kept four useless terms; sparse regression and exhaustive search found exact laws in milliseconds to seconds when the law was in their space.
+  \item[Not every idea works.] ERR-guided variation, proposed in this book, did not improve on uniform variation in a ten-run comparison, and it is off by default.
+  \item[Noise structure matters in dynamics.] Measurement noise inflated the selected NARX order from 2 to 4, and the choice of the derivative estimator decided the accuracy of continuous-time identification on noisy data.
+  \item[Knowledge constrains shape, not values.] Shape constraints and units removed physically wrong models but could not supply information that the data did not contain.
+  \item[Several explanations often fit equally well.] Model families and the Bayesian posterior showed equivalent forms of one law in some examples and genuinely different extrapolations in others.
+  \item[Thresholds must account for sample size.] The rule-of-thumb PSI thresholds raised false drift alarms on small batches that the sample-size-aware thresholds avoided.
+\end{description}
+
+\section{Open problems}\label{sec:synthesis:open}
+
+Symbolic regression remains an open field. Scaling to many variables is hard for every method of this book: the search space grows with the number of terminals, and libraries grow combinatorially. Noise and small samples make many equations equally plausible, and the honest output is then a set of models with their uncertainty rather than one equation, which practice rarely accepts. Model selection criteria that know the structure of an equation, such as the description length of exhaustive search, are better founded than size penalties but still approximations. Pretrained neural and language models \cite{biggio:2021:nesymres,kamienny:2022:e2e,shojaee:2025:llmsr} bring prior knowledge into the search at a scale that genetic programming cannot, and how to combine their proposals with rigorous fitting, validation and uncertainty is a research question of the coming years. Finally, benchmarks with known solutions measure recovery, but the real test of a discovered equation is whether it helps to understand and control a system, which no benchmark measures. The tools of this book are meant to make that test easier to carry out.
+
+\section{Further reading}\label{sec:synthesis:further}
+
+The book of Kronberger et al.\ \cite{kronberger:2024:book} gives practical recipes for genetic programming in symbolic regression; Makke and Chawla \cite{makke:2024:review} review the methods and applications in science; La Cava et al.\ \cite{lacava:2021:srbench} compare the methods on a common benchmark. Brunton, Proctor and Kutz \cite{brunton:2016:sindy}, Udrescu and Tegmark \cite{udrescu:2020:feynman}, Guimer\`a et al.\ \cite{guimera:2020:bms} and Bartlett, Desmond and Ferreira \cite{bartlett:2024:esr} each opened a direction that complements genetic programming.

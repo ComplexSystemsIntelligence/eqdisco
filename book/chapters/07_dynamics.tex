@@ -1,0 +1,128 @@
+\chapter{Dynamic systems}\label{ch:dyn}
+\begin{roadmap}
+GP-OLS was proposed for the identification of dynamical systems, and equation discovery is at its most useful when the equations describe how a system evolves in time. This chapter treats the two classical routes. Input--output models express the next output as a function of past outputs and inputs; they are identified from sampled data by any regressor of the book, and they are validated by simulation, not only by one-step prediction. State-space models in continuous time express the derivatives of the states as functions of the states; they need derivative estimates, which are identified by sparse regression (SINDy) or by genetic programming, one equation at a time.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:dyn:problem}
+
+A dynamical system has memory: its output at a time depends on its past. A static regression of the output on the current input misses this dependence. Two representations make it explicit (\cref{fig:dyn:idea}). In discrete time, a \emph{nonlinear autoregressive model with exogenous inputs} (NARX) \cite{leontaritis:1985:narmax,billings:2013:narmax} predicts
+\begin{equation}
+  y(k)=F\big(y(k-1),\dots,y(k-n_a),\,u(k-n_k),\dots,u(k-n_k-n_b+1)\big)+e(k),
+  \label{eq:dyn:narx}
+\end{equation}
+where $n_a$ and $n_b$ are the output and input orders and $n_k$ the input delay. Once the lagged values are arranged as the columns of a regressor matrix, identifying $F$ is an ordinary symbolic regression problem. In continuous time, a state-space model $\dot{\mathbf z}=\mathbf g(\mathbf z,\mathbf u)$ is identified by regressing estimated derivatives on the states, one state equation at a time; sparse identification of nonlinear dynamics (SINDy) \cite{brunton:2016:sindy} does this over a library of candidate terms, genetic programming over the space of expressions.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm and 6mm, >={Latex[length=2mm]}, every node/.style={font=\footnotesize}]
+  \node[data, text width=22mm] (d) {sampled $u(k)$, $y(k)$\\ or states $\mathbf z(t)$};
+  \node[block, right=6mm of d, yshift=9mm, text width=28mm] (n1) {lagged regressors\\ $y(k-i)$, $u(k-n_k-j)$};
+  \node[block, right=5mm of n1, text width=25mm] (n2) {symbolic regression\\ for $F$ (GP-OLS, ...)};
+  \node[block, right=6mm of d, yshift=-9mm, text width=28mm] (c1) {derivative estimate\\ $\dot{\mathbf z}$ (FD, SG, spline)};
+  \node[block, right=5mm of c1, text width=25mm] (c2) {SINDy or GP\\ for each $g_i$};
+  \node[result, right=5mm of n2, yshift=-9mm, text width=20mm] (v) {validation by\\ free-run\\ simulation};
+  \draw[arrow] (d.east) -- (n1.west); \draw[arrow] (d.east) -- (c1.west);
+  \draw[arrow] (n1) -- (n2); \draw[arrow] (c1) -- (c2);
+  \draw[arrow] (n2.east) -- (v.west); \draw[arrow] (c2.east) -- (v.west);
+\end{tikzpicture}
+\caption[Two routes to dynamic equations.]{Two routes to dynamic equations. Discrete-time NARX models are identified on lagged regressors; continuous-time models on estimated derivatives. Both are validated by simulating the model on fresh data with its own outputs fed back.}
+\label{fig:dyn:idea}
+\end{figure}
+
+The danger is specific to dynamics. A model that predicts the next sample well from the measured past can still drift away from the system when it is run on its own outputs, because small errors accumulate through the feedback. One-step-ahead prediction is therefore a weak test; the stricter test is \emph{free-run simulation}, in which the model receives only the input and its own past outputs \cite{ljung:1999,billings:2013:narmax}.
+
+\section{Theory}\label{sec:dyn:theory}
+
+\subsection{NARX identification}\label{sec:dyn:narx}
+
+For a single input, the regressor matrix of \eqref{eq:dyn:narx} has the rows $[y(k-1),\dots,y(k-n_a),u(k-n_k),\dots,u(k-n_k-n_b+1)]$ for $k=t_0,\dots,T-1$, where $t_0=\max(n_a,n_k+n_b-1)$ is the first sample with a complete history. Any regressor of the book identifies $F$ on these columns; GP-OLS \cite{madar:2005:gpols} is the natural choice when $F$ is expected to be a polynomial or a sum of a few nonlinear terms, because it returns the terms with their contributions. The model is validated in two ways. The one-step-ahead prediction $\hat y(k)$ uses the measured past outputs; the free-run simulation $\tilde y(k)=F(\tilde y(k-1),\dots,u(\cdot))$ uses its own. Both are scored by $R^2$ on data not used for identification.
+
+\subsection{Order selection}\label{sec:dyn:order}
+
+The orders $n_a$ and $n_b$ decide which lags enter the regressor matrix. The classical procedure of the NARMAX literature \cite{billings:2013:narmax} scans a grid of orders, builds a polynomial library of the lagged variables for each pair, selects terms by FROLS with an information criterion, and compares the criteria across the grid. The result depends on the noise structure. If the noise enters the equation, as $e(k)$ in \eqref{eq:dyn:narx}, the correct orders minimize the criterion. If the noise is added to the measured output, it reaches the equation filtered through the dynamics and becomes colored; an equation-error model then needs extra past outputs to approximate the noise model, and the scan selects higher orders \cite{ljung:1999}. Output-error identification by simulation, or a NARMAX model with explicit noise terms, avoids this bias.
+
+\subsection{Derivatives}\label{sec:dyn:derivative}
+
+Continuous-time identification regresses $\dot z_i$ on the states, so the derivatives must be estimated from samples. \emph{Central finite differences} are exact for quadratic signals and cheap, but they amplify noise by the factor $1/\Delta t$. The \emph{Savitzky--Golay} filter \cite{savitzky:1964} fits a local polynomial to a window of samples and differentiates it; a wider window suppresses more noise but biases fast dynamics. A \emph{smoothing spline} with the smoothing parameter chosen by generalized cross-validation balances the two automatically. The choice matters more than the identification method on noisy data.
+
+\subsection{Sparse identification and symbolic ODEs}\label{sec:dyn:sindy}
+
+SINDy \cite{brunton:2016:sindy} builds a library $\Thm(\mathbf Z)$ of candidate terms of the states (and inputs), typically all monomials up to degree two or three and some trigonometric functions, estimates the derivative matrix $\dot{\mathbf Z}$, and solves $\dot{\mathbf Z}\approx\Thm(\mathbf Z)\Xim$ with a sparse coefficient matrix $\Xim$ by the STLSQ algorithm of \cref{alg:stlsq}, one column per state. When the right-hand side is not a sparse combination of library terms, \code{SymbolicODE} fits any symbolic regressor to each derivative instead. The identified right-hand sides form an \code{ODEModel}, which is integrated by SciPy's stiff-capable solver for simulation and validation.
+
+\begin{algobox}{Identification of a continuous-time model}{sindy}
+\begin{enumerate}
+  \item Estimate the derivatives $\dot{\mathbf Z}$ from the sampled states by finite differences, a Savitzky--Golay filter or a smoothing spline.
+  \item SINDy: evaluate the library $\Thm(\mathbf Z)$ and solve $\dot{\mathbf z}_i\approx\Thm\boldsymbol\xi_i$ by STLSQ (or FROLS, Lasso) for every state $i$. Symbolic ODE: fit a symbolic regressor to $(\mathbf Z,\dot{\mathbf z}_i)$ for every state.
+  \item Collect the right-hand sides into an ODE model; integrate it from the measured initial state over the time grid.
+  \item Validate the simulated trajectories against held-out data; inspect the phase portrait.
+\end{enumerate}
+\end{algobox}
+\index{SINDy}\index{NARX}\index{free-run simulation}
+
+\begin{summarybox}{Dynamic systems}
+\begin{itemize}
+  \item NARX models \eqref{eq:dyn:narx} turn dynamic identification into regression on lagged variables; GP-OLS returns the terms with their contributions.
+  \item One-step prediction is a weak test; free-run simulation is the decisive one.
+  \item Order scans with FROLS and BIC select the lags; measurement noise colors the equation error and inflates the selected order.
+  \item Continuous-time models need derivative estimates; smoothing splines are robust to noise, finite differences accurate on clean, dense data.
+  \item SINDy solves a sparse regression per state (\cref{alg:sindy}); \code{SymbolicODE} uses any symbolic regressor when the library is not enough.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:dyn:api}
+
+\begin{apibox}{NARXRegressor(estimator=None, na=2, nb=2, nk=1, input\_names=None, output\_name="y")}
+\begin{description}
+  \item[\code{fit(u, y)}] builds the lagged regressors and fits the estimator (GP-OLS by default); \code{u=None} gives an autonomous model.
+  \item[\code{predict(u, y)}, \code{simulate(u, y\_init)}] one-step prediction from measured outputs, free-run simulation from initial outputs; \code{score(u, y, mode)} with \code{mode="prediction"} or \code{"simulation"}.
+  \item[Results] \code{equation\_} with variables named \code{y(k-1)}, \code{u(k-1)}, \dots; \code{estimator\_}.
+  \item[Related] \code{dynamics.lagged\_regressors}, \code{dynamics.narx\_order\_scan(u, y, max\_na, max\_nb, degree, criterion)}, \code{dynamics.derivative(x, t, method)}, \code{SINDy(degree, functions, method, threshold, derivative\_method)}, \code{SymbolicODE(estimator, derivative\_method)}, \code{ODEModel.simulate(z0, t, u)}, \code{viz.plot\_simulation}, \code{viz.plot\_phase\_portrait}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:dyn:examples}
+
+\paragraph{Identification with GP-OLS.} The benchmark system of Narendra and Parthasarathy \cite{narendra:1990}, $y(k+1)=y(k)/(1+y(k)^2)+u(k)^3$, is excited by a uniform random input. GP-OLS with the function set $\{+,\times,\div\}$ is fitted on 300 samples with $n_a=n_b=1$:
+
+\pysnippet{examples/06_dynamics/plot_22_narx_gpols.py}{narx}
+
+The identified model is
+\[
+y(k)=1\cdot u(k-1)^3+1\cdot\frac{y(k-1)}{y(k-1)^2+u(k-1)/u(k-1)}+3\cdot10^{-11},
+\]
+the true system: GP-OLS without constants builds the number 1 as $u/u$, which the simplifier removes. On 300 fresh samples both the one-step prediction and the free-run simulation reach $R^2=1.0000$ (\cref{fig:dyn:narx}). With fewer data and a smaller budget, the free-run $R^2$ is 0.900 after identification on 50 samples and rises to 0.987, 0.989 and 0.989 with 100, 200 and 300 samples.
+
+\exfig{06_dynamics/plot_22_narx_gpols_1}[A NARX model identified by GP-OLS.]{A NARX model of the Narendra--Parthasarathy system identified by GP-OLS. Top: one-step-ahead prediction on validation data. Bottom: free-run simulation, in which the model receives only the input and its own outputs.}{dyn:narx}
+
+\paragraph{Which lags?} A second-order Hammerstein system, $y(k)=1.2y(k-1)-0.5y(k-2)+0.4v(k-1)+e(k)$ with $v=u+0.5u^2$ and equation-error noise, is scanned for $n_a\le4$ and $n_b\le3$ with a second-degree polynomial library:
+
+\pysnippet{examples/06_dynamics/plot_23_order_selection.py}{scan}
+
+The BIC is lowest for $n_a=2$ and $n_b=1$ (\cref{fig:dyn:order}), and FROLS selects exactly the terms $y(k-1)$, $y(k-2)$, $u(k-1)$ and $u(k-1)^2$ of the true system, with $R^2=0.9995$; larger orders select the same terms and are penalized for the larger library. The free run of this model on validation data follows the system closely. The parameter study adds measurement noise to the output instead. With noise of standard deviation 0.05 and 0.2, the scan selects $n_a=4$: the colored equation error is compensated by extra past outputs, as \cref{sec:dyn:order} predicts.
+
+\exfig{06_dynamics/plot_23_order_selection_1}[Order selection for a NARX model.]{Order selection for a NARX model. Left: BIC of FROLS models over the grid of orders; the minimum is at $n_a=2$, $n_b=1$. Right: free-run simulation of the selected model on validation data.}{dyn:order}
+
+\paragraph{SINDy on the Lorenz system.} A single trajectory of the Lorenz system \cite{lorenz:1963} over 10 time units, sampled every 0.002, is regressed on a quadratic library of the three states:
+
+\pysnippet{examples/06_dynamics/plot_24_sindy_lorenz.py}{sindy}
+
+The identified equations,
+\begin{align*}
+\dot x&=-9.999x+9.999y,\\
+\dot y&=27.99x-0.9985y-0.9998xz,\\
+\dot z&=-2.666z+0.9999xy,
+\end{align*}
+are the Lorenz equations with $\sigma=10$, $\rho=28$ and $\beta=8/3$ to three or four digits, plus intercepts below $10^{-3}$ (\cref{fig:dyn:lorenz}). Simulated from the same initial state, the model follows the data for a few time units and then diverges, as two trajectories of a chaotic system always do, but it stays on the same attractor. The parameter study adds Gaussian noise, given as a fraction of the standard deviation of each state. With finite differences the relative error of the coefficient $-10$ of $x$ is $10^{-4}$, $5\cdot10^{-4}$, $2.6\cdot10^{-3}$ and $1.3\cdot10^{-2}$ at noise levels 0, 0.002, 0.01 and 0.03; with a Savitzky--Golay window of 41 samples it is smaller at moderate noise ($10^{-4}$ and $6\cdot10^{-4}$ at 0.002 and 0.01) but larger at the highest noise ($7.6\cdot10^{-2}$), where the wide window biases the fast part of the dynamics.
+
+\exfig[\textwidth]{06_dynamics/plot_24_sindy_lorenz_1}[SINDy identifies the Lorenz system.]{SINDy identifies the Lorenz system. Left: absolute values of the coefficient matrix, with the nonzero coefficients printed. Middle: the measured and the simulated trajectory in the $(x,z)$ plane. Right: the $x$ coordinate over time; the trajectories separate after a few time units, as chaotic trajectories do.}{dyn:lorenz}
+
+\paragraph{Genetic programming for an ODE.} The predator--prey model of Lotka and Volterra, $\dot x=x-0.4xy$, $\dot y=0.1xy-0.4y$, is sampled every 0.05 time units with Gaussian noise of 0.5\% of the standard deviation of each state; the derivatives are estimated by a smoothing spline, and each right-hand side is identified by genetic programming with parameter optimization over $\{+,-,\times\}$:
+
+\pysnippet{examples/06_dynamics/plot_25_symbolic_ode.py}{ode}
+
+The identified equations are $\dot x=-0.2001(y-2.5)(2x)=1.0x-0.400xy$ and $\dot y=-0.0997\,y(4.004-x)=0.0997xy-0.399y$, the true model in factored form (\cref{fig:dyn:ode}). The derivative estimate is the critical step. Relative to the true derivatives, the root-mean-square error of finite differences is 0.1\%, 8.9\%, 36\% and 89\% at noise levels 0, 0.5, 2 and 5\%; of the Savitzky--Golay filter 0.4\%, 2.0\%, 7.9\% and 20\%; of the smoothing spline 0.1\%, 1.6\%, 3.8\% and 6.6\%.
+
+\exfig{06_dynamics/plot_25_symbolic_ode_1}[Lotka--Volterra equations identified by genetic programming.]{Lotka--Volterra equations identified by genetic programming. Left: measured (solid) and simulated (dashed) populations of prey and predator. Right: the phase portrait of the data and of the identified model.}{dyn:ode}
+
+\section{Further reading}\label{sec:dyn:further}
+
+Ljung \cite{ljung:1999} is the standard text on system identification; Billings \cite{billings:2013:narmax} covers NARMAX models, FROLS and model validation in depth; Leontaritis and Billings \cite{leontaritis:1985:narmax} introduced the NARMAX representation. Narendra and Parthasarathy \cite{narendra:1990} proposed the benchmark systems that are still used to test nonlinear identification. Hinchliffe and Willis \cite{hinchliffe:2003:dynamic} and Mad\'ar, Abonyi and Szeifert \cite{madar:2005:gpols} applied genetic programming to dynamic process models. Brunton, Proctor and Kutz \cite{brunton:2016:sindy} introduced SINDy, and Kaptanoglu et al.\ \cite{kaptanoglu:2022:pysindy} describe its Python implementation with many extensions; Schmidt and Lipson \cite{schmidt:2009:science} identified conservation laws of mechanical systems with genetic programming.

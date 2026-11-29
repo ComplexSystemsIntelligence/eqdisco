@@ -1,0 +1,30 @@
+% Square news / social image (about 1200 x 1174 px), same art as the banner.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertinus}
+\usepackage[type1,lining]{raleway}
+\usepackage[scale=0.9]{plex-mono}
+\usetikzlibrary{fadings,arrows.meta}
+\input{brand}
+\tikzfading[name=upfade, bottom color=transparent!0, top color=transparent!100]
+\tikzfading[name=leftfade, left color=transparent!0, right color=transparent!100]
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[fcnavy] (0,0) rectangle (12.27,12);
+  \begin{scope}
+    \clip (0,0) rectangle (12.27,12);
+    \begin{scope}[shift={(3.55,3.7)}, scale=0.66, every node/.style={scale=0.66}]
+      \input{banner_art}
+    \end{scope}
+  \end{scope}
+  \fill[fcnavy] (0,0) rectangle (12.27,4.3);
+  \fill[fcnavy, path fading=upfade] (0,4.25) rectangle (12.27,6.4);
+  \fill[fcnavy] (0,0) rectangle (3.4,12);
+  \fill[fcnavy, path fading=leftfade] (3.35,0) rectangle (5.6,12);
+  \node[anchor=south west, inner sep=0] at (0.95,5.25) {\fclogoinv[0.5]};
+  \node[anchor=north west, inner sep=0, text=white, font=\fcblack\fontsize{50}{54}\selectfont] at (0.85,4.95) {eqdisco};
+  \node[anchor=north west, inner sep=0, text=fclight, align=left, font=\fcmedium\fontsize{16}{21}\selectfont] at (0.92,2.75)
+    {Discovering equations\\from data in Python};
+  \node[anchor=south west, inner sep=0, text=white, font=\ttfamily\fontsize{13}{16}\selectfont] at (0.95,0.6) {pip install eqdisco};
+\end{tikzpicture}
+\end{document}

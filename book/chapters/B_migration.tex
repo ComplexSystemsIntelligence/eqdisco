@@ -1,0 +1,54 @@
+\chapter{From the GP-OLS MATLAB toolbox}\label{app:migration}
+
+The GP-OLS MATLAB toolbox accompanied the paper of Mad\'ar, Abonyi and Szeifert \cite{madar:2005:gpols} and is distributed on the web site of the author's research group (\url{https://www.abonyilab.com/gp_index}). Its documentation describes a population structure that holds the chromosomes, the trees of the individuals, and the symbols, the operators and variables of the equations, and four functions that a program calls in turn: \code{gpols\_init(popusize, maxtreedepth, symbols)} creates the population variable and random initial trees; \code{gpols\_evaluate(popu, ixv, X, Y, Q, opte)} determines the linear parameters, applies orthogonal least squares to eliminate subtrees and computes the fitness of the individuals with indices \code{ixv}; \code{gpols\_mainloop} executes one evolutionary loop and steps to the next generation; and the script \code{gpols\_result} writes the current solution and the final result. The vector \code{opte} holds the two parameters of the tree-size penalty, the OLS threshold (a fraction between 0 and 1, or an integer number of terms) and a flag of polynomial evaluation; the optional vector \code{Q} turns least squares into weighted least squares.
+
+In \code{eqdisco} the whole program is one estimator:
+
+\begin{lstlisting}
+import eqdisco as eq
+
+model = eq.GPOLSRegressor(
+    population_size=50,          # popusize of gpols_init
+    max_depth=5,                 # maxtreedepth of gpols_init
+    functions=("add", "mul"),    # the operator symbols; terminals are the columns of X
+    err_threshold=0.02,          # opte(3), the OLS threshold
+    generations=30,              # the number of gpols_mainloop calls
+    random_state=0,
+).fit(X, y)
+print(model.equation_)           # gpols_result: the best equation
+print(model.gene_table())        # terms, weights and error reduction ratios
+\end{lstlisting}
+
+\Cref{tab:migration} maps the elements of the toolbox to \code{eqdisco}.
+
+\begin{table}[htbp]\centering\small
+\caption[Elements of the GP-OLS MATLAB toolbox and their counterparts.]{Elements of the GP-OLS MATLAB toolbox and their counterparts in \code{eqdisco}.}
+\label{tab:migration}
+\begin{tabular}{@{}p{0.43\textwidth}p{0.5\textwidth}@{}}
+\toprule
+GP-OLS MATLAB toolbox & \code{eqdisco} \\ \midrule
+\code{gpols\_init(popusize, maxtreedepth, symbols)} & \code{GPOLSRegressor(population\_size, max\_depth, functions)} \\
+\code{symbols} (operators and terminals) & \code{functions}; terminals are the columns of \code{X}, named by \code{feature\_names} \\
+\code{gpols\_evaluate(popu, ixv, X, Y, Q, opte)} & \code{fit(X, y)}; every new individual is evaluated internally \\
+\code{opte(1:2)}, tree-size penalty & \code{parsimony}, \code{max\_genes}, \code{max\_depth}, \code{model\_selection} \\
+\code{opte(3)}, OLS threshold & \code{err\_threshold} (a fraction of the explained variance) \\
+\code{opte(4)}, polynomial evaluation & \code{functions=("add", "mul")}, the default \\
+\code{Q}, weighted least squares & not provided in version 1.0 \\
+\code{gpols\_mainloop} & \code{generations}, \code{patience}, \code{time\_limit} \\
+\code{gpols\_result} & \code{equation\_}, \code{gene\_table()}, \code{history\_}, \code{pareto\_front\_} \\
+lagged regressors built by hand & \code{NARXRegressor(GPOLSRegressor(...), na, nb, nk)} \\
+-- & \code{backward\_check=True}: removal of collinear terms \\
+-- & \code{err\_guided}: ERR-guided variation (experimental) \\
+-- & \code{CooperativeOLSRegressor}: a shared library of terms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Differences in behavior.} Five differences should be known when results of the two implementations are compared.
+\begin{itemize}
+  \item \code{eqdisco} estimates the weights of the terms with an intercept and a tiny ridge penalty (\code{ridge=1e-8}), so that duplicated or constant terms do not make the least-squares problem singular.
+  \item The error reduction ratios are computed on centered data, so that they sum to the coefficient of determination of the model (\cref{sec:gpols:ols}).
+  \item After the forward pruning, the backward check removes terms whose unique contribution is below the threshold (\cref{sec:gpols:gpols}); \code{backward\_check=False} reproduces the original pruning.
+  \item The final model is selected from the archive of non-dominated individuals by the Bayesian information criterion (\code{model\_selection="bic"}); \code{model\_selection="best"} returns the most accurate individual, as the toolbox does.
+  \item For dynamic models the identification is followed by free-run simulation (\code{NARXRegressor.simulate}), the validation recommended in the paper.
+\end{itemize}

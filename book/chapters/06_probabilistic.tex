@@ -1,0 +1,138 @@
+\chapter{Probabilistic and language-guided search}\label{ch:prob}
+\begin{roadmap}
+Genetic programming returns a few good equations but says little about how certain the identification is. This chapter presents three methods that treat the search as sampling from a distribution over expressions. The Bayesian machine scientist samples structures in proportion to their approximate posterior probability; the grammar cross-entropy search, new in \code{eqdisco}, learns a probabilistic grammar from the best expressions it has seen; and language-model proposers draw candidates from the knowledge of the scientific literature that large language models have absorbed. The chapter ends with the safety measures that are needed when text written by a model becomes an equation.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:prob:problem}
+
+Twenty measured rates of an enzyme reaction are explained almost equally well by the Michaelis--Menten law $v=V_{\max}S/(K_m+S)$ \cite{michaelis:1913}, by $v=a(1-e^{-bS})$, and by a dozen larger equations. A search that returns one of them hides this ambiguity. A Bayesian view makes it explicit: every structure $f$ has a posterior probability $p(f\mid\Ds)\propto p(\Ds\mid f)\,p(f)$, the product of the evidence of the data for the structure and a prior that encodes which equations are plausible before seeing the data. Sampling structures in proportion to their posterior shows which equations compete and how much the data prefer one over the others \cite{guimera:2020:bms}.
+
+The three methods of this chapter differ in where the distribution over expressions comes from (\cref{fig:prob:idea}). The Bayesian machine scientist defines it explicitly by an energy and samples it by Markov chain Monte Carlo. The grammar cross-entropy search learns a sampling distribution from the best expressions found so far, as probabilistic incremental program evolution \cite{salustowicz:1997:pipe} and deep symbolic regression \cite{petersen:2021:dsr} do. A language model brings a distribution learned from text, which knows that rates saturate, that forces fall with the square of the distance, and that physical laws respect units \cite{merler:2024:icsr,shojaee:2025:llmsr,grayeli:2024:lasr}.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=3mm and 4mm, >={Latex[length=2mm]}, every node/.style={font=\footnotesize}]
+  % BMS
+  \node[block, text width=25mm] (b1) {Bayesian machine scientist};
+  \node[data, below=of b1, text width=25mm] (b2) {energy\\ $E=\tfrac12\BIC+\text{prior}$};
+  \node[block, below=of b2, text width=25mm, fill=fcbrand!3] (b3) {Metropolis moves, parallel tempering};
+  \node[result, below=of b3, text width=25mm] (b4) {posterior over structures};
+  \draw[arrow] (b2) -- (b3); \draw[arrow] (b3) -- (b4);
+  % GCE
+  \node[block, right=9mm of b1, text width=25mm] (g1) {grammar cross-entropy};
+  \node[data, below=of g1, text width=26mm] (g2) {probability table\\ \mbox{$P(s\mid\text{parent},\text{pos.})$}};
+  \node[block, below=of g2, text width=25mm, fill=fcbrand!3] (g3) {sample a batch, keep the top $\varepsilon$};
+  \node[result, below=of g3, text width=25mm] (g4) {table moves toward the elite};
+  \draw[arrow] (g2) -- (g3); \draw[arrow] (g3) -- (g4);
+  \draw[arrow] (g4.east) -- ++(3mm,0) |- (g2.east);
+  % LLM
+  \node[block, right=9mm of g1, text width=25mm] (l1) {language-model proposals};
+  \node[data, below=of l1, text width=25mm] (l2) {prompt: context,\\ data, best fits};
+  \node[block, below=of l2, text width=25mm, fill=fcbrand!3] (l3) {parse safely, fit constants};
+  \node[result, below=of l3, text width=25mm] (l4) {pool of equations, feedback};
+  \draw[arrow] (l2) -- (l3); \draw[arrow] (l3) -- (l4);
+  \draw[arrow] (l4.east) -- ++(3mm,0) |- (l2.east);
+\end{tikzpicture}
+\caption[Three ways of sampling equations.]{Three ways of sampling equations. The Bayesian machine scientist samples an explicit posterior; the grammar cross-entropy search learns its sampling distribution from the best expressions; a language model proposes skeletons from scientific context and receives the best fits as feedback.}
+\label{fig:prob:idea}
+\end{figure}
+
+\section{Theory}\label{sec:prob:theory}
+
+\subsection{The Bayesian machine scientist}\label{sec:prob:bms}
+
+Guimer\`a et al.\ \cite{guimera:2020:bms} define the energy of an expression $f$ with fitted parameters as
+\begin{equation}
+  E(f)=\tfrac12\,\BIC(f)+\sum_{o\in f}\lambda_o ,
+  \label{eq:prob:energy}
+\end{equation}
+where the BIC approximates $-2\ln p(\Ds\mid f)$, the marginal likelihood of the structure, and $\lambda_o$ is the prior cost of each operation $o$ in $f$; at unit temperature $e^{-E}$ is then proportional to the posterior probability of the structure. In the original work the prior costs were estimated from a corpus of equations; \code{eqdisco} uses a common cost \code{prior\_penalty} per operation or a dictionary of costs. The structures are sampled by a Metropolis chain whose moves replace a node by another of the same arity, regrow a subtree, add a new root or remove the root. The posterior landscape is rugged, so several chains run at temperatures $1=T_1<T_2<\dots$ and exchange their states every few steps (parallel tempering); the hot chains cross barriers and pass good structures to the cold one.
+
+\code{eqdisco} reports the visited structures with two estimates of their posterior probability. The \emph{share} of the unit-temperature chain converges to the posterior only for long chains. The \emph{energy-based} estimate normalizes $e^{-E}$ over the visited structures, a BIC approximation of Bayesian model averaging that is reliable as soon as the competitive structures have been visited. The proposal distribution of the moves is not exactly symmetric, so the chain targets the posterior only approximately; the sample serves to rank structures and to measure how decisive the data are.
+
+\begin{algobox}{Bayesian machine scientist with parallel tempering}{bms}
+\begin{enumerate}
+  \item Start one chain per temperature $T_k$ from a random small expression; fit its parameters; compute its energy \eqref{eq:prob:energy}.
+  \item For each step and each chain: propose a move (node replacement, subtree regrowth, root addition or removal); fit the parameters of the proposal; accept with probability $\min\{1,\exp(-(E'-E)/T_k)\}$.
+  \item Every \code{swap\_interval} steps, propose to exchange the states of neighboring chains $k,k+1$ and accept with probability $\min\{1,\exp((E_k-E_{k+1})(1/T_k-1/T_{k+1}))\}$.
+  \item After a burn-in, record every structure visited by the unit-temperature chain with its energy; normalize $e^{-E}$ over the distinct structures; return the structure of lowest energy as the maximum a posteriori model.
+\end{enumerate}
+\end{algobox}
+\index{Bayesian machine scientist}\index{parallel tempering}\index{BayesianSymbolicRegressor@\code{BayesianSymbolicRegressor}}
+
+\subsection{Grammar cross-entropy search (new)}\label{sec:prob:gce}
+
+The cross-entropy method \cite{rubinstein:2004:ce} optimizes by sampling: it draws candidates from a parametric distribution, keeps the best fraction, and refits the distribution to them. Applied to expressions, the distribution is a probabilistic grammar. \code{eqdisco} uses a table $P(s\mid c)$ that gives the probability of the symbol $s$ (a function, a variable or a constant) in the context $c=(\text{parent symbol},\text{argument position})$, so that the table can learn, for example, that the first argument of a product is often a sine. Each iteration samples a batch of expressions top-down from the table, fits their constants, scores them by the reward $1/(1+\mathrm{NRMSE})$ after linear scaling, keeps the \emph{elite} above the $1-\varepsilon$ quantile of the rewards, and moves every row of the table toward the symbol frequencies of the elite with a learning rate; a floor on the probabilities keeps every symbol reachable. Keeping only the best few percent is the \emph{risk-seeking} principle of deep symbolic regression \cite{petersen:2021:dsr}: what matters is the best expression, not the average one. Petersen et al.\ train a recurrent network by policy gradients for this purpose; the tabular version of \code{eqdisco}, \textbf{new in this package}, needs no network, converges in a few dozen iterations on small problems, and its table can be read: the probabilities show which structure the search believes in.
+
+\subsection{Language models as proposers}\label{sec:prob:llm}
+
+Large language models have read a large share of the scientific literature and can propose equations that fit a verbal description of a problem. Merler et al.\ \cite{merler:2024:icsr} let a model refine a functional form iteratively from the data and the errors of earlier proposals, with an external optimizer for the coefficients (in-context symbolic regression); Shojaee et al.\ \cite{shojaee:2025:llmsr} represent equations as programs, let the model propose skeletons from the scientific context, and evolve them with a numerical optimizer (LLM-SR); Grayeli et al.\ \cite{grayeli:2024:lasr} abstract the best hypotheses of a genetic programming run into textual concepts that guide later proposals (LaSR); FunSearch \cite{romeraparedes:2024:funsearch} pairs a model with an evaluator to discover programs. Common to all is a loop of prompt, proposals, numerical fitting and feedback.
+
+\code{eqdisco} implements this loop without depending on any provider. A \emph{proposer} is any Python callable that maps a prompt to text, so it can wrap the client library of any model. The prompt (\code{llm.build\_prompt}) states the task and the meaning and units of the variables, summarizes the data, lists sample rows and the best equations found so far with their errors, and asks for new candidates with constants written as \code{c0}, \code{c1}, \dots. The answer is parsed line by line into expressions whose constants become free parameters, the parameters are fitted by Levenberg--Marquardt with restarts, and the pool of evaluated equations is updated. Proposals can also be injected into the population of genetic programming every few generations (\code{llm\_proposer} of \code{SymbolicRegressor}). An offline \code{TemplateProposer}, which draws from a list of templates, makes the loop testable and serves as a knowledge-based baseline.
+
+\paragraph{Safety.} Text written by a model is untrusted input. SymPy's parser evaluates its input as Python code, so passing the answer of a model directly to it would let the model execute arbitrary code. \code{eqdisco} therefore screens every proposal before parsing: the text may contain only digits, letters, arithmetic operators, parentheses, commas, dots and spaces, no double underscores and at most 2\,000 characters, and every identifier must be a variable name, a constant name \code{c0}, \code{c1}, \dots, or a known function. Lines that fail the check are discarded silently, and every prompt sent is kept in \code{prompts\_} for auditing.
+
+\begin{summarybox}{Probabilistic and language-guided search}
+\begin{itemize}
+  \item The Bayesian machine scientist (\cref{alg:bms}) samples structures with energy $\tfrac12\BIC$ plus a prior; the normalized $e^{-E}$ over the visited structures estimates their posterior and shows how decisive the data are.
+  \item The grammar cross-entropy search (new) learns a context-dependent symbol table from the best few percent of each batch; its table can be read.
+  \item Language models propose equation skeletons from context and feedback; \code{eqdisco} accepts any callable as proposer, fits the constants, and screens every proposal before parsing.
+  \item Main parameters: \code{prior\_penalty}, \code{temperatures}, \code{n\_steps}; \code{elite\_fraction}, \code{batch\_size}, \code{learning\_rate}; \code{proposer}, \code{n\_proposals}, \code{n\_iterations}.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:prob:api}
+
+\begin{apibox}{BayesianSymbolicRegressor(functions=..., n\_steps=2000, temperatures=(1.0, 1.6, 2.6, 4.2), prior\_penalty=1.0, prior=None, ...)}
+\begin{description}
+  \item[Results] \code{equation\_} (the maximum a posteriori structure), \code{posterior\_} (equation, posterior, share, energy, BIC, size), \code{trace\_}, \code{acceptance\_}, \code{pareto\_front\_}.
+  \item[Related] \code{GrammarCERegressor(n\_iterations, batch\_size, elite\_fraction, learning\_rate, ...)} with \code{probabilities\_} and \code{history\_}; \code{LLMGuidedRegressor(proposer, n\_iterations, n\_proposals, description, ...)} with \code{prompts\_}; \code{TemplateProposer(templates, n)}; \code{llm.build\_prompt}, \code{llm.parse\_proposals}, \code{llm.propose\_expressions}; \code{viz.plot\_posterior}.
+\end{description}
+\end{apibox}
+
+A real model is connected by a function of a few lines. With the client library of Anthropic, for example (the model name is an example):
+
+\begin{lstlisting}
+import anthropic
+client = anthropic.Anthropic()
+def proposer(prompt):
+    msg = client.messages.create(model="claude-sonnet-5-5", max_tokens=400,
+                                 messages=[{"role": "user", "content": prompt}])
+    return msg.content[0].text
+model = eq.LLMGuidedRegressor(proposer, n_iterations=5, description="...").fit(X, y)
+\end{lstlisting}
+
+\section{Examples}\label{sec:prob:examples}
+
+\paragraph{How certain is Michaelis--Menten?} Twenty rates of an enzyme reaction with 3\% noise are sampled with four chains at temperatures 1, 1.6, 2.6 and 4.2 for 2\,500 steps:
+
+\pysnippet{examples/05_probabilistic/plot_19_bayesian.py}{bms}
+
+The maximum a posteriori model is
+\[
+v=-0.0023+1.003\cdot\frac{2S}{0.6088+S},
+\]
+the Michaelis--Menten law with $V_{\max}\approx2.0$ and $K_m\approx0.61$ (true values 2.0 and 0.6). It carries an estimated posterior probability of 0.29 (\cref{fig:prob:bms}). The second structure, $1/(0.7345+S)$ with probability 0.26, is the same three-parameter family written differently: with linear scaling, $a+b/(K+S)$ and $a+2bS/(K+S)$ describe the same curves, so the data cannot prefer one form over the other. Its slightly higher energy and its different $K$ come from a less converged parameter fit, a reminder that the posterior of structures inherits the errors of the parameter estimation. The next four structures are again Michaelis--Menten forms with a redundant exponential or logarithm, so most of the posterior mass lies on one law. The acceptance rates of the four chains are between 0.31 and 0.35.
+
+The prior decides how much complexity the posterior tolerates. Without a prior cost per operation (penalty 0), the posterior mass is spread over sizes 6 to 11; with the default penalty 1, 58\% of the mass lies on structures of size 8 and 21\% on size 9; with penalty 3 the prior dominates and 82\% of the mass lies on trivial structures of size 2.
+
+\exfig[\textwidth]{05_probabilistic/plot_19_bayesian_1}[Posterior sampling of enzyme kinetics.]{Posterior sampling of enzyme kinetics. Left: energy of the unit-temperature chain. Middle: the structures with the highest estimated posterior probability. Right: the data with the three most probable models.}{prob:bms}
+
+\paragraph{Learning a grammar.} Nguyen-10, $2\sin x\cos y$, is searched by the grammar cross-entropy method with batches of 300 expressions and an elite of 5\%:
+
+\pysnippet{examples/05_probabilistic/plot_20_grammar_ce.py}{gce}
+
+After 40 iterations the best expression is exactly $2\sin x\cos y$, and the learned table puts probability 0.97 on a product at the root (\cref{fig:prob:gce}): the search distribution has concentrated on the right structure. The entropy of the table falls as the elite becomes homogeneous. The elite fraction is the main parameter, and its effect is not monotone: with elites of 1, 5, 20 and 50\%, the mean best reward after 25 iterations is 0.949, 0.996, 0.949 and 0.983 in three runs each. A very small elite learns from too few examples, a large one from mediocre ones.
+
+\exfig{05_probabilistic/plot_20_grammar_ce_1}[Grammar cross-entropy search on Nguyen-10.]{Grammar cross-entropy search on Nguyen-10. Left: best and mean elite reward (blue) and the mean entropy of the table (vermilion) over the iterations. Right: the learned probabilities of the root symbol.}{prob:gce}
+
+\paragraph{Proposals from domain knowledge.} Thirty enzyme rates are given to the proposer loop together with a description of the task and the variable. The offline template proposer stands in for a language model, so the example runs without network access:
+
+\pysnippet{examples/05_probabilistic/plot_21_llm_proposals.py}{llm}
+
+The first prompt states the task, the meaning and unit of $S$, a summary of the data and eight sample rows, and asks for three candidates; the script prints it. The loop returns $1.993\,S/(S+0.5868)$, Michaelis--Menten with the right constants (\cref{fig:prob:llm}). Given to genetic programming as an injection source, the same proposer leads to $-0.0022+1.994\,S/(S+0.585)$ after ten generations. With this offline proposer, one proposal per iteration reaches a final error of $7.1\cdot10^{-4}$, three or six proposals $6.9\cdot10^{-4}$, the level of the noise. A real language model brings a much larger repertoire than seven templates, and its value lies precisely in proposing forms that a generic search would reach only by chance; its proposals must be checked by the same fitting and validation as any other.
+
+\exfig{05_probabilistic/plot_21_llm_proposals_1}[An iterative proposal loop for enzyme kinetics.]{An iterative proposal loop for enzyme kinetics. Left: best mean squared error of the pool over the iterations. Right: the data with the three largest equations of the final Pareto front.}{prob:llm}
+
+\section{Further reading}\label{sec:prob:further}
+
+Guimer\`a et al.\ \cite{guimera:2020:bms} introduced the Bayesian machine scientist and discuss priors learned from corpora of equations. Sa\l ustowicz and Schmidhuber \cite{salustowicz:1997:pipe} proposed probabilistic incremental program evolution, an early estimation-of-distribution algorithm for programs; Rubinstein and Kroese \cite{rubinstein:2004:ce} describe the cross-entropy method; McKay et al.\ \cite{mckay:2010:grammar} survey grammar-based GP. Petersen et al.\ \cite{petersen:2021:dsr} introduced risk-seeking policy gradients for symbolic regression; Biggio et al.\ \cite{biggio:2021:nesymres} and Kamienny et al.\ \cite{kamienny:2022:e2e} pretrain transformers to map data to equations. Merler et al.\ \cite{merler:2024:icsr}, Shojaee et al.\ \cite{shojaee:2025:llmsr} and Grayeli et al.\ \cite{grayeli:2024:lasr} represent the first generation of methods that use language models for equation discovery.

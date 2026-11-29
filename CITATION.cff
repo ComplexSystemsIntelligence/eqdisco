@@ -1,0 +1,66 @@
+cff-version: 1.2.0
+message: "If you use eqdisco, please cite it as below, together with the original publications of the methods you use."
+type: software
+title: "eqdisco: equation discovery, symbolic regression and genetic programming in Python"
+version: "1.0"
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/ComplexSystemsIntelligence/eqdisco"
+url: "https://complexsystemsintelligence.github.io/eqdisco"
+authors:
+  - family-names: Abonyi
+    given-names: János
+    affiliation: "University of Pannonia, Veszprém, Hungary"
+    orcid: "https://orcid.org/0000-0001-8593-1493"
+keywords:
+  - symbolic regression
+  - genetic programming
+  - equation discovery
+  - orthogonal least squares
+  - system identification
+  - interpretable machine learning
+references:
+  - type: article
+    title: "Genetic Programming for the Identification of Nonlinear Input-Output Models"
+    authors:
+      - family-names: Madár
+        given-names: János
+      - family-names: Abonyi
+        given-names: János
+      - family-names: Szeifert
+        given-names: Ferenc
+    journal: "Industrial & Engineering Chemistry Research"
+    volume: 44
+    issue: 9
+    start: 3178
+    end: 3186
+    year: 2005
+    doi: 10.1021/ie049626e
+  - type: article
+    title: "Genetic programming-based development of thermal runaway criteria"
+    authors:
+      - family-names: Kummer
+        given-names: Alex
+      - family-names: Varga
+        given-names: Tamás
+      - family-names: Abonyi
+        given-names: János
+    journal: "Computers & Chemical Engineering"
+    volume: 131
+    start: 106582
+    year: 2019
+    doi: 10.1016/j.compchemeng.2019.106582
+  - type: article
+    title: "Genetic programming-based symbolic regression for goal-oriented dimension reduction"
+    authors:
+      - family-names: Dörgő
+        given-names: Gyula
+      - family-names: Kulcsár
+        given-names: Tibor
+      - family-names: Abonyi
+        given-names: János
+    journal: "Chemical Engineering Science"
+    volume: 244
+    start: 116769
+    year: 2021
+    doi: 10.1016/j.ces.2021.116769

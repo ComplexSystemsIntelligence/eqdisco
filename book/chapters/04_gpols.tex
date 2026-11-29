@@ -1,0 +1,162 @@
+\chapter{Linear-in-parameters models: OLS, MGGP and GP-OLS}\label{ch:gpols}
+\begin{roadmap}
+Many models of engineering practice are sums of nonlinear terms with linear weights: polynomial and NARX models, rate laws with several mechanisms, empirical correlations. This chapter shows how this structure makes the search easier. Orthogonal least squares estimates the weights and measures the contribution of each term by its error reduction ratio; multi-gene genetic programming evolves the terms; and GP-OLS, the method from which \code{eqdisco} grew, uses the error reduction ratio to prune the terms that do not contribute. Two new methods follow, ERR-guided variation and a cooperative algorithm in which the population is a library of terms, both evaluated honestly on test problems.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:gpols:problem}
+
+A tree evolved by genetic programming mixes structure and parameters: changing one node can change the meaning of the whole tree. Many target functions, however, are of the form
+\begin{equation}
+  y=w_0+\sum_{j=1}^{m}w_j\,\varphi_j(\xv)+e ,
+  \label{eq:gpols:lip}
+\end{equation}
+a weighted sum of nonlinear terms $\varphi_j$ (\emph{genes}) with linear weights $w_j$. Such \emph{linear-in-parameters} models include polynomial models, the nonlinear autoregressive models with exogenous inputs (NARX) of system identification \cite{leontaritis:1985:narmax,billings:2013:narmax}, and most empirical correlations of chemical engineering. For a given set of terms the weights follow from linear least squares in one step; only the terms have to be searched. Hinchliffe, McKay and Willis applied this idea to process modeling \cite{mckay:1997:steady,hinchliffe:2003:dynamic}, and Searson's GPTIPS made it popular as multi-gene genetic programming \cite{searson:2010:gptips,searson:2015:gptips2}.
+
+The structure offers more than fast weights. Orthogonal least squares \cite{chen:1989:ols} decomposes the explained variance of the model into contributions of the individual terms, the \emph{error reduction ratios}. GP-OLS \cite{madar:2005:gpols} uses them to prune: a tree built from additions and multiplications is read as a sum of terms, OLS assigns each term its contribution, and terms below a threshold are cut from the tree before it reproduces (\cref{fig:gpols:idea}). The search is spared from carrying useless terms, and the models stay small and interpretable.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[level distance=9mm, every node/.style={font=\scriptsize\sffamily}]
+  \tikzset{level 1/.style={sibling distance=26mm}, level 2/.style={sibling distance=13mm}, level 3/.style={sibling distance=8mm}}
+  \node[opn] (r) {$+$}
+    child[tedge] {node[opn] {$+$}
+      child[tedge] {node[opn] (t1) {$\times$} child[tedge]{node[varn]{$x_1$}} child[tedge]{node[varn]{$x_0$}}}
+      child[tedge] {node[opn] (t2) {$\times$} child[tedge]{node[varn]{$x_2$}} child[tedge]{node[varn]{$x_3$}}}}
+    child[tedge] {node[opn] {$+$}
+      child[tedge] {node[opn] (t3) {$\times$} child[tedge]{node[varn]{$x_2$}} child[tedge]{node[varn]{$x_2$}}}
+      child[tedge] {node[varn] (t4) {$x_3$}}};
+  \node[note, below=17mm of t1] (e1) {ERR 0.66};
+  \node[note, below=17mm of t2, text=fcverm] (e2) {ERR 0.002};
+  \node[note, below=17mm of t3] (e3) {ERR 0.33};
+  \node[note, below=10mm of t4, text=fcverm] (e4) {ERR 0.001};
+  \draw[hl, fcverm] ($(t2)+(-6mm,3.5mm)$) rectangle ($(t2)+(6mm,-12.5mm)$);
+  \draw[hl, fcverm] ($(t4)+(-3.5mm,3.5mm)$) rectangle ($(t4)+(3.5mm,-3.5mm)$);
+  \begin{scope}[xshift=58mm, yshift=-12mm]
+    \node[block, text width=34mm, font=\footnotesize] (ols) {orthogonal least squares\\ weights $w_j$ and $\ERR_j$};
+    \node[result, below=5mm of ols, text width=34mm, font=\footnotesize] (pr) {terms with $\ERR_j<\delta$\\ are cut from the tree};
+    \node[data, below=5mm of pr, text width=34mm, font=\footnotesize] (m) {$\hat y=w_0+w_1x_0x_1+w_2x_2^2$};
+    \draw[arrow] (ols) -- (pr); \draw[arrow] (pr) -- (m);
+  \end{scope}
+\end{tikzpicture}
+\caption[The idea of GP-OLS.]{The idea of GP-OLS. The additions at the top of a tree split it into terms; orthogonal least squares estimates their weights and error reduction ratios; terms whose ratio is below the threshold $\delta$ (vermilion) are removed from the tree, which then carries only the terms that explain the data.}
+\label{fig:gpols:idea}
+\end{figure}
+
+\section{Theory}\label{sec:gpols:theory}
+
+\subsection{Orthogonal least squares and the error reduction ratio}\label{sec:gpols:ols}
+
+Let $\Phim=[\boldsymbol\varphi_1,\dots,\boldsymbol\varphi_m]\in\R^{N\times m}$ hold the values of the terms on the data, with the columns and $\yv$ centered so that the intercept drops out. Orthogonal least squares \cite{chen:1989:ols} factors $\Phim=\mathbf W\Am$ with an upper unit-triangular $\Am$ and mutually orthogonal columns $\mathbf w_1,\dots,\mathbf w_m$ of $\mathbf W$, computed by the modified Gram--Schmidt procedure in a chosen order of the terms. In the orthogonal basis the model is $\yv=\sum_j g_j\mathbf w_j+\ev$ with $g_j=\mathbf w_j\T\yv/\mathbf w_j\T\mathbf w_j$, and the sum of squares of $\yv$ splits into independent parts:
+\begin{equation}
+  \yv\T\yv=\sum_{j=1}^m g_j^2\,\mathbf w_j\T\mathbf w_j+\ev\T\ev ,\qquad
+  \ERR_j=\frac{g_j^2\,\mathbf w_j\T\mathbf w_j}{\yv\T\yv}.
+  \label{eq:gpols:err}
+\end{equation}
+The \emph{error reduction ratio} $\ERR_j$ is the share of the output variance that term $j$ explains in addition to the terms before it; because $\yv$ is centered, the ratios sum to the coefficient of determination $R^2$ of the model. The weights of the original terms follow from $\Am\wv=\mathbf g$ by back substitution. The ratios depend on the order: a term that is correlated with an earlier one receives only what the earlier one did not explain. \emph{Forward regression with OLS} (FROLS) \cite{chen:1989:ols,billings:2013:narmax} removes the arbitrariness by choosing at every step, among the remaining candidates, the term with the largest ratio given the terms already chosen, and stops when the ratio falls below a tolerance or when an information criterion stops improving.
+
+\begin{algobox}{Forward regression with orthogonal least squares (FROLS)}{frols}
+\begin{enumerate}
+  \item Center $\yv$ and the candidate columns $\boldsymbol\varphi_1,\dots,\boldsymbol\varphi_M$; set the selected set $\mathcal S=\emptyset$.
+  \item For every candidate $j\notin\mathcal S$, orthogonalize $\boldsymbol\varphi_j$ against the already orthogonalized selected columns, $\mathbf w_j=\boldsymbol\varphi_j-\sum_{s\in\mathcal S}\frac{\mathbf w_s\T\boldsymbol\varphi_j}{\mathbf w_s\T\mathbf w_s}\mathbf w_s$, and compute $\ERR_j$ by \eqref{eq:gpols:err}.
+  \item Add the candidate with the largest $\ERR_j$ to $\mathcal S$; stop when it is below the tolerance, when $m$ terms are selected, or when the BIC (or AIC) of the model no longer decreases.
+  \item Recover the weights of the selected terms by back substitution and the intercept from the means.
+\end{enumerate}
+\end{algobox}
+\index{orthogonal least squares}\index{error reduction ratio}\index{FROLS}
+
+\subsection{Multi-gene genetic programming}\label{sec:gpols:mggp}
+
+In multi-gene GP (MGGP) an individual is a list of up to $m$ genes, each an expression tree, and its prediction is the least-squares combination \eqref{eq:gpols:lip}. Variation acts on two levels \cite{searson:2010:gptips}: \emph{high-level crossover} exchanges whole genes between two individuals, \emph{low-level crossover} exchanges subtrees between one gene of each parent, and gene-level mutations add a new random gene or delete one. The weights are re-estimated for every new individual, with a tiny ridge penalty that keeps the estimate stable when two genes are collinear. Arnaldo, Krawiec and O'Reilly \cite{arnaldo:2014:mrgp} pushed the idea further by regressing on all subtrees of a single tree.
+
+\subsection{GP-OLS}\label{sec:gpols:gpols}
+
+GP-OLS \cite{madar:2005:gpols} was proposed for the identification of linear-in-parameters input--output models of dynamical systems, such as NAARX and polynomial ARMA models. With the function set $\{+,\times\}$ every tree is a polynomial; the additions at the top of the tree separate it into terms, and the products below them form the monomials. Orthogonal least squares computes the weights and the error reduction ratio of every term, and terms whose ratio is below a threshold $\delta$ are removed from the tree, which is written back into the population (Lamarckian pruning). The fitness of the pruned tree combines its error with a penalty on its size. Any function set can be used in \code{eqdisco}; the default is $\{+,\times\}$ as in the paper.
+
+Pruning by the ratios of a single orthogonalization inherits their order dependence: when two terms are nearly collinear, the first one in the order receives a large ratio and the second a small one, even if the second carries the real information. \code{eqdisco} therefore adds a \emph{backward check}: after the forward pruning, the unique contribution of each remaining term, $u_j=R^2-R^2_{(-j)}$, the loss of explained variance when the term alone is removed, is computed, and terms with $u_j<\delta$ are removed one by one, the smallest first. The check is independent of the order and removes terms that are redundant given all the others.
+
+\begin{algobox}{GP-OLS with backward check}{gpols}
+\begin{enumerate}
+  \item Initialize a population of trees over $\{+,\times\}$ and the inputs (or another function set).
+  \item For every new tree: split it at the top-level additions into terms $\varphi_1,\dots,\varphi_m$; compute the weights and $\ERR_j$ by orthogonal least squares in the order of the terms.
+  \item Remove the terms with $\ERR_j<\delta$; then, while some term has unique contribution $u_j<\delta$, remove the one with the smallest $u_j$; re-estimate the weights; write the pruned tree back into the population.
+  \item Evaluate the pruned model by its error (and, for selection, its size); continue with selection and variation as in multi-gene GP (\cref{alg:gp}).
+  \item Select the final model from the archive (BIC by default) and report its terms with weights and error reduction ratios.
+\end{enumerate}
+\end{algobox}
+\index{GP-OLS}\index{GPOLSRegressor@\code{GPOLSRegressor}}
+
+\subsection{ERR-guided variation (new)}\label{sec:gpols:guided}
+
+The error reduction ratios also say which genes of an individual are weak and which are strong. ERR-guided variation, \textbf{new in \code{eqdisco}}, uses this information in the variation of MGGP: in high-level crossover and gene-level mutation the gene to be replaced is drawn with probability proportional to $1/(s_j+0.02)$, where $s_j$ is its share of the explained variance, and the gene donated to the other parent is drawn with probability proportional to $s_j+0.02$ (\code{err\_guided=True}) or uniformly (\code{err\_guided="replace"}). The expectation is that weak genes are replaced faster and strong genes spread faster. The operator is experimental and switched off by default, because the benchmark in \cref{sec:gpols:examples} did not show an advantage.
+
+\subsection{Cooperative OLS--GP (new)}\label{sec:gpols:coop}
+
+In GP-OLS every individual is a complete model. The \emph{cooperative} algorithm of \code{eqdisco}, \textbf{new in this package}, turns the population itself into a library of candidate terms. In every generation FROLS (\cref{alg:frols}) selects from the whole population the subset of terms that best explains the target; the selected individuals form the current model. Credit is assigned by orthogonal least squares: a selected individual earns its error reduction ratio, and an individual that was not selected earns the share of the \emph{residual} variance it could explain, its squared correlation with the residual of the current model. The members of the model are kept unchanged, and the others are replaced by offspring of tournament-selected parents, so the population is pushed toward the part of the data that the model does not yet explain. The forward selection path is a sequence of nested models of increasing size and gives the Pareto front of accuracy and complexity without extra cost. The idea combines GP-OLS with the cooperative coevolution of features in evolutionary feature synthesis \cite{arnaldo:2015:efs} and with FROLS.
+
+\begin{summarybox}{Linear-in-parameters models}
+\begin{itemize}
+  \item A model $w_0+\sum_jw_j\varphi_j(\xv)$ needs only its terms to be searched; the weights follow from least squares.
+  \item Orthogonal least squares assigns each term its error reduction ratio \eqref{eq:gpols:err}; the ratios sum to $R^2$ but depend on the order; FROLS chooses the order greedily (\cref{alg:frols}).
+  \item MGGP evolves lists of genes with high- and low-level crossover; GP-OLS prunes the terms with small ratios from the trees (\cref{alg:gpols}); \code{eqdisco} adds an order-independent backward check.
+  \item ERR-guided variation (new, experimental) and the cooperative OLS--GP library (new) use the ratios to guide the search.
+  \item Main parameters: \code{max\_genes}, \code{functions}, \code{err\_threshold} (the threshold $\delta$), \code{backward\_check}, \code{p\_high\_level}.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:gpols:api}
+
+\begin{apibox}{GPOLSRegressor(population\_size=300, generations=50, max\_genes=6, functions=("add", "mul"), err\_threshold=0.01, backward\_check=True, ...)}
+\begin{description}
+  \item[\code{err\_threshold}] the pruning threshold $\delta$ on the error reduction ratio and on the unique contribution.
+  \item[\code{backward\_check}] remove terms whose unique contribution is below $\delta$ after the forward pruning.
+  \item[\code{err\_guided}] \code{False}, \code{True} or \code{"replace"} (\cref{sec:gpols:guided}).
+  \item[Inherited from \code{MultiGeneRegressor}] \code{max\_genes}, \code{init\_depth}, \code{max\_depth}, \code{p\_crossover}, \code{p\_high\_level}, \code{p\_add\_gene}, \code{p\_delete\_gene}, \code{p\_constant}, \code{ridge}, \code{parsimony}, \code{selection}, \code{model\_selection}.
+  \item[Results] \code{equation\_}, \code{genes\_}, \code{coef\_}, \code{intercept\_}, \code{gene\_table()} (terms, sizes, weights, ERR), \code{pareto\_front\_}, \code{history\_}.
+  \item[Related] \code{MultiGeneRegressor}, \code{CooperativeOLSRegressor}, \code{ols.ols\_err}, \code{ols.forward\_ols}, \code{viz.plot\_terms}, \code{viz.plot\_err\_path}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:gpols:examples}
+
+\paragraph{The error reduction ratio and its order dependence.} The target $y=1.2x_0+0.9x_2-0.8x_0x_1$ plus 2\% noise is generated with $x_2=0.9x_0+0.2u$, so that $x_2$ is strongly correlated with $x_0$. FROLS searches the ten terms of the full quadratic polynomial of three variables:
+
+\pysnippet{examples/03_gpols/plot_11_ols_err.py}{frols}
+
+It selects $x_0$ ($\ERR=0.9439$), $x_0x_1$ (0.0478) and $x_2$ (0.0080) and stops; the weights $1.190$, $-0.801$ and $0.912$ are the true ones up to the noise. The small ratio of $x_2$ does not mean that $x_2$ is unimportant: when the same three terms are orthogonalized in the reverse order, $x_2$ receives 0.9407 and $x_0$ only 0.0159, and in the order $x_0x_1,x_0,x_2$ the ratios are 0.0094, 0.9823 and 0.0080 (\cref{fig:gpols:err}). The sum is always the same; its split reflects the order whenever terms are correlated. With noise levels of 0, 0.05, 0.2 and 0.5, the BIC, the AIC and an ERR tolerance of $10^{-3}$ all stop at the three correct terms.
+
+\exfig{03_gpols/plot_11_ols_err_1}[Error reduction ratios and their dependence on the order.]{Left: the ERR path of forward selection over a quadratic library; the cumulative sum approaches $R^2$. Right: the ratios of the three selected terms in three orders of orthogonalization. Because $x_2$ is correlated with $x_0$, whichever of the two comes first receives the shared variance.}{gpols:err}
+
+\paragraph{Multi-gene GP.} The rate $r=2c_Ac_B-0.5c_A^2+0.3c_B/(1+c_A)$, a sum of three mechanisms, is searched with at most four genes and the four arithmetic operations:
+
+\pysnippet{examples/03_gpols/plot_12_mggp.py}{mggp}
+
+The search returns exactly the three mechanisms, with weights 2.001, $-0.501$ and 0.299. The third gene is printed as $c_B/(c_A/c_A+c_A)$: without constants in the function set, GP builds the number 1 as $c_A/c_A$, a harmless redundancy that the simplifier of \cref{ch:analysis} removes. The error reduction ratios, 0.900, 0.098 and 0.002, say that the bimolecular term dominates and the inhibition term is a small correction (\cref{fig:gpols:mggp}). The number of genes matters up to the number of mechanisms: with at most 1, 2, 4 and 6 genes the median final normalized error is $2.6\cdot10^{-3}$, $8.6\cdot10^{-5}$, $4.3\cdot10^{-5}$ and $4.0\cdot10^{-5}$.
+
+\exfig{03_gpols/plot_12_mggp_1}[A multi-gene model of a reaction rate.]{A multi-gene model of a reaction rate with three mechanisms. Left: the Pareto front of the run with the selected 23-node model circled. Right: the error reduction ratios of its three genes.}{gpols:mggp}
+
+\paragraph{GP-OLS against plain MGGP.} The polynomial $y=2x_0x_1-1.5x_2^2+0.5x_0x_2x_3$ with 2\% noise is searched by GP-OLS and by MGGP with the same function set $\{+,\times\}$, population and number of generations:
+
+\pysnippet{examples/03_gpols/plot_13_gpols.py}{gpols}
+
+GP-OLS returns the three true terms with weights 1.999, $-1.500$ and 0.4999 and error reduction ratios 0.659, 0.326 and 0.015. MGGP finds the same three terms but keeps four more with tiny weights, among them a product of three sums; its model has 57 nodes against 21 and is no more accurate (\cref{fig:gpols:gpols}). The mean size of the individuals stays lower under GP-OLS throughout the run, because the pruned trees carry no dead terms. The threshold decides what counts as a term: thresholds of $10^{-3}$, $5\cdot10^{-3}$ and $10^{-2}$ keep all three terms ($R^2=0.99917$), while $0.05$ and $0.1$ remove the third term, whose ratio is 0.015, and the model drops to $R^2=0.98453$.
+
+\exfig{03_gpols/plot_13_gpols_1}[GP-OLS prunes what multi-gene GP keeps.]{GP-OLS prunes what multi-gene GP keeps. Left: error reduction ratios of the three terms of the GP-OLS model. Right: mean size of the individuals during the two runs; the final models have 21 (GP-OLS) and 57 nodes (MGGP).}{gpols:gpols}
+
+\paragraph{Does ERR guidance help?} A six-term polynomial in six variables is searched ten times by MGGP with uniform variation, with guided replacement only, and with full guidance:
+
+\pysnippet{examples/03_gpols/plot_14_err_guided.py}{guided}
+
+The median final normalized errors are $1.48\cdot10^{-2}$, $1.49\cdot10^{-2}$ and $2.00\cdot10^{-2}$, and the Mann--Whitney test finds no difference between uniform and full guidance ($p=0.91$; \cref{fig:gpols:guided}). The parameter study varies the share of high-level crossover (0.1, 0.3 and 0.6) with three runs per setting and is equally inconclusive: the median errors are $2.9\cdot10^{-2}$, $8.2\cdot10^{-5}$ and $2.9\cdot10^{-2}$ with uniform variation and $1.8\cdot10^{-3}$, $7.8\cdot10^{-3}$ and $1.7\cdot10^{-2}$ with full guidance, jumps of orders of magnitude without a pattern that would favor either. The operator is therefore off by default. An honest negative result is useful: the ratios already act through pruning in GP-OLS, and steering variation by them adds little on this problem.
+
+\exfig{03_gpols/plot_14_err_guided_1}[ERR-guided variation does not beat uniform variation.]{ERR-guided variation does not beat uniform variation. Left: median normalized error over ten runs per variant. Right: final errors of the ten runs; the Mann--Whitney test between uniform and fully guided variation gives $p=0.91$.}{gpols:guided}
+
+\paragraph{The cooperative library.} The target $y=2\sin x_0+x_1x_2+1/(1+x_2^2)$ with 1\% noise mixes a periodic, a multiplicative and a rational term. The cooperative algorithm uses a population of 150 terms and at most six terms in the model:
+
+\pysnippet{examples/03_gpols/plot_15_cooperative.py}{coop}
+
+The returned model, the one with the lowest BIC over all generations, contains $2\sin x_0$ and $1\cdot x_1x_2$ with the exact weights and approximates the rational term by four smooth functions of $x_2$; its error $1-R^2=2.5\cdot10^{-5}$ is at the level of the noise (\cref{fig:gpols:coop}). The left panel of the figure shows a property of greedy forward selection: after generation 20 the current model becomes worse although its six members are kept, because new candidates in the library can lead the greedy path to a different and poorer set of six terms. This is why the estimator keeps the best model over the whole run. The population size matters little on this problem: with 40, 80, 150 and 300 terms, the median $1-R^2$ is $2.6\cdot10^{-5}$, $2.6\cdot10^{-5}$, $2.5\cdot10^{-5}$ and $2.5\cdot10^{-5}$. The rational term is not found in closed form because the shared library rewards any term that reduces the residual, and four smooth terms do so earlier than the exact quotient; a smaller \code{max\_terms} or a function set with division changes this balance.
+
+\exfig{03_gpols/plot_15_cooperative_1}[A cooperative OLS--GP run.]{A cooperative OLS--GP run. Left: $1-R^2$ of the current model (blue) and its number of terms (vermilion) over the generations. Right: the Pareto front of the nested models along the forward selection path.}{gpols:coop}
+
+\section{Further reading}\label{sec:gpols:further}
+
+Chen, Billings and Luo \cite{chen:1989:ols} introduced orthogonal least squares with the error reduction ratio for nonlinear system identification; Billings \cite{billings:2013:narmax} gives a complete account of NARMAX modeling with FROLS. McKay, Willis and Barton \cite{mckay:1997:steady} and Hinchliffe and Willis \cite{hinchliffe:2003:dynamic} applied multi-gene GP to chemical processes; Searson \cite{searson:2010:gptips,searson:2015:gptips2} describes GPTIPS. Mad\'ar, Abonyi and Szeifert \cite{madar:2005:gpols} proposed GP-OLS and applied it to the identification of input--output models; \cref{app:migration} maps the functions of their MATLAB toolbox to \code{eqdisco}. Arnaldo, Krawiec and O'Reilly \cite{arnaldo:2014:mrgp} and Arnaldo, O'Reilly and Veeramachaneni \cite{arnaldo:2015:efs} develop regression on subtrees and cooperative feature synthesis.

@@ -1,0 +1,185 @@
+\chapter{Expressions, search spaces and parameters}\label{ch:expr}
+\begin{roadmap}
+Every method of the book manipulates the same object: an expression tree with numerical parameters. This chapter defines the representation, the built-in functions and their protection against undefined values, and the three computations that every search needs on a candidate: its value on the data, its derivatives with respect to the parameters, and guaranteed bounds over a region of the inputs. It then measures the size of the search space, compares ways of measuring the complexity of an equation, and introduces the two ideas that make the numerical constants tractable, linear scaling and gradient-based parameter estimation. The search methods themselves start in \cref{ch:gp}.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:expr:problem}
+
+An equation such as the rate of an Arrhenius-type reaction,
+\begin{equation}
+  r = k_0\,c\,e^{-E/T},
+  \label{eq:expr:arrhenius}
+\end{equation}
+consists of three kinds of symbols: functions (multiplication, the exponential, division, negation), variables ($c$ and $T$), and numerical constants ($k_0$ and $E$). Written as a tree, the functions are the inner nodes, and the variables and constants are the leaves (\cref{fig:expr:tree}). Every search method of the book generates, modifies and evaluates such trees, so their representation decides what is cheap and what is expensive. Genetic programming exchanges subtrees between two trees, which requires finding the extent of a subtree quickly; parameter estimation needs the derivatives of the tree with respect to its constants; constraint handling needs bounds of the tree over a box of inputs; simplification and export need a symbolic form.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[level distance=10mm, every node/.style={font=\scriptsize\sffamily}]
+  \tikzset{level 1/.style={sibling distance=20mm}, level 2/.style={sibling distance=14mm}, level 3/.style={sibling distance=11mm}, level 4/.style={sibling distance=10mm}}
+  \node[opn] (m1) {$\times$}
+    child[tedge] {node[cstn] {$k_0$}}
+    child[tedge] {node[opn] (m2) {$\times$}
+      child[tedge] {node[varn] {$c$}}
+      child[tedge] {node[opn] {exp}
+        child[tedge] {node[opn] {$\div$}
+          child[tedge] {node[cstn] {$-E$}}
+          child[tedge] {node[varn] {$T$}}}}};
+  \begin{scope}[xshift=-25mm, yshift=-60mm]
+    \node[note, anchor=west] at (-3mm,7.5mm) {prefix sequence (one array)};
+    \foreach \s/\st [count=\i from 0] in {$\times$/opn,$k_0$/cstn,$\times$/opn,$c$/varn,exp/opn,$\div$/opn,$-E$/cstn,$T$/varn} {
+      \node[\st, minimum size=6mm] (p\i) at (\i*7mm, 0) {\s};
+      \node[dimq] at (\i*7mm, -5.5mm) {\i};
+    }
+    \draw[hl] ($(p2.north west)+(-1.2mm,1.2mm)$) rectangle ($(p7.south east)+(1.2mm,-1.2mm)$);
+    \node[note, text width=60mm, anchor=north west] at (-3mm,-8mm) {the subtree rooted at position 2 is the contiguous block 2--7; its end is found by counting arities};
+  \end{scope}
+\end{tikzpicture}
+\caption[An expression tree and its prefix sequence.]{The Arrhenius-type rate \eqref{eq:expr:arrhenius} as an expression tree and as the prefix sequence stored by \code{eqdisco}. Operators are blue, variables green, constants orange. Every subtree occupies a contiguous block of the sequence, so it can be cut, copied or replaced by slicing.}
+\label{fig:expr:tree}
+\end{figure}
+
+The idea of \code{eqdisco} is to store an expression as a flat \emph{prefix sequence} of nodes, the order in which a depth-first traversal visits them, and to derive everything else from it. A subtree is a contiguous slice whose end is found by a single pass that counts arities; evaluation runs the sequence backwards with a stack; the constants, read in order, form the parameter vector $\thv$ of the expression. The same sequence is converted to SymPy for simplification, to LaTeX for printing and to source code for deployment.
+
+\section{Theory}\label{sec:expr:theory}
+
+\subsection{Representation}\label{sec:expr:representation}
+
+An expression $f$ is a sequence of nodes $(\nu_0,\nu_1,\dots,\nu_{\size{f}-1})$ in prefix order. A node is a function of the function set $\Fs$ with arity $\alpha\in\{1,2\}$, a variable $x_j$, or a constant. The \emph{size} $\size{f}$ is the number of nodes, the \emph{depth} $\depth(f)$ the number of edges on the longest path from the root to a leaf. The subtree rooted at position $s$ ends at the smallest $t>s$ for which the running sum $\sum_{l=s}^{t-1}(\alpha_l-1)$ reaches $-1$, where leaves have arity zero. Constants are free parameters by default; a constant can be marked as \emph{fixed}, which keeps it out of $\thv$ (the exponent 2 of a square, a factor $1/2$ that is part of a known law). The parameters of $f$ are collected in $\thv\in\R^p$ in the order of their appearance, and $f(\xv;\thv)$ denotes the expression with parameters $\thv$.
+
+\subsection{Primitives and protection}\label{sec:expr:primitives}
+
+The functions available to a search are called primitives. \Cref{tab:expr:primitives} lists the 23 built-in ones; others are added by \code{register\_primitive}. A search generates many expressions that are undefined somewhere in the data: a division by a difference that vanishes, a logarithm of a negative number, an exponential that overflows. Following Koza \cite{koza:1992}, \code{eqdisco} uses \emph{protected} operators that return a finite value everywhere: division by a number of magnitude below $10^{-10}$ returns 1, the logarithm and the square root act on the absolute value of their argument, and the argument of the exponential is clipped at 100. Protection keeps every candidate comparable, but it also creates artificial plateaus and discontinuities that the search can exploit. The analytic quotient $\mathrm{aq}(a,b)=a/\sqrt{1+b^2}$ of Ni, Drieberg and Rockett \cite{ni:2013:aq} is a smooth alternative to division; Keijzer \cite{keijzer:2003:scaling} proposed to reject candidates whose interval bounds include a singularity. Every exported model uses the same protected definitions, so a model computes after deployment exactly what it computed during the search.
+
+\begin{table}[htbp]\centering\small
+\caption[The built-in primitives.]{The built-in primitives of \code{eqdisco} with their weight in the weighted complexity measure and their protection. Leaves have weight 1.}
+\label{tab:expr:primitives}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright}p{0.28\textwidth}>{\raggedright}p{0.26\textwidth}r>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Name & Function & Weight & Protection \\ \midrule
+\code{add}, \code{sub}, \code{mul} & $a+b$, $a-b$, $ab$ & 1 & -- \\
+\code{neg} & $-a$ & 1 & -- \\
+\code{div}, \code{inv} & $a/b$, $1/a$ & 2 & 1 if $\abs{b}\le 10^{-10}$ \\
+\code{aq} & $a/\sqrt{1+b^2}$ & 2 & smooth everywhere \\
+\code{square}, \code{cube} & $a^2$, $a^3$ & 1.5, 2 & -- \\
+\code{sqrt} & $\sqrt{\abs{a}}$ & 2 & absolute value \\
+\code{pow} & $a^b$ & 4 & exact for integer $b$, $\abs{a}^b$ otherwise \\
+\code{exp}, \code{log} & $e^{\min(a,100)}$, $\ln\abs{a}$ & 3 & clipping, absolute value, 0 at 0 \\
+\code{sin}, \code{cos}, \code{tan} & trigonometric & 3 & \code{tan} protected near its poles \\
+\code{tanh}, \code{atan}, \code{logistic}, \code{gauss} & $\tanh a$, $\arctan a$, $1/(1+e^{-a})$, $e^{-a^2}$ & 3 & bounded \\
+\code{abs}, \code{max}, \code{min} & $\abs{a}$, $\max(a,b)$, $\min(a,b)$ & 1.5, 2, 2 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation and the parameter Jacobian}\label{sec:expr:jacobian}
+
+An expression is evaluated on all $N$ samples at once: the prefix sequence is read backwards, leaves push a column (the variable or the constant broadcast to length $N$), and a function pops its arguments and pushes its value. The cost is $O(N\size{f})$ vector operations. Parameter estimation also needs the Jacobian $\Jm\in\R^{N\times p}$ with entries $J_{ik}=\partial f(\xv_i;\thv)/\partial\theta_k$. \code{eqdisco} computes it in the same backward pass by forward-mode automatic differentiation: every stack entry carries its value $v$ and its gradient $\nabla_{\thv}v\in\R^{N\times p}$; a constant $\theta_k$ pushes the $k$-th unit vector, a variable a zero gradient, and a function $g$ of arguments $a_1,\dots,a_\alpha$ combines them by the chain rule,
+\begin{equation}
+  \nabla_{\thv}\,g(a_1,\dots,a_\alpha)=\sum_{l=1}^{\alpha}\frac{\partial g}{\partial a_l}\,\nabla_{\thv}a_l ,
+  \label{eq:expr:chain}
+\end{equation}
+with the partial derivatives of every primitive stored in its definition (including the derivatives of the protected versions). The cost grows to $O(Np\size{f})$, which is small because evolved expressions rarely have more than a dozen parameters.
+
+\subsection{Interval bounds}\label{sec:expr:interval}
+
+Interval arithmetic \cite{moore:2009:interval} replaces every quantity by an interval $[\underline{z},\overline{z}]$ that is guaranteed to contain it and propagates the intervals through the functions: $[\underline a,\overline a]+[\underline b,\overline b]=[\underline a+\underline b,\overline a+\overline b]$, the product takes the minimum and maximum of the four end-point products, monotone functions map end points to end points, and periodic or non-monotone functions use their known extrema. Given a box $\underline{\xv}\le\xv\le\overline{\xv}$, one pass over the tree returns a bound $[\underline f,\overline f]$ of the expression over the whole box. The bound is exact when every variable occurs once in a monotone expression; when a variable occurs several times, the occurrences are treated as independent and the bound overestimates the range (the \emph{dependency problem}). Splitting the box into sub-boxes and taking the union of their bounds reduces the overestimation, at a cost that grows with the number of sub-boxes. Interval bounds are used in \cref{ch:knowledge} to check shape constraints, in the simplifier to detect constant subtrees, and in the analysis of extrapolation.
+
+\subsection{The size of the search space}\label{sec:expr:space}
+
+How many expressions are there? A full binary tree with $k$ inner nodes has $k+1$ leaves, and the number of distinct tree shapes is the Catalan number $\frac{1}{k+1}\binom{2k}{k}$; every inner node can carry any binary function and every leaf any terminal, so the number of labeled trees grows like $4^k\,\abs{\Fs}^k\,\abs{\Ts}^{k+1}$ up to polynomial factors. Many of these trees compute the same function ($x_0+x_1$ and $x_1+x_0$, $x_0\cdot c_1\cdot c_2$ and $x_0\cdot c$). \code{eqdisco} counts the \emph{canonical} expressions, with the arguments of commutative operators ordered and constant-only subtrees merged into one parameter, by the enumerator of \cref{sec:sparse:exhaustive}. Even this reduced space grows exponentially with the size (\cref{sec:expr:examples}), which is why every method restricts the search: by a maximum size, a small function set, a limit on the number of parameters, a grammar, or a prior distribution over expressions.
+
+\subsection{Complexity}\label{sec:expr:complexity}
+
+Symbolic regression trades accuracy for simplicity, so it needs a measure of complexity $C(f)$. The simplest is the size $\size{f}$; the depth is cheaper to bound but less informative. The \emph{weighted size} sums node weights that make nonlinear functions more expensive than additions (\cref{tab:expr:primitives}). The \emph{recursive} measure of Kommenda et al.\ \cite{kommenda:2015:complexity} composes the complexities of the children: a constant counts 1, a variable 2, a sum the sum of the complexities of its arguments, a product or a quotient the product of $(c_l+1)$, a square $c^2$, a square root $c^3$, and a transcendental function $2^c$. It charges nested nonlinearities far more than wide sums and thus prefers additive models with simple terms, which are easier to interpret. The number of parameters and the number of distinct variables are further measures. All are available through \code{fitness.complexity}; \code{size} is the default.
+
+\subsection{Losses and information criteria}\label{sec:expr:losses}
+
+The default loss is the mean squared error $\MSE=\frac1N\sum_i(y_i-\hat y_i)^2$; its normalized version $\NMSE=\MSE/\Var(\yv)=1-R^2$ is scale-free and is used in the figures. Mean absolute error, the Huber loss and the maximum error are robust alternatives; the logistic loss and the misclassification rate serve classification (\cref{ch:beyond}). When equations of different size are compared on the same data, an information criterion penalizes the parameters. With Gaussian errors the maximized log-likelihood is $\ln\hat L=-\tfrac N2\left(\ln(2\pi\,\mathrm{RSS}/N)+1\right)$, where RSS is the residual sum of squares, and
+\begin{equation}
+  \AIC=2(p+1)-2\ln\hat L,\qquad \BIC=(p+1)\ln N-2\ln\hat L
+  \label{eq:expr:ic}
+\end{equation}
+\cite{akaike:1974:aic,schwarz:1978:bic}, where $p$ counts the fitted parameters including the two of linear scaling and the extra one stands for the error variance. Neither criterion knows the structure of the tree. A two-part description length that also codes the structure, $L=-\ln\hat L+\size{f}\ln n_s+\tfrac p2\ln N$ with $n_s$ the number of available symbols \cite{rissanen:1978:mdl}, is a simplified form of the criterion that Bartlett, Desmond and Ferreira \cite{bartlett:2024:esr} use to rank exhaustively enumerated equations (\cref{sec:sparse:exhaustive}).
+
+\subsection{Linear scaling}\label{sec:expr:scaling}
+
+A target $y=120+35\,x_0x_1$ has the shape of $x_0x_1$, but a search that compares raw predictions with the target rewards $x_0x_1$ only after it has assembled the constants 120 and 35. Keijzer \cite{keijzer:2003:scaling,keijzer:2004:scaled} proposed to evaluate every candidate $f$ in its best affine form $a+b\,f$, with the least-squares values
+\begin{equation}
+  b=\frac{\sum_i(f_i-\bar f)(y_i-\bar y)}{\sum_i(f_i-\bar f)^2},\qquad a=\bar y-b\bar f ,
+  \label{eq:expr:scaling}
+\end{equation}
+which cost one pass over the data. The mean squared error after scaling is $\Var(\yv)(1-\rho_{fy}^2)$, where $\rho_{fy}$ is the correlation of $f$ and $\yv$: the search then rewards shapes, not constants, and the offset and scale of the target no longer matter. Linear scaling is on by default in \code{eqdisco}; the printed equations show $a$ and $b$ as the outer constants.
+
+\subsection{Parameter estimation}\label{sec:expr:lm}
+
+Constants inside nonlinear functions, such as $E$ in \eqref{eq:expr:arrhenius}, are not reached by linear scaling. With the analytic Jacobian of \cref{sec:expr:jacobian}, the parameters of a structure are estimated by nonlinear least squares, $\min_{\thv}\sum_i\big(y_i-a-b\,f(\xv_i;\thv)\big)^2$, with the Levenberg--Marquardt method \cite{levenberg:1944,marquardt:1963}: each step solves $(\Jm\T\Jm+\lambda\,\mathrm{diag}(\Jm\T\Jm))\,\delta=\Jm\T\ev$ for the residual vector $\ev$ and adapts the damping $\lambda$. \code{eqdisco} calls the implementation of SciPy with the analytic Jacobian, starts from the current values (and optionally from random restarts), and keeps the result only if it improves the fit. Kommenda et al.\ \cite{kommenda:2020:nls} showed that such local optimization inside the search improves the accuracy of genetic programming substantially; \cref{sec:gp:lamarck} applies it to the offspring of every generation.
+
+Not every parameter of an evolved expression can be estimated: in $\theta_1\theta_2 x$ only the product is identifiable, and in $e^{\theta_1+x}\theta_2$ the same holds after rewriting. The rank of the Jacobian at the estimate counts the identifiable directions; a rank below $p$ reveals redundant parameters that the simplifier of \cref{ch:analysis} can merge \cite{defranca:2023:eqsat}.
+
+\begin{algobox}{Evaluation with the parameter Jacobian}{jacobian}
+\begin{enumerate}
+  \item Read the prefix sequence of $f$ from the last node to the first; keep a stack of pairs (value $\in\R^N$, gradient $\in\R^{N\times p}$).
+  \item A variable $x_j$ pushes $(\Xm_{:,j},\mathbf 0)$; a fixed constant $c$ pushes $(c\mathbf 1,\mathbf 0)$; the $k$-th free parameter pushes $(\theta_k\mathbf 1,\mathbf e_k\T\otimes\mathbf 1)$.
+  \item A function $g$ of arity $\alpha$ pops $\alpha$ pairs, pushes $g(a_1,\dots,a_\alpha)$ and the gradient \eqref{eq:expr:chain}, using the partial derivatives of the protected primitive.
+  \item The single remaining pair is $(f(\Xm;\thv),\Jm)$.
+\end{enumerate}
+\end{algobox}
+\index{Jacobian@Jacobian of an expression}\index{automatic differentiation}
+
+\begin{summarybox}{Expressions and parameters}
+\begin{itemize}
+  \item An expression is a prefix sequence of functions, variables and constants; subtrees are contiguous slices, constants form the parameter vector $\thv$.
+  \item Protected primitives make every candidate finite; exported code uses the same definitions.
+  \item One backward pass gives the values and the exact Jacobian with respect to $\thv$ (\cref{alg:jacobian}); another gives interval bounds over a box, exact for single-occurrence monotone expressions.
+  \item The space of canonical expressions grows exponentially with size; complexity is measured by size, weighted size or the recursive measure.
+  \item Linear scaling \eqref{eq:expr:scaling} removes offset and scale from the search, and the Levenberg--Marquardt method estimates the inner constants; the rank of the Jacobian reveals redundant parameters.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:expr:api}
+
+\begin{apibox}{Expression}
+\begin{description}
+  \item[Construction] \code{Expression.from\_string(text, pset)} parses a formula (the text is checked against a whitelist of names before SymPy sees it); \code{Expression.var(j)}, \code{Expression.const(v)}, \code{Expression.apply(name, *args)} build trees; \code{from\_sympy}, \code{from\_list} convert.
+  \item[Structure] \code{nodes}, \code{size}, \code{depth}, \code{subtree(i)}, \code{replace(i, other)}, \code{theta}, \code{with\_theta(theta)}, \code{variables}.
+  \item[Computation] \code{evaluate(X)}, \code{jacobian(X)} returns \code{(value, J)}, \code{interval(lower, upper)} returns the bounds over one box or a batch of boxes.
+  \item[Forms] \code{to\_string(digits)}, \code{to\_sympy()}, \code{latex()}, \code{to\_list()}.
+  \item[Related] \code{PrimitiveSet(n\_features, functions, feature\_names)}, \code{register\_primitive}, \code{Equation(expr)} with \code{predict}, \code{score}, \code{metrics}, \code{sympy()}, \code{latex()}, \code{to\_json()}; \code{optimize.linear\_scaling}, \code{optimize.fit\_parameters}, \code{optimize.jacobian\_rank}; \code{fitness.complexity(expr, kind)}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:expr:examples}
+
+\paragraph{One expression, many views.} The rate \eqref{eq:expr:arrhenius} with $k_0=2000$ and $E=1500$ is parsed from text:
+
+\pysnippet{examples/01_basics/plot_01_expressions.py}{parse}
+
+It has eight nodes, depth 4 and the parameter vector $\thv=(2000,-1500)$. The same object is evaluated on 200 temperatures, differentiated with respect to its two parameters (the Jacobian has shape $200\times2$), and bounded over the box $c=2$, $300\le T\le450$~K:
+
+\pysnippet{examples/01_basics/plot_01_expressions.py}{evaluate}
+
+The interval bound $[26.95,\,142.70]$ coincides with the range of the curve, because $c$ and $T$ occur once and the expression is monotone in both. The net rate of a reversible reaction, $2000\,c\,e^{-1500/T}-40c^2$, contains $c$ twice. On the box $1\le c\le3$, $300\le T\le450$ its true range, computed on a grid, has width 350.9; the interval bound on the whole box has width 520.6, and splitting each variable into 2, 4, 8, 16 and 32 parts narrows it to 435.7, 393.3, 372.1, 361.5 and 356.2 (\cref{fig:expr:views}). The symbolic forms come from the same object: SymPy prints \code{2000*c*exp(-1500/T)}, the LaTeX form is $r=2000\,c\,e^{-1500/T}$, and the code generator writes a three-line Python function.
+
+\exfig{01_basics/plot_01_expressions_1}[Tree and interval bound of the Arrhenius-type rate.]{Tree of the Arrhenius-type rate (left) and its values over $300\le T\le450$~K at $c=2$ with the interval bound over the same box (right). Because every variable occurs once and the expression is monotone, the bound is exactly the range of the curve.}{expr:views}
+
+\paragraph{The size of the space.} The enumerator counts the canonical expressions of two variables with at most three parameters:
+
+\pysnippet{examples/01_basics/plot_03_search_space.py}{count}
+
+With addition and multiplication there are 3, 10, 60 and 470 canonical expressions of one, three, five and seven nodes (even sizes cannot occur with binary functions only). Adding subtraction and division raises the number of seven-node expressions to 8\,558; adding the exponential and the logarithm, which allow even sizes, raises it to 19\,958 (\cref{fig:expr:space}). Limiting the number of parameters prunes the space strongly: with the four arithmetic operations there are 1\,862 expressions of at most seven nodes without any parameter, 5\,967 with at most one, 8\,547 with at most two and 8\,979 with at most three. The right panel of the figure compares the three complexity measures on seven textbook formulas. Size ranks $\sqrt{x_0^2+x_1^2}$ and $e^{\sin(x_0x_1)}$ close to each other; the recursive measure charges the nested exponential of a sine far more than the Euclidean norm, which is what an analyst would expect.
+
+\pysnippet{examples/01_basics/plot_03_search_space.py}{complexity}
+
+\exfig{01_basics/plot_03_search_space_1}[The number of canonical expressions and three complexity measures.]{Left: number of canonical expressions of two variables by size for three function sets (logarithmic scale). Right: size, weighted size and the recursive complexity of Kommenda et al.\ for seven formulas, each scaled to its maximum.}{expr:space}
+
+\paragraph{Linear scaling.} The target $y=120+35\,x_0x_1+3\sin(3x_0)$ is searched ten times with and ten times without linear scaling, with a population of 200 and 20 generations:
+
+\pysnippet{examples/01_basics/plot_04_linear_scaling.py}{runs}
+
+With scaling, the median normalized error of the best equation after 20 generations is $6.4\cdot10^{-3}$; without scaling it is 0.26, forty times higher (\cref{fig:expr:scaling}). The parameter study changes only the offset of the target. With scaling, the median $R^2$ stays between 0.991 and 0.996 for offsets 0, 10, 100 and 1000; without scaling it falls from 0.991 at offset 0 to 0.497 at offset 100 and 0.354 at offset 1000, because the search spends its effort on building the constant.
+
+\exfig{01_basics/plot_04_linear_scaling_1}[Linear scaling accelerates the search.]{Normalized mean squared error of the best equation in ten runs with linear scaling (blue) and ten runs without (vermilion); thick lines are the medians. With scaling, the search rewards the shape $x_0x_1$ from the first generation.}{expr:scaling}
+
+\section{Further reading}\label{sec:expr:further}
+
+The prefix representation and protected operators go back to Koza \cite{koza:1992}; the field guide of Poli, Langdon and McPhee \cite{poli:2008:fieldguide} discusses alternative representations (linear, graph-based, grammar-based). Keijzer \cite{keijzer:2003:scaling,keijzer:2004:scaled} introduced linear scaling and interval-arithmetic checks, Ni, Drieberg and Rockett \cite{ni:2013:aq} the analytic quotient. Moore, Kearfott and Cloud \cite{moore:2009:interval} is a textbook of interval analysis. Kommenda et al.\ compared complexity measures \cite{kommenda:2015:complexity} and nonlinear least-squares tuning of constants \cite{kommenda:2020:nls}; de Fran\c{c}a and Kronberger \cite{defranca:2023:eqsat} show how often evolved models are overparameterized and how equality saturation removes redundant parameters. Bates and Watts \cite{bates:1988} is the standard reference for nonlinear least squares and parameter identifiability.

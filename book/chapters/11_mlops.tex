@@ -1,0 +1,131 @@
+\chapter{From discovery to deployment}\label{ch:mlops}
+\begin{roadmap}
+A discovered equation becomes useful when it runs where decisions are made: in a control system, a spreadsheet, a data platform or a report. This chapter covers the last steps of the workflow. It shows how equations are exported as source code and as PMML documents that compute exactly what the search evaluated, how they are versioned, documented and tracked, and how a deployed equation is monitored for changes in the process that would make it invalid. It ends with the benchmark tools that compare methods on problems with known solutions and with a one-page report of a search.
+\end{roadmap}
+
+\section{Problem and idea}\label{sec:mlops:problem}
+
+Machine learning systems accumulate technical debt: the model is a small part of a larger system of data pipelines, configuration, monitoring and serving, and most failures happen outside the model \cite{sculley:2015:debt}. MLOps applies the practices of software operations to these systems, with versioned models, reproducible training, automated deployment and continuous monitoring \cite{kreuzberger:2023:mlops}. A discovered equation simplifies several of these steps, because it is small, readable and needs no runtime library, but it does not remove them: an equation trained on last year's operating range is as invalid as a neural network when the process moves, and an equation copied by hand into a control system can be copied wrongly.
+
+\code{eqdisco} provides the steps that an equation needs (\cref{fig:mlops:idea}): code generation and PMML export that preserve the protected operators of the search, a file-based registry with data fingerprints and stages, model cards that state the intended use and the validity domain, a run tracker with an optional MLflow back end, and a drift monitor that compares new data with the training data.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, >={Latex[length=2mm]}, every node/.style={font=\footnotesize}]
+  \node[data, text width=19mm] (eq) {selected\\ equation};
+  \node[block, right=of eq, text width=22mm] (ex) {export: Python,\\ C, MATLAB, Julia,\\ Excel, PMML};
+  \node[block, right=of ex, text width=22mm] (reg) {registry: versions,\\ stages, fingerprint,\\ model card};
+  \node[block, right=of reg, text width=22mm] (dep) {deployment:\\ control system,\\ spreadsheet, service};
+  \node[result, below=7mm of dep, text width=22mm] (mon) {monitoring: PSI,\\ domain, residuals,\\ Page--Hinkley};
+  \node[block, left=of mon, text width=22mm] (ret) {retraining:\\ new search on\\ recent data};
+  \draw[arrow] (eq) -- (ex); \draw[arrow] (ex) -- (reg); \draw[arrow] (reg) -- (dep);
+  \draw[arrow] (dep) -- (mon); \draw[arrow] (mon) -- node[note, above] {retrain} (ret); \draw[arrow] (ret.west) -| (eq.south);
+\end{tikzpicture}
+\caption[The life cycle of a deployed equation.]{The life cycle of a deployed equation. The selected model is exported, registered with its data fingerprint and model card, deployed, and monitored; a drift alarm triggers a new search on recent data.}
+\label{fig:mlops:idea}
+\end{figure}
+
+\section{Theory}\label{sec:mlops:theory}
+
+\subsection{Export}\label{sec:mlops:export}
+
+The code generators translate the prefix sequence of an equation into the expression syntax of the target language, with parentheses placed by operator precedence and the protected primitives written as small helper functions (\code{pdiv}, \code{plog}, \dots) or inline conditionals in Excel. By default the generated code computes exactly what \code{Equation.predict} computes, including the protected values; with \code{protected=False} it writes the plain textbook formula, which is easier to read but undefined where a protected operator acts. Python (scalar or NumPy), C, MATLAB, Julia, Excel formulas with cell references and LaTeX are available; JSON stores an equation with its parameters, feature names and metadata and restores it exactly.
+
+The Predictive Model Markup Language (PMML) is an XML standard for exchanging models between analytics systems \cite{guazzelli:2009:pmml}. \code{eqdisco} writes an equation as a \code{DerivedField} of the transformation dictionary, built from nested \code{Apply} elements of PMML's built-in functions, and uses it in a regression model with coefficient one. PMML has no protected division or logarithm, so the PMML document computes the plain formula; whether the equation needs its protection on the operating range can be checked, as in \cref{sec:mlops:examples}, by comparing the plain and the protected code on the data.
+
+\subsection{Registry, model cards and tracking}\label{sec:mlops:registry}
+
+The registry stores every version of a named equation as a JSON file together with a record: the metrics, the SHA-256 fingerprint of the training data, the range of every input (the validity domain), the software environment, free tags, and a stage (none, staging, production, archived). Versions can be listed, compared, promoted and loaded by stage, so that a deployment refers to ``the production version of the quality sensor'' rather than to a file. A \emph{model card} \cite{mitchell:2019:cards} documents an equation for its users: the formula, the method, the intended use and known limitations, the performance metrics, the validation results, the validity domain, and the prior knowledge used; it is written as Markdown, HTML or JSON. The run tracker appends the parameters, metrics and equations of every search to a JSON-lines file and, if MLflow \cite{zaharia:2018:mlflow} is installed, logs them to its tracking server as well.
+
+\subsection{Drift monitoring}\label{sec:mlops:drift}
+
+A deployed equation becomes invalid when the inputs move outside the region it was trained on, or when the relation between inputs and output changes \cite{gama:2014:drift}. The \code{DriftMonitor} compares each new batch of data with the training data in three ways.
+
+\paragraph{Input distributions.} For every input used by the equation, the \emph{population stability index} compares the shares $p_b$ and $q_b$ of the reference and the new samples in bins $b$ defined by the deciles of the reference,
+\begin{equation}
+  \mathrm{PSI}=\sum_{b=1}^{B}(q_b-p_b)\ln\frac{q_b}{p_b},
+  \label{eq:mlops:psi}
+\end{equation}
+and a two-sample Kolmogorov--Smirnov test is reported alongside. The customary thresholds 0.1 (moderate shift) and 0.25 (major shift) ignore the sample sizes. For two samples of sizes $N$ and $M$ from the same distribution, a second-order expansion of the logarithm shows that $\mathrm{PSI}/(1/N+1/M)$ is asymptotically $\chi^2$-distributed with $B-1$ degrees of freedom \cite{yurdakul:2020:psi}; with 300 reference and 100 new samples in ten bins, the 95\% point of the PSI is 0.23, so the rule of thumb would raise false alarms on small batches. \code{eqdisco} therefore uses the larger of the customary threshold and the 95\% (warning) or 99\% (retraining) point of this distribution.
+
+\paragraph{Extrapolation.} The share of new samples outside the box of the training ranges measures how much the equation is asked to extrapolate.
+
+\paragraph{Residuals.} When the output is measured, the residuals of the equation are standardized by the reference residual spread, and the Page--Hinkley test \cite{page:1954,hinkley:1971} accumulates $m_t=\sum_{i\le t}\left(\abs{z_i}-\mathbb E\abs{Z}-\delta\right)$, where $\mathbb E\abs Z=\sqrt{2/\pi}$ for standard normal residuals and $\delta$ is the tolerated drift; it raises an alarm when $m_t-\min_{i\le t}m_i$ exceeds the threshold $\lambda$. A small $\lambda$ detects a change quickly but also raises false alarms; a large one is safe but slow.
+
+The monitor combines these signals into the status \emph{ok}, \emph{warning} or \emph{retrain} with the reasons spelled out.
+
+\begin{algobox}{Drift check of a batch of new data}{drift}
+\begin{enumerate}
+  \item For every input used by the equation: compute the PSI \eqref{eq:mlops:psi} on the reference deciles and the KS $p$-value; compare the PSI with $\max(0.25,\ \chi^2_{0.99,B-1}(1/N+1/M))$ (retrain) and $\max(0.1,\ \chi^2_{0.95,B-1}(1/N+1/M))$ (warning).
+  \item Compute the share of samples outside the training box; above the tolerance, raise a warning.
+  \item If outputs are given: standardize the residuals; run the Page--Hinkley test; an alarm means retrain; a residual spread above 1.5 times the reference means warning.
+  \item Return the per-variable statistics, the residual statistics, the status and the reasons.
+\end{enumerate}
+\end{algobox}
+\index{drift monitoring}\index{population stability index}\index{Page--Hinkley test}\index{PMML}
+
+\subsection{Benchmarks}\label{sec:mlops:benchmarks}
+
+Comparing methods requires problems with known solutions and a criterion for success. The SRBench study \cite{lacava:2021:srbench} counts a run as an exact solution when the difference between the found and the true equation simplifies to a constant, or their ratio to a nonzero constant, after the constants of the found equation have been rounded. \code{eqdisco} implements this criterion with SymPy. Because symbolic simplification of large expressions can take minutes, a cheap numerical screen runs first: if neither the difference nor the ratio is nearly constant on sample points, the symbolic test is skipped. Since every equation of \code{eqdisco} carries the parameters of linear scaling, an optional relaxation also accepts $f=a+b\,f^\ast$ for the true $f^\ast$, tested numerically and reported separately. \code{run\_benchmark} runs a dictionary of estimators on named problems with several seeds and records the test $R^2$, the size, the time and the solution flag; \code{summarize} reports medians and solution rates.
+
+\begin{summarybox}{From discovery to deployment}
+\begin{itemize}
+  \item Code generators for Python, NumPy, C, MATLAB, Julia, Excel and LaTeX reproduce the protected operators; PMML 4.4 uses plain built-in functions.
+  \item The registry versions equations with data fingerprints, validity domains, environments and stages; model cards document intended use, performance and limits; runs are tracked locally or in MLflow.
+  \item The drift monitor (\cref{alg:drift}) checks input distributions by PSI with sample-size-aware thresholds and KS tests, the share of extrapolated samples, and the residuals by the Page--Hinkley test.
+  \item Benchmarks use the SRBench solution criterion, with a numerical screen before symbolic simplification and an optional affine relaxation.
+\end{itemize}
+\end{summarybox}
+
+\section{Using it in \texttt{eqdisco}}\label{sec:mlops:api}
+
+\begin{apibox}{export.to\_code(model, lang="python", name="f", protected=True)}
+\begin{description}
+  \item[Languages] \code{to\_python(model, numpy=False)}, \code{to\_numpy\_function}, \code{to\_c}, \code{to\_matlab}, \code{to\_julia}, \code{to\_excel(model, cells)}, \code{to\_latex(model, lhs)}, \code{to\_pmml(model, path, target)}; \code{Equation.to\_json}, \code{Equation.from\_json}.
+  \item[Registry] \code{mlops.ModelRegistry(root)} with \code{register(name, equation, X, y, metrics, tags)}, \code{promote(name, version, stage)}, \code{load(name, version | stage)}, \code{list()}, \code{compare(name)}, \code{record}.
+  \item[Documentation and tracking] \code{mlops.ModelCard(equation, name, intended\_use, limitations, X, y, validation)} with \code{to\_markdown}, \code{to\_html}, \code{save}; \code{mlops.RunTracker(directory, mlflow)}; \code{mlops.fingerprint}, \code{mlops.environment\_info}.
+  \item[Monitoring] \code{mlops.DriftMonitor(equation, X\_ref, y\_ref, psi\_warning, psi\_retrain, domain\_tolerance, ph\_delta, ph\_lambda, sample\_size\_correction=True)} with \code{check(X\_new, y\_new)} and \code{page\_hinkley(residuals)}; \code{mlops.population\_stability\_index}, \code{mlops.psi\_critical\_value}.
+  \item[Benchmarks and reports] \code{benchmarks.run\_benchmark(estimators, problems, n\_runs, noise)}, \code{benchmarks.summarize}, \code{benchmarks.is\_symbolic\_solution(found, truth, X, affine)}; \code{viz.plot\_benchmark}, \code{viz.plot\_drift}, \code{viz.plot\_dashboard}; \code{interactive.pareto\_figure}.
+\end{description}
+\end{apibox}
+
+\section{Examples}\label{sec:mlops:examples}
+
+\paragraph{Export.} A yield model of two inputs, flow and time, is evolved with parameter optimization, simplified, and exported:
+
+\pysnippet{examples/10_mlops/plot_38_export.py}{export}
+
+The script prints the same equation as a Python function, a C function with the protected helpers, an Excel formula referring to cells B2 and C2, a LaTeX formula, and a PMML document with 52 \code{Apply} elements. Executing the generated Python and NumPy code on the 200 training samples reproduces \code{Equation.predict} exactly; the largest difference is zero (\cref{fig:mlops:export}). The parameter study writes the plain formula instead and finds it undefined on all 50 test rows: the evolved equation takes the logarithm of $-3.405(t+0.68)+0.478e^{t}$, which is negative over the whole range of the data, and is meaningful only with the protected logarithm $\ln\abs{\cdot}$. The example shows why the code generators keep the protection by default, and why a PMML export, which cannot, must be checked against the data.
+
+\exfig[0.55\textwidth]{10_mlops/plot_38_export_1}[Generated code reproduces the equation.]{Absolute difference between the predictions of the generated Python and NumPy code and those of \code{Equation.predict} on 200 samples, sorted, plus $10^{-17}$ for the logarithmic axis; all differences are exactly zero.}{mlops:export}
+
+\paragraph{Registry, model card and monitoring.} A soft sensor of product quality, $y=0.02\,T\sqrt p$ plus noise, is evolved from 300 samples, registered, promoted to production and documented:
+
+\pysnippet{examples/10_mlops/plot_39_registry_monitoring.py}{registry}
+
+The evolved equation, $0.01403\sqrt{Tp(\sqrt T+2T-p)}-0.04318$, is the true law $0.0198\,T\sqrt p$ up to small corrections, since $\sqrt{2T^2p}=T\sqrt{2p}$; the model card states it with $R^2=0.9994$, its 17 nodes and two parameters, the intended use and the validity domain $300.3\le T\le359.9$~K, $1.01\le p\le4.97$. The monitor then receives twelve weekly batches of 100 samples, in which the temperature starts to rise after week 5 and the relation drifts slightly:
+
+\pysnippet{examples/10_mlops/plot_39_registry_monitoring.py}{monitor}
+
+The status is \emph{ok} for weeks 0 to 5 and \emph{retrain} from week 6 on (\cref{fig:mlops:monitor}), where the PSI of the temperature jumps to 1.23, 8\% of the samples fall outside the training box, and the Page--Hinkley test detects the residual drift at the 45th sample of the batch. Without the sample-size correction of the PSI thresholds, five of the six stable weeks would have raised a warning, with PSI values between 0.10 and 0.14 that are entirely due to sampling. The Page--Hinkley threshold sets the trade-off between speed and false alarms: after a sudden offset at sample 200, thresholds of 5, 10, 20 and 40 detect it after 4, 6, 14 and 30 samples, while a threshold of 2 raises an alarm before the change.
+
+\exfig{10_mlops/plot_39_registry_monitoring_1}[Drift monitoring of a deployed equation.]{Drift monitoring of a deployed equation over twelve weeks. Left: PSI of the temperature, with bars colored by the status and the sample-size-aware warning and retraining thresholds (dashed). Right: the share of samples outside the training box and the residual spread relative to the reference.}{mlops:monitor}
+
+\paragraph{A small benchmark.} Five methods are run twice on six problems (Nguyen-1, 5 and 7, Keijzer-11 and 14, Feynman I.12.2) with small budgets:
+
+\pysnippet{examples/10_mlops/plot_40_benchmark.py}{bench}
+
+All three GP variants reach a median test $R^2$ of 1.000; STLSQ reaches 0.991 and FFX 0.976 (\cref{fig:mlops:bench}). Exact recoveries by the SRBench criterion are rarer: 25\% of the runs for multi-gene GP and for GP with Levenberg--Marquardt, 17\% for plain GP and STLSQ, none for FFX, whose sums of bases are accurate but never the closed-form law. Plain GP returns the smallest equations (median 15.5 nodes), STLSQ the largest (65) and the fastest (1~ms against 0.5 to 1.2~s for GP). The budgets are far too small for conclusions about the methods; the example shows the tools. With noise of 0, 1 and 10\% on Nguyen-7 and Keijzer-11, the median test $R^2$ of GP is 0.976, 0.975 and 0.974, of FFX 0.979, 0.979 and 0.977.
+
+\exfig{10_mlops/plot_40_benchmark_1}[A small benchmark of five methods.]{A small benchmark of five methods on six problems. Left: test error $1-R^2$ by method (exact fits are drawn at $10^{-12}$). Right: the share of exact recoveries against the median model size.}{mlops:bench}
+
+\paragraph{A one-page report.} Coulomb's law (Feynman I.12.2), $F=q_1q_2/(4\pi\varepsilon r^2)$, is sampled at 300 points with 0.5\% noise and searched with parameter optimization:
+
+\pysnippet{examples/10_mlops/plot_41_dashboard.py}{dashboard}
+
+The selected equation is long, but simplification turns it into $0.0796\,(q_2-0.00224)\,q_1/(r\abs r)/(\varepsilon-2.41\cdot10^{-5}\varepsilon^4)-5.6\cdot10^{-5}$, in which $0.0796=1/(4\pi)$ and the small corrections are fitted noise; the relaxed criterion with a tolerance of $10^{-2}$ accepts it as the law. \Cref{fig:mlops:dashboard} shows the report: the equation, its tree, the Pareto front on the test data, a parity plot and the convergence of the run. Repeated with three seeds, populations of 100, 200 and 400 recover the law 2, 1 and 3 times in 20 generations.
+
+\exfig[\textwidth]{10_mlops/plot_41_dashboard_1}[A one-page report of a search for Coulomb's law.]{A one-page report of a search for Coulomb's law: the selected equation, its tree, the Pareto front on test data, the parity plot of the test predictions, and the convergence of the best and median loss with the mean program size.}{mlops:dashboard}
+
+\section{Further reading}\label{sec:mlops:further}
+
+Sculley et al.\ \cite{sculley:2015:debt} describe the hidden technical debt of machine learning systems, and Kreuzberger, K\"uhl and Hirschl \cite{kreuzberger:2023:mlops} define MLOps and its components. Mitchell et al.\ \cite{mitchell:2019:cards} proposed model cards; Zaharia et al.\ \cite{zaharia:2018:mlflow} describe MLflow; Guazzelli et al.\ \cite{guazzelli:2009:pmml} introduce PMML. Gama et al.\ \cite{gama:2014:drift} survey concept drift adaptation, Page \cite{page:1954} and Hinkley \cite{hinkley:1971} the cumulative-sum tests behind the Page--Hinkley detector, and Yurdakul and Naranjo \cite{yurdakul:2020:psi} the statistical properties of the population stability index. La Cava et al.\ \cite{lacava:2021:srbench} define the SRBench benchmark and its solution criterion; White et al.\ \cite{white:2013:benchmarks} discuss what makes a good benchmark for genetic programming.
