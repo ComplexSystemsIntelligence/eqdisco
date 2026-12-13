@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.r2
+==================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: r2
+
+.. include:: eqdisco.fitness.r2.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

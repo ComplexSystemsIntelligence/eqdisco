@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.term\_table
+============================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: term_table
+
+.. include:: eqdisco.analysis.term_table.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

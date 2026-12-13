@@ -1,0 +1,12 @@
+﻿eqdisco.variation.constant\_mutation
+====================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: constant_mutation
+
+.. include:: eqdisco.variation.constant_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

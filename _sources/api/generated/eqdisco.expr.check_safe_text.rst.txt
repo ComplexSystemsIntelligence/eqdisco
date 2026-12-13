@@ -1,0 +1,12 @@
+﻿eqdisco.expr.check\_safe\_text
+==============================
+
+.. currentmodule:: eqdisco.expr
+
+.. autofunction:: check_safe_text
+
+.. include:: eqdisco.expr.check_safe_text.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

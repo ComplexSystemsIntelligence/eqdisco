@@ -1,0 +1,50 @@
+Visualization
+=============
+
+.. currentmodule:: eqdisco.viz
+
+.. automodule:: eqdisco.viz
+   :no-members:
+
+Matplotlib views of expressions, searches, models and diagnostics.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   plot_tree
+   plot_pareto
+   plot_convergence
+   plot_parity
+   plot_residuals
+   plot_partial_dependence
+   plot_sensitivity
+   plot_sobol
+   plot_terms
+   plot_err_path
+   plot_building_blocks
+   plot_variable_interactions
+   plot_families
+   plot_simulation
+   plot_phase_portrait
+   plot_equation
+   plot_prediction_band
+   plot_interaction_matrix
+   plot_posterior
+   plot_benchmark
+   plot_compare_convergence
+   plot_drift
+   plot_dashboard
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   BRAND
+   OKABE_ITO
+   PALETTE

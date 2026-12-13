@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_simulation
+============================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_simulation
+
+.. include:: eqdisco.viz.plot_simulation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

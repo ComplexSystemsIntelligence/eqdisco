@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.local\_sensitivity
+===================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: local_sensitivity
+
+.. include:: eqdisco.analysis.local_sensitivity.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.models.enumerate\_expressions
+=====================================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: enumerate_expressions
+
+.. include:: eqdisco.models.enumerate_expressions.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.lorenz
+=======================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: lorenz
+
+.. include:: eqdisco.datasets.lorenz.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

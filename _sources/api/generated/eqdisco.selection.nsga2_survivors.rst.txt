@@ -1,0 +1,12 @@
+﻿eqdisco.selection.nsga2\_survivors
+==================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: nsga2_survivors
+
+.. include:: eqdisco.selection.nsga2_survivors.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

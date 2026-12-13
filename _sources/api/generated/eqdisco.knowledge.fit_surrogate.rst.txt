@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.fit\_surrogate
+================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: fit_surrogate
+
+.. include:: eqdisco.knowledge.fit_surrogate.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

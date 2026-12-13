@@ -1,0 +1,12 @@
+﻿eqdisco.simplify.fold\_constants
+================================
+
+.. currentmodule:: eqdisco.simplify
+
+.. autofunction:: fold_constants
+
+.. include:: eqdisco.simplify.fold_constants.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

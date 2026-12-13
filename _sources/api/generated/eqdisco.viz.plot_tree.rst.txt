@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_tree
+======================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_tree
+
+.. include:: eqdisco.viz.plot_tree.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

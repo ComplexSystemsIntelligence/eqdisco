@@ -1,0 +1,12 @@
+﻿eqdisco.generate.full
+=====================
+
+.. currentmodule:: eqdisco.generate
+
+.. autofunction:: full
+
+.. include:: eqdisco.generate.full.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

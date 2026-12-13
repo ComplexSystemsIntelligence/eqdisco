@@ -1,0 +1,6 @@
+﻿eqdisco.datasets.FEYNMAN
+========================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autodata:: FEYNMAN

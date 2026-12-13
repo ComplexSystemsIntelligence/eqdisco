@@ -1,0 +1,12 @@
+﻿eqdisco.optimize.fit\_parameters
+================================
+
+.. currentmodule:: eqdisco.optimize
+
+.. autofunction:: fit_parameters
+
+.. include:: eqdisco.optimize.fit_parameters.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

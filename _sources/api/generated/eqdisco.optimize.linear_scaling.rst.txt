@@ -1,0 +1,12 @@
+﻿eqdisco.optimize.linear\_scaling
+================================
+
+.. currentmodule:: eqdisco.optimize
+
+.. autofunction:: linear_scaling
+
+.. include:: eqdisco.optimize.linear_scaling.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

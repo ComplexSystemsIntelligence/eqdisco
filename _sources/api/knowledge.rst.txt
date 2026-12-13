@@ -1,0 +1,39 @@
+Domain knowledge
+================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. automodule:: eqdisco.knowledge
+   :no-members:
+
+Units and dimensional analysis, shape constraints, symmetry and separability tests.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Unit
+   ShapeConstraint
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   parse_unit
+   check_units
+   unit_violations
+   buckingham_pi
+   dimensionless_features
+   check_constraints
+   constraint_violation
+   fit_surrogate
+   separability
+   interaction_matrix
+   symmetry_tests
+   suggest_structure

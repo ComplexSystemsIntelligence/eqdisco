@@ -1,0 +1,12 @@
+﻿eqdisco.simplify.apply\_rules
+=============================
+
+.. currentmodule:: eqdisco.simplify
+
+.. autofunction:: apply_rules
+
+.. include:: eqdisco.simplify.apply_rules.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

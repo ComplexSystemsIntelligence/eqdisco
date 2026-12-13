@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.front\_table
+=============================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: front_table
+
+.. include:: eqdisco.analysis.front_table.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

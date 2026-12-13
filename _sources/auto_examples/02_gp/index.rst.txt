@@ -1,0 +1,138 @@
+
+
+.. _sphx_glr_auto_examples_02_gp:
+
+Genetic programming for symbolic regression
+--------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Selection decides which individuals reproduce. eqdisco offers tournament selection, double tournament with parsimony (Luke and Panait, 2002), ε-lexicase selection, which judges candidates case by case (La Cava et al., 2016), NSGA-II on error and size (Deb et al., 2002), and age--fitness Pareto optimization, which protects young individuals from old, entrenched ones (Schmidt and Lipson, 2011). The problem is Keijzer-14, 8/(2+x^2+y^2), sampled at 100 points.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_05_selection_schemes_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_05_selection_schemes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Five selection schemes on one problem</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Programs in genetic programming tend to grow without improving: bloat. Larger programs are slower to evaluate, harder to read and generalize worse. This example follows the mean program size on Nguyen-6, \sin x+\sin(x+x^2), under four policies: no control besides the size limit, parsimony pressure (a penalty per node added to the loss), double tournament (Luke and Panait, 2002), and NSGA-II with size as a second objective.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_06_bloat_control_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_06_bloat_control`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Bloat and its control</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Constants inside nonlinear functions -- the 0.8 in e^{-0.8x_0} -- are hard to evolve by mutation. Modern symbolic regression systems tune them by gradient methods during the search (Kommenda et al., 2020; Burlacu et al., 2020). eqdisco applies Levenberg--Marquardt with exact forward-mode Jacobians to the best share of the offspring and writes the tuned values back into the genome (Lamarckian learning). The target is y=2.5\,e^{-0.8x_0}\sin x_1.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_07_parameter_optimization_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_07_parameter_optimization`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Parameter optimization inside the search</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A run returns the non-dominated models: each is the most accurate of its size. Which one to report is a decision, and eqdisco makes it explicit (~eqdisco.analysis.select_model): the lowest error, an information criterion, the knee of the front, a tolerance on the error, the score rule of PySR (Cranmer, 2023), or the error on held-out data. The data are Nguyen-7, \ln(x+1)+\ln(x^2+1), with 2 % noise.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_08_pareto_selection_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_08_pareto_selection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">The Pareto front and the choice of one model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A population that converges to copies of one structure stops exploring. Two remedies are compared on Vladislavleva-7. Semantic similarity-based crossover (Uy et al., 2011) swaps only subtrees that behave similarly but not identically on the data, so that offspring differ from their parents in small semantic steps. The island model splits the population into sub-populations that exchange their best individuals periodically, which keeps several lines of search alive.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_09_diversity_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_09_diversity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Diversity: semantic crossover and islands</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Many laws repeat a motif: a sum of exponentials, a ratio of polynomials, a product appearing twice. With library_learning=True eqdisco periodically mines the frequent subtrees of the best individuals (~eqdisco.analysis.mine_library) and inserts them into new offspring, so that a block found once can be reused elsewhere in the tree. The target repeats the block m=x_0x_1+x_2 three times: y=m^2+\sin m+m\,x_3.">
+
+.. only:: html
+
+  .. image:: /auto_examples/02_gp/images/thumb/sphx_glr_plot_10_library_learning_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/02_gp/plot_10_library_learning`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Library learning: reusing building blocks (new in eqdisco)</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/02_gp/plot_05_selection_schemes
+   /auto_examples/02_gp/plot_06_bloat_control
+   /auto_examples/02_gp/plot_07_parameter_optimization
+   /auto_examples/02_gp/plot_08_pareto_selection
+   /auto_examples/02_gp/plot_09_diversity
+   /auto_examples/02_gp/plot_10_library_learning
+

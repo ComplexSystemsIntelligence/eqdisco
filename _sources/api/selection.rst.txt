@@ -1,0 +1,25 @@
+Selection
+=========
+
+.. currentmodule:: eqdisco.selection
+
+.. automodule:: eqdisco.selection
+   :no-members:
+
+Tournament, double tournament, epsilon-lexicase, Pareto sorting and NSGA-II survival.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   tournament
+   double_tournament
+   epsilon_lexicase
+   nondominated_sort
+   crowding_distance
+   nsga2_survivors
+   crowded_tournament
+   pareto_mask

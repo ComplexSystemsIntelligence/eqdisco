@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>12 Synthesis: choosing and combining methods · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/12-synthesis-choosing-and-combining-methods.html" />
+<meta property="og:title" content="12 Synthesis: choosing and combining methods · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/12-synthesis-choosing-and-combining-methods.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li class='current'><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 12</span><br/><a id="x14-17200012"></a>Synthesis: choosing and combining methods</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   The previous chapters presented the methods one family at a time. This
+chapter puts them side by side: it summarizes their properties, offers a decision
+guide for choosing a method from what is known about the problem, shows
+how the methods combine into a workflow, collects the lessons of the
+examples, and lists the open problems that the field and the package have not
+solved.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">12.1   </span> <a id="x14-17300012.1"></a>The families side by side</h3>
+<!-- l. 8 --><p class="noindent">Table <a href="#x14-173001r1">12.1</a> compares the method families of <span class="ec-lmtt-10x-x-109">eqdisco </span>by what they assume,
+what they return and what they cost. No family dominates. Genetic
+programming assumes least and costs most; sparse regression and FFX are
+fast and deterministic but cannot leave their library; exhaustive search
+guarantees optimality only for small equations; the Bayesian machine
+scientist is the only family that quantifies the uncertainty of the structure;
+language-model proposals bring knowledge that no data-driven method has, at
+the price of an external model whose proposals must be checked like any
+other.
+</p>
+<div class="table">
+<!-- l. 10 --><p class="indent"> </p><figure class="float">
+<a id="x14-173001r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 12.1.  </span></span><span class="content"><span class="ec-lmr-10">Properties  of  the  method  families  of  </span><span class="ec-lmtt-10">eqdisco</span><span class="ec-lmr-10">.  “Inner  constants”
+means constants inside nonlinear functions; “uncertainty” refers to the structure of
+the equation, not to its parameters, which every family can treat by the tools of
+chapter </span><a href="10-analysis-of-discovered-models.html#x12-13600010"><span class="ec-lmr-10">10</span></a><span class="ec-lmr-10">.</span> </span></figcaption><!-- tex4ht:label?: x14-173001r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-4"><colgroup id="TBL-4-1g"><col id="TBL-4-1"/><col id="TBL-4-2"/><col id="TBL-4-3"/><col id="TBL-4-4"/><col id="TBL-4-5"/><col id="TBL-4-6"/></colgroup><tr id="TBL-4-1-"><td class="td01" id="TBL-4-1-1" style="text-align:left;"><!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Family (chapter)</span> </p></td><td class="td11" id="TBL-4-1-2" style="text-align:left;"> <!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Assumption</span> </p></td><td class="td11" id="TBL-4-1-3" style="text-align:left;"> <!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Deterministic</span> </p> </td><td class="td11" id="TBL-4-1-4" style="text-align:left;"> <!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Inner
+  constants</span></p></td><td class="td11" id="TBL-4-1-5" style="text-align:left;"> <!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Structure
+  uncertainty</span> </p> </td><td class="td10" id="TBL-4-1-6" style="text-align:left;"> <!-- l. 15 --><p class="noindent"><span class="ec-lmr-10">Cost</span> </p></td>
+</tr><tr id="TBL-4-2-"><td class="td01" id="TBL-4-2-1" style="text-align:left;"><!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">GP with LM (</span><a href="03-genetic-programming.html#x5-330003"><span class="ec-lmr-10">3</span><!-- tex4ht:ref: ch:gp  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-2-2" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">none   beyond</span>
+<!-- l. 16 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>F</mi></mstyle></math> </p></td><td class="td11" id="TBL-4-2-3" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-2-4" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-2-5" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">via
+  families</span> </p></td><td class="td10" id="TBL-4-2-6" style="text-align:left;"> <!-- l. 16 --><p class="noindent"><span class="ec-lmr-10">high</span> </p></td>
+</tr><tr id="TBL-4-3-"><td class="td01" id="TBL-4-3-1" style="text-align:left;"><!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">GP-OLS, MGGP (</span><a href="04-linear-in-parameters-models-ols.html#x6-530004"><span class="ec-lmr-10">4</span><!-- tex4ht:ref: ch:gpols  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-3-2" style="text-align:left;"> <!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">sum of terms</span> </p></td><td class="td11" id="TBL-4-3-3" style="text-align:left;"> <!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-3-4" style="text-align:left;"> <!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">with
+  LM</span> </p></td><td class="td11" id="TBL-4-3-5" style="text-align:left;"> <!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">via
+  families</span> </p></td><td class="td10" id="TBL-4-3-6" style="text-align:left;"> <!-- l. 17 --><p class="noindent"><span class="ec-lmr-10">medium</span></p></td>
+</tr><tr id="TBL-4-4-"><td class="td01" id="TBL-4-4-1" style="text-align:left;"><!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">Sparse regression (</span><a href="05-sparse-regression-and-deterministic-search.html#x7-690005"><span class="ec-lmr-10">5</span><!-- tex4ht:ref: ch:sparse  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-4-2" style="text-align:left;"> <!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">terms    in    a
+  library</span> </p></td><td class="td11" id="TBL-4-4-3" style="text-align:left;"> <!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-4-4" style="text-align:left;"> <!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-4-5" style="text-align:left;"> <!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td10" id="TBL-4-4-6" style="text-align:left;"> <!-- l. 18 --><p class="noindent"><span class="ec-lmr-10">very low</span></p></td>
+</tr><tr id="TBL-4-5-"><td class="td01" id="TBL-4-5-1" style="text-align:left;"><!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">FFX (</span><a href="05-sparse-regression-and-deterministic-search.html#x7-690005"><span class="ec-lmr-10">5</span><!-- tex4ht:ref: ch:sparse  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-5-2" style="text-align:left;"> <!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">sum of bases</span> </p></td><td class="td11" id="TBL-4-5-3" style="text-align:left;"> <!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-5-4" style="text-align:left;"> <!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-5-5" style="text-align:left;"> <!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td10" id="TBL-4-5-6" style="text-align:left;"> <!-- l. 19 --><p class="noindent"><span class="ec-lmr-10">very low</span></p></td>
+</tr><tr id="TBL-4-6-"><td class="td01" id="TBL-4-6-1" style="text-align:left;"><!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">Exhaustive (</span><a href="05-sparse-regression-and-deterministic-search.html#x7-690005"><span class="ec-lmr-10">5</span><!-- tex4ht:ref: ch:sparse  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-6-2" style="text-align:left;"> <!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">small size</span> </p></td><td class="td11" id="TBL-4-6-3" style="text-align:left;"> <!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-6-4" style="text-align:left;"> <!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-6-5" style="text-align:left;"> <!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">ranking</span> </p></td><td class="td10" id="TBL-4-6-6" style="text-align:left;"> <!-- l. 20 --><p class="noindent"><span class="ec-lmr-10">grows
+  exponentially</span> </p> </td>
+</tr><tr id="TBL-4-7-"><td class="td01" id="TBL-4-7-1" style="text-align:left;"><!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">Bayesian (</span><a href="06-probabilistic-and-language-guided-search.html#x8-860006"><span class="ec-lmr-10">6</span><!-- tex4ht:ref: ch:prob  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-7-2" style="text-align:left;"> <!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">prior       over
+  operations</span> </p></td><td class="td11" id="TBL-4-7-3" style="text-align:left;"> <!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-7-4" style="text-align:left;"> <!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-7-5" style="text-align:left;"> <!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">posterior</span> </p></td><td class="td10" id="TBL-4-7-6" style="text-align:left;"> <!-- l. 21 --><p class="noindent"><span class="ec-lmr-10">high</span> </p></td>
+</tr><tr id="TBL-4-8-"><td class="td01" id="TBL-4-8-1" style="text-align:left;"><!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">Grammar CE (</span><a href="06-probabilistic-and-language-guided-search.html#x8-860006"><span class="ec-lmr-10">6</span><!-- tex4ht:ref: ch:prob  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-8-2" style="text-align:left;"> <!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">none   beyond</span>
+<!-- l. 22 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>F</mi></mstyle></math> </p></td><td class="td11" id="TBL-4-8-3" style="text-align:left;"> <!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-8-4" style="text-align:left;"> <!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-8-5" style="text-align:left;"> <!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">learned
+  table</span> </p></td><td class="td10" id="TBL-4-8-6" style="text-align:left;"> <!-- l. 22 --><p class="noindent"><span class="ec-lmr-10">medium</span></p></td>
+</tr><tr id="TBL-4-9-"><td class="td01" id="TBL-4-9-1" style="text-align:left;"><!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">LLM proposals (</span><a href="06-probabilistic-and-language-guided-search.html#x8-860006"><span class="ec-lmr-10">6</span><!-- tex4ht:ref: ch:prob  --></a><span class="ec-lmr-10">)</span> </p></td><td class="td11" id="TBL-4-9-2" style="text-align:left;"> <!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">knowledge  in
+  the model</span> </p></td><td class="td11" id="TBL-4-9-3" style="text-align:left;"> <!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td11" id="TBL-4-9-4" style="text-align:left;"> <!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">yes</span> </p></td><td class="td11" id="TBL-4-9-5" style="text-align:left;"> <!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">no</span> </p></td><td class="td10" id="TBL-4-9-6" style="text-align:left;"> <!-- l. 23 --><p class="noindent"><span class="ec-lmr-10">external</span></p></td>
+</tr></table> </div>
+</figure>
+</div>
+<h3 class="sectionHead"><span class="titlemark">12.2   </span> <a id="x14-17400012.2"></a>A decision guide</h3>
+<!-- l. 30 --><p class="noindent">Figure <a href="#x14-174001r1">12.1</a> turns the table into a sequence of questions. They are not a recipe: a
+careful analyst runs more than one method and compares the results, which is
+cheap with a common interface. But the questions put the cheap and safe
+methods first, and keep the expensive general search for problems that need
+it.
+</p>
+<figure class="figure">
+<!-- l. 33 --><p class="noindent"><img alt="Figure 12.1" src="main_web23x.svg"/>
+<a id="x14-174001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 12.1. </span></span><span class="content"><span class="ec-lmr-10">A decision guide for choosing a method. Dynamic data lead to the
+methods of chapter </span><a href="07-dynamic-systems.html#x9-990007"><span class="ec-lmr-10">7</span></a><span class="ec-lmr-10">; available knowledge reduces the problem before the search;
+cheap deterministic methods come before general genetic programming. Every path
+ends with the analysis of chapter </span><a href="10-analysis-of-discovered-models.html#x12-13600010"><span class="ec-lmr-10">10</span></a><span class="ec-lmr-10">.</span>
+</span></figcaption><!-- tex4ht:label?: x14-174001r1  -->
+</figure>
+<h3 class="sectionHead"><span class="titlemark">12.3   </span> <a id="x14-17500012.3"></a>Combining methods</h3>
+<!-- l. 59 --><p class="noindent">The methods are more useful together than apart, and the common representation
+of equations makes the combinations simple. A typical workflow for an unknown
+relation might proceed as follows.
+</p><!-- l. 62 --><p class="indent">
+</p><dl class="enumerate-enumitem"><dt class="enumerate-enumitem">
+   1. </dt><dd class="enumerate-enumitem">Check the units and compute the Buckingham groups; fit a surrogate
+     and test separability and symmetries; reduce the problem accordingly
+     (chapter <a href="09-domain-knowledge.html#x11-1240009">9</a>).
+     </dd><dt class="enumerate-enumitem">
+   2. </dt><dd class="enumerate-enumitem">Run the cheap methods first: sparse regression on a polynomial and
+     function library, FFX, and exhaustive search up to six or seven nodes
+     (chapter <a href="05-sparse-regression-and-deterministic-search.html#x7-690005">5</a>). If one of them explains the data to the noise level with a
+     small equation, the search may be over.
+     </dd><dt class="enumerate-enumitem">
+   3. </dt><dd class="enumerate-enumitem">Otherwise  run  genetic  programming  with  constant  tuning  and
+     multi-objective selection, several seeds, and optionally seed it with
+     the equations of step 2 or with language-model proposals (chapters <a href="03-genetic-programming.html#x5-330003">3</a>
+     and <a href="06-probabilistic-and-language-guided-search.html#x8-860006">6</a>); for sums of terms use GP-OLS (chapter <a href="04-linear-in-parameters-models-ols.html#x6-530004">4</a>).
+     </dd><dt class="enumerate-enumitem">
+   4. </dt><dd class="enumerate-enumitem">Collect the accurate equations of all runs, simplify them, and group
+     them into families; compare the families outside the data range; run
+     the Bayesian sampler near the best structures to see how decisive the
+     data are (chapters <a href="06-probabilistic-and-language-guided-search.html#x8-860006">6</a> and <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>).
+     </dd><dt class="enumerate-enumitem">
+   5. </dt><dd class="enumerate-enumitem">Validate the chosen equation by cross-validation of the search and by
+     residual diagnostics; give intervals for its parameters and bands for its
+     predictions; quantify its sensitivities (chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>).
+     </dd><dt class="enumerate-enumitem">
+   6. </dt><dd class="enumerate-enumitem">Export,  register  and  document  the  equation,  and  monitor  it  in
+     operation (chapter <a href="11-from-discovery-to-deployment.html#x13-15500011">11</a>).</dd></dl>
+<!-- l. 70 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">12.4   </span> <a id="x14-17600012.4"></a>Lessons of the examples</h3>
+<!-- l. 72 --><p class="noindent">The examples of the book were chosen to show the methods at work, not to rank
+them, and their budgets are small. Still, several lessons recur and agree with the
+literature.
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Constants are the bottleneck of genetic programming.</span> </dt><dd class="description">
+<!-- l. 75 --><p class="noindent">  Linear  scaling  (section <a href="02-expressions-search-spaces-and-parameters.html#x4-280002.4">2.4</a>)  and  Levenberg–Marquardt  tuning
+     (section <a href="03-genetic-programming.html#x5-450003.4">3.4</a>)  each  improved  the  error  by  more  than  an  order  of
+     magnitude at the same number of fitness evaluations.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Local optima are real.</span> </dt><dd class="description">
+<!-- l. 76 --><p class="noindent"> On Keijzer-14 most runs of every selection scheme ended at the same
+     paraboloid; the choice of the scheme changed the size of the returned
+     equation more than its accuracy.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Multi-objective selection controls bloat without losing accuracy.</span> </dt><dd class="description">
+<!-- l. 77 --><p class="noindent"> NSGA-II kept programs at a third of the size of unconstrained GP
+     and reached the lowest test error on Nguyen-6.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Structure helps when it is there.</span> </dt><dd class="description">
+<!-- l. 78 --><p class="noindent"> GP-OLS returned the exact three-term polynomial where multi-gene
+     GP kept four useless terms; sparse regression and exhaustive search
+     found exact laws in milliseconds to seconds when the law was in their
+     space.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Not every idea works.</span> </dt><dd class="description">
+<!-- l. 79 --><p class="noindent"> ERR-guided variation, proposed in this book, did not improve on
+     uniform variation in a ten-run comparison, and it is off by default.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Noise structure matters in dynamics.</span> </dt><dd class="description">
+<!-- l. 80 --><p class="noindent"> Measurement noise inflated the selected NARX order from 2 to 4,
+     and the choice of the derivative estimator decided the accuracy of
+     continuous-time identification on noisy data.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Knowledge constrains shape, not values.</span> </dt><dd class="description">
+<!-- l. 81 --><p class="noindent"> Shape constraints and units removed physically wrong models but
+     could not supply information that the data did not contain.
+                                                                     
+
+                                                                     
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Several explanations often fit equally well.</span> </dt><dd class="description">
+<!-- l. 82 --><p class="noindent"> Model families and the Bayesian posterior showed equivalent forms
+     of one law in some examples and genuinely different extrapolations in
+     others.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Thresholds must account for sample size.</span> </dt><dd class="description">
+<!-- l. 83 --><p class="noindent"> The rule-of-thumb PSI thresholds raised false drift alarms on small
+     batches that the sample-size-aware thresholds avoided.</p></dd></dl>
+<!-- l. 86 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">12.5   </span> <a id="x14-17700012.5"></a>Open problems</h3>
+<!-- l. 88 --><p class="noindent">Symbolic regression remains an open field. Scaling to many variables is
+hard for every method of this book: the search space grows with the
+number of terminals, and libraries grow combinatorially. Noise and small
+samples make many equations equally plausible, and the honest output is
+then a set of models with their uncertainty rather than one equation,
+which practice rarely accepts. Model selection criteria that know the
+structure of an equation, such as the description length of exhaustive
+search, are better founded than size penalties but still approximations.
+Pretrained neural and language models [<a id="x14-177001"></a><a href="bibliography.html#cite.0@biggio:2021:nesymres">29</a>, <a id="x14-177002"></a><a href="bibliography.html#cite.0@kamienny:2022:e2e">30</a>, <a id="x14-177003"></a><a href="bibliography.html#cite.0@shojaee:2025:llmsr">78</a>] bring prior knowledge
+into the search at a scale that genetic programming cannot, and how to
+combine their proposals with rigorous fitting, validation and uncertainty is a
+research question of the coming years. Finally, benchmarks with known
+solutions measure recovery, but the real test of a discovered equation is
+whether it helps to understand and control a system, which no benchmark
+measures. The tools of this book are meant to make that test easier to carry
+out.
+</p><!-- l. 90 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">12.6   </span> <a id="x14-17800012.6"></a>Further reading</h3>
+<!-- l. 92 --><p class="noindent">The book of Kronberger et al. [<a id="x14-178001"></a><a href="bibliography.html#cite.0@kronberger:2024:book">18</a>] gives practical recipes for genetic
+programming in symbolic regression; Makke and Chawla [<a id="x14-178002"></a><a href="bibliography.html#cite.0@makke:2024:review">19</a>] review the methods
+                                                                     
+
+                                                                     
+and applications in science; La Cava et al. [<a id="x14-178003"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>] compare the methods on a
+common benchmark. Brunton, Proctor and Kutz [<a id="x14-178004"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>], Udrescu and Tegmark [<a id="x14-178005"></a><a href="bibliography.html#cite.0@udrescu:2020:feynman">7</a>],
+Guimerà et al. [<a id="x14-178006"></a><a href="bibliography.html#cite.0@guimera:2020:bms">74</a>] and Bartlett, Desmond and Ferreira [<a id="x14-178007"></a><a href="bibliography.html#cite.0@bartlett:2024:esr">38</a>] each opened a
+direction that complements genetic programming.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 38 -->
+<!-- l. 38 --><p class="indent"> <a id="tailmain_webch12.html"></a> </p>
+<nav class='pager'><a class='prev' href='11-from-discovery-to-deployment.html'><small>Previous</small>From discovery to deployment</a><a class='next' href='a-api-reference.html'><small>Next</small>API reference</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x14-17300012.1'>12.1 The families side by side</a></li><li><a href='#x14-17400012.2'>12.2 A decision guide</a></li><li><a href='#x14-17500012.3'>12.3 Combining methods</a></li><li><a href='#x14-17600012.4'>12.4 Lessons of the examples</a></li><li><a href='#x14-17700012.5'>12.5 Open problems</a></li><li><a href='#x14-17800012.6'>12.6 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

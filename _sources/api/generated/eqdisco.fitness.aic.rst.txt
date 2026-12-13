@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.aic
+===================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: aic
+
+.. include:: eqdisco.fitness.aic.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

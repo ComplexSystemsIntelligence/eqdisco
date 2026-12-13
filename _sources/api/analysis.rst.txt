@@ -1,0 +1,53 @@
+Model analysis
+==============
+
+.. currentmodule:: eqdisco.analysis
+
+.. automodule:: eqdisco.analysis
+   :no-members:
+
+Pareto tools, validation, uncertainty, sensitivity, building blocks, model families.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   pareto_front_indices
+   pareto_front
+   knee_index
+   hypervolume_2d
+   select_model
+   front_table
+   cross_validate_search
+   extrapolation_split
+   residual_diagnostics
+   term_table
+   learning_curve
+   structure_agreement
+   parameter_covariance
+   confidence_intervals
+   prediction_intervals
+   partial_derivatives
+   local_sensitivity
+   sobol_indices
+   permutation_importance
+   canonical_subtree
+   subtree_counts
+   frequent_building_blocks
+   building_block_network
+   variable_interaction_network
+   mine_library
+   semantic_distance_matrix
+   model_families
+   family_map
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   SELECTION_RULES

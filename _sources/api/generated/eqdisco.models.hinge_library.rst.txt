@@ -1,0 +1,12 @@
+﻿eqdisco.models.hinge\_library
+=============================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: hinge_library
+
+.. include:: eqdisco.models.hinge_library.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,6 @@
+﻿eqdisco.viz.PALETTE
+===================
+
+.. currentmodule:: eqdisco.viz
+
+.. autodata:: PALETTE

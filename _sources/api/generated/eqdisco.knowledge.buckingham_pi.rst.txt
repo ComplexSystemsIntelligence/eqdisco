@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.buckingham\_pi
+================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: buckingham_pi
+
+.. include:: eqdisco.knowledge.buckingham_pi.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

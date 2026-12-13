@@ -1,0 +1,3020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A API reference · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/a-api-reference.html" />
+<meta property="og:title" content="A API reference · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/a-api-reference.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li class='current'><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="appendixHead"><span class="titlemark">Appendix A</span><br/><a id="x15-179000A"></a>API reference</h2>
+<!-- l. 3 --><p class="noindent">This appendix lists every public class and function of <span class="ec-lmtt-10x-x-109">eqdisco</span>, module by
+module, with the first sentence of its docstring. The lists are generated from the
+<span class="ec-lmtt-10x-x-109">__all__ </span>attribute of each module by <span class="ec-lmtt-10x-x-109">book/build_api_appendix.py</span>,
+so they are complete by construction; the full signatures, parameters,
+and attributes are in the online documentation and in the docstrings
+(<span class="ec-lmtt-10x-x-109">help(eqdisco.GPOLSRegressor)</span>). The conventions of the API are described in
+section <a href="01-introduction.html#x3-120001.5">1.5</a>, the notation in table <a href="01-introduction.html#x3-11001r1">1.1</a>.
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.1   </span></span> <a id="x15-180000A.1"></a><span class="ec-lmtt-9">eqdisco.expr</span><span class="ec-lmr-9">: Expressions and primitives</span></h3>
+<!-- l. 9 --><p class="noindent">
+<a id="x15-180001r1"></a></p>
+<!-- l. 10 --><div class="longtable"> <table class="longtable" id="TBL-5"><colgroup id="TBL-5-1g"><col id="TBL-5-1"/><col id="TBL-5-2"/><col id="TBL-5-3"/></colgroup>
+<tr id="TBL-5-1-"><td class="td01" colspan="3" id="TBL-5-1-1" style="text-align:left;"></td></tr><tr id="TBL-5-2-"><td class="td01" id="TBL-5-2-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-5-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-5-2-3" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-5-3-"><td class="td01" colspan="3" id="TBL-5-3-1" style="text-align:left;"></td></tr><tr id="TBL-5-4-"><td class="td01" id="TBL-5-4-1" style="text-align:left;">
+<!-- l. 10 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-5-"><td class="td01" id="TBL-5-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-5-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-5-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-5-14-"><td class="td01" id="TBL-5-14-1" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmtt-9">FUNC</span> </p></td><td class="td11" id="TBL-5-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-5-14-3" style="text-align:left;">
+<!-- l. 13 --><p class="noindent"><span class="ec-lmr-9">Node
+  kind
+  of
+  a
+  function
+  (operator)
+  node</span> </p></td>
+</tr><tr id="TBL-5-15-"><td class="td01" id="TBL-5-15-1" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmtt-9">VAR</span> </p></td><td class="td11" id="TBL-5-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-5-15-3" style="text-align:left;">
+<!-- l. 14 --><p class="noindent"><span class="ec-lmr-9">Node
+  kind
+  of
+  a
+  variable
+  (terminal)
+  node</span> </p></td>
+</tr><tr id="TBL-5-16-"><td class="td01" id="TBL-5-16-1" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmtt-9">CONST</span> </p></td><td class="td11" id="TBL-5-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-5-16-3" style="text-align:left;">
+<!-- l. 15 --><p class="noindent"><span class="ec-lmr-9">Node
+  kind
+  of
+  a
+  constant
+  node</span> </p></td>
+</tr><tr id="TBL-5-17-"><td class="td01" id="TBL-5-17-1" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmtt-9">Primitive</span> </p></td><td class="td11" id="TBL-5-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-5-17-3" style="text-align:left;">
+<!-- l. 16 --><p class="noindent"><span class="ec-lmr-9">A
+  function
+  node
+  of
+  an
+  expression</span> </p></td>
+</tr><tr id="TBL-5-18-"><td class="td01" id="TBL-5-18-1" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmtt-9">PRIMITIVES</span> </p></td><td class="td11" id="TBL-5-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-5-18-3" style="text-align:left;">
+<!-- l. 17 --><p class="noindent"><span class="ec-lmr-9">Registry
+  of
+  the
+  built-in
+  primitives
+  by
+  name</span> </p></td>
+</tr><tr id="TBL-5-19-"><td class="td01" id="TBL-5-19-1" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmtt-9">DEFAULT_FUNCTIONS</span> </p></td><td class="td11" id="TBL-5-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-5-19-3" style="text-align:left;">
+<!-- l. 18 --><p class="noindent"><span class="ec-lmr-9">Default
+  function
+  set
+  of
+  the
+  tree-based
+  estimators</span> </p></td>
+</tr><tr id="TBL-5-20-"><td class="td01" id="TBL-5-20-1" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmtt-9">Node</span> </p></td><td class="td11" id="TBL-5-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-5-20-3" style="text-align:left;">
+<!-- l. 19 --><p class="noindent"><span class="ec-lmr-9">One
+  node
+  of
+  a
+  prefix
+  expression</span> </p></td>
+</tr><tr id="TBL-5-21-"><td class="td01" id="TBL-5-21-1" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmtt-9">PrimitiveSet</span> </p></td><td class="td11" id="TBL-5-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-5-21-3" style="text-align:left;">
+<!-- l. 20 --><p class="noindent"><span class="ec-lmr-9">Function
+  and
+  terminal
+  sets
+  of
+  a
+  search</span> </p></td>
+</tr><tr id="TBL-5-22-"><td class="td01" id="TBL-5-22-1" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmtt-9">Expression</span> </p></td><td class="td11" id="TBL-5-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-5-22-3" style="text-align:left;">
+<!-- l. 21 --><p class="noindent"><span class="ec-lmr-9">A
+  symbolic
+  expression
+  stored
+  as
+  a
+  prefix
+  sequence
+  of
+  Node</span> </p></td>
+</tr><tr id="TBL-5-23-"><td class="td01" id="TBL-5-23-1" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmtt-9">register_primitive</span> </p></td><td class="td11" id="TBL-5-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-5-23-3" style="text-align:left;">
+<!-- l. 22 --><p class="noindent"><span class="ec-lmr-9">Add
+  a
+  user-defined
+  primitive
+  to
+  the
+  registry
+  (used
+  by
+  parsing
+  and
+  JSON
+  loading)</span> </p></td>
+</tr><tr id="TBL-5-24-"><td class="td01" id="TBL-5-24-1" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmtt-9">subtree_end</span> </p></td><td class="td11" id="TBL-5-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-5-24-3" style="text-align:left;">
+<!-- l. 23 --><p class="noindent"><span class="ec-lmr-9">Index
+  one
+  past
+  the
+  last
+  node
+  of
+  the
+  subtree
+  rooted
+  at
+  nodes[start]</span> </p></td>
+</tr><tr id="TBL-5-25-"><td class="td01" id="TBL-5-25-1" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmtt-9">check_safe_text</span> </p></td><td class="td11" id="TBL-5-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-5-25-3" style="text-align:left;">
+<!-- l. 24 --><p class="noindent"><span class="ec-lmr-9">Reject
+  text
+  that
+  is
+  not
+  a
+  plain
+  arithmetic
+  expression
+  over
+  known
+  names</span> </p></td>
+</tr><tr id="TBL-5-28-"><td class="td01" id="TBL-5-28-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-29-"><td class="td01" id="TBL-5-29-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-30-"><td class="td01" id="TBL-5-30-1" style="text-align:left;">
+<!-- l. 25 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-5-11-"><td class="td01" colspan="3" id="TBL-5-11-1" style="text-align:left;"></td></tr><tr id="TBL-5-12-"><td class="td01" id="TBL-5-12-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-5-13-"><td class="td01" id="TBL-5-13-1" style="text-align:left;">
+<!-- l. 12 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 27 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.2   </span></span> <a id="x15-181000A.2"></a><span class="ec-lmtt-9">eqdisco.equation</span><span class="ec-lmr-9">: Fitted equations</span></h3>
+<!-- l. 28 --><p class="noindent">
+<a id="x15-181001r2"></a></p>
+<!-- l. 29 --><div class="longtable"> <table class="longtable" id="TBL-6"><colgroup id="TBL-6-1g"><col id="TBL-6-1"/><col id="TBL-6-2"/><col id="TBL-6-3"/></colgroup>
+<tr id="TBL-6-1-"><td class="td01" colspan="3" id="TBL-6-1-1" style="text-align:left;"></td></tr><tr id="TBL-6-2-"><td class="td01" id="TBL-6-2-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-6-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-6-2-3" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-6-3-"><td class="td01" colspan="3" id="TBL-6-3-1" style="text-align:left;"></td></tr><tr id="TBL-6-4-"><td class="td01" id="TBL-6-4-1" style="text-align:left;">
+<!-- l. 29 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-6-5-"><td class="td01" id="TBL-6-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-6-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-6-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-6-14-"><td class="td01" id="TBL-6-14-1" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmtt-9">Equation</span> </p></td><td class="td11" id="TBL-6-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-6-14-3" style="text-align:left;">
+<!-- l. 32 --><p class="noindent"><span class="ec-lmr-9">A
+  symbolic
+  model</span>
+<!-- l. 32 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ŷ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-punc" stretchy="false">;</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-6-15-"><td class="td01" id="TBL-6-15-1" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmtt-9">scaled_expression</span> </p></td><td class="td11" id="TBL-6-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-6-15-3" style="text-align:left;">
+<!-- l. 33 --><p class="noindent"><span class="ec-lmr-9">Build</span>
+<!-- l. 33 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">bf</mi></mrow></math>
+<span class="ec-lmr-9">as
+  one
+  expression;
+  trivial
+  terms
+  are
+  omitted</span> </p></td>
+</tr><tr id="TBL-6-16-"><td class="td01" id="TBL-6-16-1" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmtt-9">regression_metrics</span> </p></td><td class="td11" id="TBL-6-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-6-16-3" style="text-align:left;">
+<!-- l. 34 --><p class="noindent"><span class="ec-lmr-9">MSE,
+  RMSE,
+  MAE,</span>
+<!-- l. 34 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math><span class="ec-lmr-9">,
+  AIC
+  and
+  BIC
+  of
+  a
+  prediction
+  with
+  k
+  parameters</span> </p></td>
+</tr><tr id="TBL-6-19-"><td class="td01" id="TBL-6-19-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-6-20-"><td class="td01" id="TBL-6-20-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-6-21-"><td class="td01" id="TBL-6-21-1" style="text-align:left;">
+<!-- l. 35 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-6-11-"><td class="td01" colspan="3" id="TBL-6-11-1" style="text-align:left;"></td></tr><tr id="TBL-6-12-"><td class="td01" id="TBL-6-12-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-6-13-"><td class="td01" id="TBL-6-13-1" style="text-align:left;">
+<!-- l. 31 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 37 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.3   </span></span> <a id="x15-182000A.3"></a><span class="ec-lmtt-9">eqdisco.fitness</span><span class="ec-lmr-9">: Losses, complexity and information criteria</span></h3>
+<!-- l. 38 --><p class="noindent">
+<a id="x15-182001r3"></a></p>
+<!-- l. 39 --><div class="longtable"> <table class="longtable" id="TBL-7"><colgroup id="TBL-7-1g"><col id="TBL-7-1"/><col id="TBL-7-2"/><col id="TBL-7-3"/></colgroup>
+<tr id="TBL-7-1-"><td class="td01" colspan="3" id="TBL-7-1-1" style="text-align:left;"></td></tr><tr id="TBL-7-2-"><td class="td01" id="TBL-7-2-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-7-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-7-2-3" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-7-3-"><td class="td01" colspan="3" id="TBL-7-3-1" style="text-align:left;"></td></tr><tr id="TBL-7-4-"><td class="td01" id="TBL-7-4-1" style="text-align:left;">
+<!-- l. 39 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-5-"><td class="td01" id="TBL-7-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-7-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-7-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-7-14-"><td class="td01" id="TBL-7-14-1" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmtt-9">mse</span> </p></td><td class="td11" id="TBL-7-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-14-3" style="text-align:left;">
+<!-- l. 42 --><p class="noindent"><span class="ec-lmr-9">Mean
+  squared
+  error</span>
+<!-- l. 42 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi></mrow></mfrac><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>k</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>ŷ</mi></mrow><mrow><mi>k</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math></p></td>
+</tr><tr id="TBL-7-15-"><td class="td01" id="TBL-7-15-1" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmtt-9">rmse</span> </p></td><td class="td11" id="TBL-7-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-15-3" style="text-align:left;">
+<!-- l. 43 --><p class="noindent"><span class="ec-lmr-9">Root
+  mean
+  squared
+  error</span> </p></td>
+</tr><tr id="TBL-7-16-"><td class="td01" id="TBL-7-16-1" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmtt-9">nmse</span> </p></td><td class="td11" id="TBL-7-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-16-3" style="text-align:left;">
+<!-- l. 44 --><p class="noindent"><span class="ec-lmr-9">MSE
+  normalized
+  by
+  the
+  variance
+  of
+  y
+  (1
+  for
+  the
+  constant
+  mean
+  model)</span> </p></td>
+</tr><tr id="TBL-7-17-"><td class="td01" id="TBL-7-17-1" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmtt-9">mae</span> </p></td><td class="td11" id="TBL-7-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-17-3" style="text-align:left;">
+<!-- l. 45 --><p class="noindent"><span class="ec-lmr-9">Mean
+  absolute
+  error</span> </p></td>
+</tr><tr id="TBL-7-18-"><td class="td01" id="TBL-7-18-1" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmtt-9">r2</span> </p></td><td class="td11" id="TBL-7-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-18-3" style="text-align:left;">
+<!-- l. 46 --><p class="noindent"><span class="ec-lmr-9">Coefficient
+  of
+  determination</span>
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="normal"><mi>SSE</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><mstyle mathvariant="normal"><mi>SST</mi></mstyle></mrow></math></p></td>
+</tr><tr id="TBL-7-19-"><td class="td01" id="TBL-7-19-1" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><span class="ec-lmtt-9">max_error</span> </p></td><td class="td11" id="TBL-7-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-19-3" style="text-align:left;">
+<!-- l. 47 --><p class="noindent"><span class="ec-lmr-9">Largest
+  absolute
+  residual</span> </p></td>
+</tr><tr id="TBL-7-20-"><td class="td01" id="TBL-7-20-1" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmtt-9">huber</span> </p></td><td class="td11" id="TBL-7-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-20-3" style="text-align:left;">
+<!-- l. 48 --><p class="noindent"><span class="ec-lmr-9">Huber
+  loss;
+  delta
+  defaults
+  to
+  1.345
+  times
+  the
+  MAD
+  of
+  y
+  (robust
+  regression)</span> </p></td>
+</tr><tr id="TBL-7-21-"><td class="td01" id="TBL-7-21-1" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmtt-9">log_loss</span> </p></td><td class="td11" id="TBL-7-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-21-3" style="text-align:left;">
+<!-- l. 49 --><p class="noindent"><span class="ec-lmr-9">Binary
+  cross-entropy
+  of
+  probabilities
+  p
+  for
+  labels
+  y
+  in
+  {0,
+  1}</span> </p></td>
+</tr><tr id="TBL-7-22-"><td class="td01" id="TBL-7-22-1" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmtt-9">misclassification</span> </p></td><td class="td11" id="TBL-7-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-22-3" style="text-align:left;">
+<!-- l. 50 --><p class="noindent"><span class="ec-lmr-9">Share
+  of
+  wrongly
+  classified
+  samples
+  (labels
+  compared
+  directly)</span> </p></td>
+</tr><tr id="TBL-7-23-"><td class="td01" id="TBL-7-23-1" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmtt-9">balanced_error</span> </p></td><td class="td11" id="TBL-7-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-23-3" style="text-align:left;">
+<!-- l. 51 --><p class="noindent"><span class="ec-lmr-9">One
+  minus
+  the
+  balanced
+  accuracy
+  (mean
+  recall
+  over
+  the
+  classes)</span> </p></td>
+</tr><tr id="TBL-7-24-"><td class="td01" id="TBL-7-24-1" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmtt-9">LOSSES</span> </p></td><td class="td11" id="TBL-7-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-7-24-3" style="text-align:left;">
+<!-- l. 52 --><p class="noindent"><span class="ec-lmr-9">Registry
+  of
+  the
+  loss
+  functions
+  by
+  name</span> </p></td>
+</tr><tr id="TBL-7-25-"><td class="td01" id="TBL-7-25-1" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmtt-9">get_loss</span> </p></td><td class="td11" id="TBL-7-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-25-3" style="text-align:left;">
+<!-- l. 53 --><p class="noindent"><span class="ec-lmr-9">Resolve
+  a
+  loss
+  given
+  by
+  name
+  or
+  as
+  a
+  callable
+  loss(y,
+  yhat,
+  sample_weight)</span> </p></td>
+</tr><tr id="TBL-7-26-"><td class="td01" id="TBL-7-26-1" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmtt-9">complexity</span> </p></td><td class="td11" id="TBL-7-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-26-3" style="text-align:left;">
+<!-- l. 54 --><p class="noindent"><span class="ec-lmr-9">Complexity</span>
+<!-- l. 54 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">of
+  an
+  expression</span> </p></td>
+</tr><tr id="TBL-7-27-"><td class="td01" id="TBL-7-27-1" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmtt-9">COMPLEXITY_KINDS</span> </p></td><td class="td11" id="TBL-7-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-7-27-3" style="text-align:left;">
+<!-- l. 55 --><p class="noindent"><span class="ec-lmr-9">Names
+  of
+  the
+  complexity
+  measures</span> </p></td>
+</tr><tr id="TBL-7-28-"><td class="td01" id="TBL-7-28-1" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmtt-9">gaussian_loglik</span> </p></td><td class="td11" id="TBL-7-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-28-3" style="text-align:left;">
+<!-- l. 56 --><p class="noindent"><span class="ec-lmr-9">Maximized
+  Gaussian
+  log-likelihood
+  for
+  residual
+  sum
+  of
+  squares
+  rss</span> </p></td>
+</tr><tr id="TBL-7-29-"><td class="td01" id="TBL-7-29-1" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmtt-9">aic</span> </p></td><td class="td11" id="TBL-7-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-29-3" style="text-align:left;">
+<!-- l. 57 --><p class="noindent"><span class="ec-lmr-9">Akaike
+  information
+  criterion</span>
+<!-- l. 57 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>k</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover></mrow></math>
+<span class="ec-lmr-9">(Gaussian
+  errors)</span> </p></td>
+</tr><tr id="TBL-7-30-"><td class="td01" id="TBL-7-30-1" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmtt-9">aicc</span> </p></td><td class="td11" id="TBL-7-30-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-30-3" style="text-align:left;">
+<!-- l. 58 --><p class="noindent"><span class="ec-lmr-9">AIC
+  with
+  the
+  small-sample
+  correction
+  of
+  Hurvich
+  and
+  Tsai</span> </p></td>
+</tr><tr id="TBL-7-31-"><td class="td01" id="TBL-7-31-1" style="text-align:left;">
+<!-- l. 59 --><p class="noindent"><span class="ec-lmtt-9">bic</span> </p></td><td class="td11" id="TBL-7-31-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-31-3" style="text-align:left;">
+<!-- l. 59 --><p class="noindent"><span class="ec-lmr-9">Bayesian
+  information
+  criterion</span>
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover></mrow></math>
+<span class="ec-lmr-9">(Gaussian
+  errors)</span> </p></td>
+</tr><tr id="TBL-7-32-"><td class="td01" id="TBL-7-32-1" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"><span class="ec-lmtt-9">information_criterion</span> </p></td><td class="td11" id="TBL-7-32-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-32-3" style="text-align:left;">
+<!-- l. 60 --><p class="noindent"><span class="ec-lmr-9">"aic",
+  "aicc"
+  or
+  "bic"
+  of
+  a
+  prediction
+  with
+  k
+  parameters</span> </p></td>
+</tr><tr id="TBL-7-33-"><td class="td01" id="TBL-7-33-1" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmtt-9">description_length</span> </p></td><td class="td11" id="TBL-7-33-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-33-3" style="text-align:left;">
+<!-- l. 61 --><p class="noindent"><span class="ec-lmr-9">Two-part
+  description
+  length
+  (in
+  nats)
+  of
+  data
+  and
+  model</span> </p></td>
+</tr><tr id="TBL-7-34-"><td class="td01" id="TBL-7-34-1" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmtt-9">per_case_errors</span> </p></td><td class="td11" id="TBL-7-34-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-7-34-3" style="text-align:left;">
+<!-- l. 62 --><p class="noindent"><span class="ec-lmr-9">Absolute
+  errors
+  per
+  sample
+  (the
+  cases
+  of
+  lexicase
+  selection);
+  inf
+  if
+  invalid</span> </p></td>
+</tr><tr id="TBL-7-37-"><td class="td01" id="TBL-7-37-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-38-"><td class="td01" id="TBL-7-38-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-39-"><td class="td01" id="TBL-7-39-1" style="text-align:left;">
+<!-- l. 63 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-7-11-"><td class="td01" colspan="3" id="TBL-7-11-1" style="text-align:left;"></td></tr><tr id="TBL-7-12-"><td class="td01" id="TBL-7-12-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-7-13-"><td class="td01" id="TBL-7-13-1" style="text-align:left;">
+<!-- l. 41 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 65 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.4   </span></span> <a id="x15-183000A.4"></a><span class="ec-lmtt-9">eqdisco.optimize</span><span class="ec-lmr-9">: Parameter estimation</span></h3>
+<!-- l. 66 --><p class="noindent">
+<a id="x15-183001r4"></a></p>
+<!-- l. 67 --><div class="longtable"> <table class="longtable" id="TBL-8"><colgroup id="TBL-8-1g"><col id="TBL-8-1"/><col id="TBL-8-2"/><col id="TBL-8-3"/></colgroup>
+<tr id="TBL-8-1-"><td class="td01" colspan="3" id="TBL-8-1-1" style="text-align:left;"></td></tr><tr id="TBL-8-2-"><td class="td01" id="TBL-8-2-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-8-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-8-2-3" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-8-3-"><td class="td01" colspan="3" id="TBL-8-3-1" style="text-align:left;"></td></tr><tr id="TBL-8-4-"><td class="td01" id="TBL-8-4-1" style="text-align:left;">
+<!-- l. 67 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-5-"><td class="td01" id="TBL-8-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-8-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-8-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-8-14-"><td class="td01" id="TBL-8-14-1" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmtt-9">linear_scaling</span> </p></td><td class="td11" id="TBL-8-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-8-14-3" style="text-align:left;">
+<!-- l. 70 --><p class="noindent"><span class="ec-lmr-9">Optimal
+  intercept</span>
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>
+<span class="ec-lmr-9">and
+  slope</span>
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+<span class="ec-lmr-9">of</span>
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">bf</mi></mrow></math>
+<span class="ec-lmr-9">in
+  least
+  squares</span> </p></td>
+</tr><tr id="TBL-8-15-"><td class="td01" id="TBL-8-15-1" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><span class="ec-lmtt-9">lstsq</span> </p></td><td class="td11" id="TBL-8-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-8-15-3" style="text-align:left;">
+<!-- l. 71 --><p class="noindent"><span class="ec-lmr-9">Least-squares
+  weights
+  of
+  a
+  linear-in-parameters
+  model</span> </p></td>
+</tr><tr id="TBL-8-16-"><td class="td01" id="TBL-8-16-1" style="text-align:left;">
+<!-- l. 72 --><p class="noindent"><span class="ec-lmtt-9">FitResult</span> </p></td><td class="td11" id="TBL-8-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-8-16-3" style="text-align:left;">
+<!-- l. 72 --><p class="noindent"><span class="ec-lmr-9">Result
+  of
+  fit_parameters</span> </p></td>
+</tr><tr id="TBL-8-17-"><td class="td01" id="TBL-8-17-1" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmtt-9">fit_parameters</span> </p></td><td class="td11" id="TBL-8-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-8-17-3" style="text-align:left;">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmr-9">Nonlinear
+  least-squares
+  estimate
+  of
+  the
+  parameters</span>
+<!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math></p></td>
+</tr><tr id="TBL-8-18-"><td class="td01" id="TBL-8-18-1" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmtt-9">jacobian_rank</span> </p></td><td class="td11" id="TBL-8-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-8-18-3" style="text-align:left;">
+<!-- l. 74 --><p class="noindent"><span class="ec-lmr-9">Numerical
+  rank
+  of
+  the
+  Jacobian</span>
+<!-- l. 74 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">∂f</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></math>
+<span class="ec-lmr-9">on
+  X</span> </p></td>
+</tr><tr id="TBL-8-19-"><td class="td01" id="TBL-8-19-1" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"><span class="ec-lmtt-9">redundant_parameters</span> </p></td><td class="td11" id="TBL-8-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-8-19-3" style="text-align:left;">
+<!-- l. 75 --><p class="noindent"><span class="ec-lmr-9">Indices
+  of
+  parameters
+  that
+  can
+  be
+  removed
+  without
+  reducing
+  the
+  Jacobian
+  rank</span> </p></td>
+</tr><tr id="TBL-8-22-"><td class="td01" id="TBL-8-22-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-23-"><td class="td01" id="TBL-8-23-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-24-"><td class="td01" id="TBL-8-24-1" style="text-align:left;">
+<!-- l. 76 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-8-11-"><td class="td01" colspan="3" id="TBL-8-11-1" style="text-align:left;"></td></tr><tr id="TBL-8-12-"><td class="td01" id="TBL-8-12-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-8-13-"><td class="td01" id="TBL-8-13-1" style="text-align:left;">
+<!-- l. 69 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 78 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.5   </span></span> <a id="x15-184000A.5"></a><span class="ec-lmtt-9">eqdisco.ols</span><span class="ec-lmr-9">: Orthogonal least squares</span></h3>
+<!-- l. 79 --><p class="noindent">
+<a id="x15-184001r5"></a></p>
+<!-- l. 80 --><div class="longtable"> <table class="longtable" id="TBL-9"><colgroup id="TBL-9-1g"><col id="TBL-9-1"/><col id="TBL-9-2"/><col id="TBL-9-3"/></colgroup>
+<tr id="TBL-9-1-"><td class="td01" colspan="3" id="TBL-9-1-1" style="text-align:left;"></td></tr><tr id="TBL-9-2-"><td class="td01" id="TBL-9-2-1" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-9-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-9-2-3" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-9-3-"><td class="td01" colspan="3" id="TBL-9-3-1" style="text-align:left;"></td></tr><tr id="TBL-9-4-"><td class="td01" id="TBL-9-4-1" style="text-align:left;">
+<!-- l. 80 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-5-"><td class="td01" id="TBL-9-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-9-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-9-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-9-14-"><td class="td01" id="TBL-9-14-1" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmtt-9">OLSResult</span> </p></td><td class="td11" id="TBL-9-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-9-14-3" style="text-align:left;">
+<!-- l. 83 --><p class="noindent"><span class="ec-lmr-9">Result
+  of
+  ols_err
+  and
+  forward_ols</span> </p></td>
+</tr><tr id="TBL-9-15-"><td class="td01" id="TBL-9-15-1" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmtt-9">ols_err</span> </p></td><td class="td11" id="TBL-9-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-9-15-3" style="text-align:left;">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmr-9">ERR
+  of
+  every
+  regressor,
+  orthogonalized
+  in
+  a
+  given
+  order
+  (modified
+  Gram–Schmidt)</span> </p></td>
+</tr><tr id="TBL-9-16-"><td class="td01" id="TBL-9-16-1" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmtt-9">forward_ols</span> </p></td><td class="td11" id="TBL-9-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-9-16-3" style="text-align:left;">
+<!-- l. 85 --><p class="noindent"><span class="ec-lmr-9">Forward
+  regression
+  with
+  orthogonal
+  least
+  squares
+  (FROLS)</span> </p></td>
+</tr><tr id="TBL-9-19-"><td class="td01" id="TBL-9-19-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-20-"><td class="td01" id="TBL-9-20-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-21-"><td class="td01" id="TBL-9-21-1" style="text-align:left;">
+<!-- l. 86 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-9-11-"><td class="td01" colspan="3" id="TBL-9-11-1" style="text-align:left;"></td></tr><tr id="TBL-9-12-"><td class="td01" id="TBL-9-12-1" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-9-13-"><td class="td01" id="TBL-9-13-1" style="text-align:left;">
+<!-- l. 82 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 88 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.6   </span></span> <a id="x15-185000A.6"></a><span class="ec-lmtt-9">eqdisco.generate</span><span class="ec-lmr-9">: Initialization of trees</span></h3>
+<!-- l. 89 --><p class="noindent">
+<a id="x15-185001r6"></a></p>
+<!-- l. 90 --><div class="longtable"> <table class="longtable" id="TBL-10"><colgroup id="TBL-10-1g"><col id="TBL-10-1"/><col id="TBL-10-2"/><col id="TBL-10-3"/></colgroup>
+<tr id="TBL-10-1-"><td class="td01" colspan="3" id="TBL-10-1-1" style="text-align:left;"></td></tr><tr id="TBL-10-2-"><td class="td01" id="TBL-10-2-1" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-10-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-10-2-3" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-10-3-"><td class="td01" colspan="3" id="TBL-10-3-1" style="text-align:left;"></td></tr><tr id="TBL-10-4-"><td class="td01" id="TBL-10-4-1" style="text-align:left;">
+<!-- l. 90 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-5-"><td class="td01" id="TBL-10-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-10-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-10-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-10-14-"><td class="td01" id="TBL-10-14-1" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmtt-9">grow</span> </p></td><td class="td11" id="TBL-10-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-14-3" style="text-align:left;">
+<!-- l. 93 --><p class="noindent"><span class="ec-lmr-9">Grow
+  method:
+  functions
+  and
+  terminals
+  mixed
+  until
+  max_depth</span> </p></td>
+</tr><tr id="TBL-10-15-"><td class="td01" id="TBL-10-15-1" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtt-9">full</span> </p></td><td class="td11" id="TBL-10-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-15-3" style="text-align:left;">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmr-9">Full
+  method:
+  every
+  leaf
+  at
+  depth
+  depth</span> </p></td>
+</tr><tr id="TBL-10-16-"><td class="td01" id="TBL-10-16-1" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmtt-9">ramped_half_and_half</span> </p></td><td class="td11" id="TBL-10-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-16-3" style="text-align:left;">
+<!-- l. 95 --><p class="noindent"><span class="ec-lmr-9">n
+  expressions,
+  half
+  grow
+  and
+  half
+  full,
+  depths
+  ramped
+  over
+  [min_depth,
+  max_depth]</span> </p></td>
+</tr><tr id="TBL-10-17-"><td class="td01" id="TBL-10-17-1" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"><span class="ec-lmtt-9">ptc2</span> </p></td><td class="td11" id="TBL-10-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-17-3" style="text-align:left;">
+<!-- l. 96 --><p class="noindent"><span class="ec-lmr-9">PTC2:
+  a
+  random
+  tree
+  with
+  about
+  target_size
+  nodes
+  (Luke,
+  2000)</span> </p></td>
+</tr><tr id="TBL-10-18-"><td class="td01" id="TBL-10-18-1" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmtt-9">random_expression</span> </p></td><td class="td11" id="TBL-10-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-10-18-3" style="text-align:left;">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmr-9">Convenience
+  wrapper:
+  method
+  is
+  "grow",
+  "full"
+  or
+  "ptc2"
+  (then
+  max_depth
+  is
+  the
+  size)</span> </p></td>
+</tr><tr id="TBL-10-21-"><td class="td01" id="TBL-10-21-1" style="text-align:left;">
+<!-- l. 98 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-22-"><td class="td01" id="TBL-10-22-1" style="text-align:left;">
+<!-- l. 98 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-23-"><td class="td01" id="TBL-10-23-1" style="text-align:left;">
+<!-- l. 98 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-10-11-"><td class="td01" colspan="3" id="TBL-10-11-1" style="text-align:left;"></td></tr><tr id="TBL-10-12-"><td class="td01" id="TBL-10-12-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-10-13-"><td class="td01" id="TBL-10-13-1" style="text-align:left;">
+<!-- l. 92 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 100 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.7   </span></span> <a id="x15-186000A.7"></a><span class="ec-lmtt-9">eqdisco.variation</span><span class="ec-lmr-9">: Variation operators</span></h3>
+<!-- l. 101 --><p class="noindent">
+<a id="x15-186001r7"></a></p>
+<!-- l. 102 --><div class="longtable"> <table class="longtable" id="TBL-11"><colgroup id="TBL-11-1g"><col id="TBL-11-1"/><col id="TBL-11-2"/><col id="TBL-11-3"/></colgroup>
+<tr id="TBL-11-1-"><td class="td01" colspan="3" id="TBL-11-1-1" style="text-align:left;"></td></tr><tr id="TBL-11-2-"><td class="td01" id="TBL-11-2-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-11-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-11-2-3" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-11-3-"><td class="td01" colspan="3" id="TBL-11-3-1" style="text-align:left;"></td></tr><tr id="TBL-11-4-"><td class="td01" id="TBL-11-4-1" style="text-align:left;">
+<!-- l. 102 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-5-"><td class="td01" id="TBL-11-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-11-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-11-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-11-14-"><td class="td01" id="TBL-11-14-1" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmtt-9">choose_node</span> </p></td><td class="td11" id="TBL-11-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-14-3" style="text-align:left;">
+<!-- l. 105 --><p class="noindent"><span class="ec-lmr-9">Index
+  of
+  a
+  random
+  node;
+  an
+  internal
+  node
+  with
+  probability
+  p_internal</span> </p></td>
+</tr><tr id="TBL-11-15-"><td class="td01" id="TBL-11-15-1" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmtt-9">within_limits</span> </p></td><td class="td11" id="TBL-11-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-15-3" style="text-align:left;">
+<!-- l. 106 --><p class="noindent"><span class="ec-lmr-9">True
+  if
+  the
+  expression
+  respects
+  the
+  depth
+  and
+  size
+  limits</span> </p></td>
+</tr><tr id="TBL-11-16-"><td class="td01" id="TBL-11-16-1" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"><span class="ec-lmtt-9">subtree_crossover</span> </p></td><td class="td11" id="TBL-11-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-16-3" style="text-align:left;">
+<!-- l. 107 --><p class="noindent"><span class="ec-lmr-9">Child
+  of
+  p1
+  with
+  a
+  random
+  subtree
+  replaced
+  by
+  a
+  random
+  subtree
+  of
+  p2</span> </p></td>
+</tr><tr id="TBL-11-17-"><td class="td01" id="TBL-11-17-1" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmtt-9">subtree_mutation</span> </p></td><td class="td11" id="TBL-11-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-17-3" style="text-align:left;">
+<!-- l. 108 --><p class="noindent"><span class="ec-lmr-9">Replace
+  a
+  random
+  subtree
+  by
+  a
+  grown
+  tree
+  of
+  depth
+  at
+  most
+  max_depth</span> </p></td>
+</tr><tr id="TBL-11-18-"><td class="td01" id="TBL-11-18-1" style="text-align:left;">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmtt-9">point_mutation</span> </p></td><td class="td11" id="TBL-11-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-18-3" style="text-align:left;">
+<!-- l. 109 --><p class="noindent"><span class="ec-lmr-9">Replace
+  every
+  node
+  with
+  probability
+  rate
+  (default
+  1/size,
+  at
+  least
+  one
+  node)</span> </p></td>
+</tr><tr id="TBL-11-19-"><td class="td01" id="TBL-11-19-1" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"><span class="ec-lmtt-9">hoist_mutation</span> </p></td><td class="td11" id="TBL-11-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-19-3" style="text-align:left;">
+<!-- l. 110 --><p class="noindent"><span class="ec-lmr-9">Replace
+  a
+  random
+  subtree
+  by
+  one
+  of
+  its
+  own
+  subtrees
+  (Kinnear’s
+  hoist)</span> </p></td>
+</tr><tr id="TBL-11-20-"><td class="td01" id="TBL-11-20-1" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmtt-9">shrink_mutation</span> </p></td><td class="td11" id="TBL-11-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-20-3" style="text-align:left;">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmr-9">Replace
+  a
+  random
+  internal
+  subtree
+  by
+  a
+  terminal</span> </p></td>
+</tr><tr id="TBL-11-21-"><td class="td01" id="TBL-11-21-1" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmtt-9">insert_mutation</span> </p></td><td class="td11" id="TBL-11-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-21-3" style="text-align:left;">
+<!-- l. 112 --><p class="noindent"><span class="ec-lmr-9">Insert
+  a
+  random
+  function
+  above
+  a
+  random
+  subtree
+  (the
+  subtree
+  becomes
+  one
+  argument)</span> </p></td>
+</tr><tr id="TBL-11-22-"><td class="td01" id="TBL-11-22-1" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmtt-9">constant_mutation</span> </p></td><td class="td11" id="TBL-11-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-22-3" style="text-align:left;">
+<!-- l. 113 --><p class="noindent"><span class="ec-lmr-9">Multiply
+  parameters
+  by</span>
+<!-- l. 113 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">σ𝜖</mi></mrow></math>
+<span class="ec-lmr-9">and
+  add</span>
+<!-- l. 113 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">σ𝜖′</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 113 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝜖</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi mathvariant="italic">𝜖′</mi> <mo class="MathClass-rel" stretchy="false">∼</mo><mi>N</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-11-23-"><td class="td01" id="TBL-11-23-1" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmtt-9">semantic_crossover</span> </p></td><td class="td11" id="TBL-11-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-11-23-3" style="text-align:left;">
+<!-- l. 114 --><p class="noindent"><span class="ec-lmr-9">Semantic
+  similarity-based
+  crossover
+  (SSC)
+  of
+  Uy
+  et
+  al.
+  (2011)</span> </p></td>
+</tr><tr id="TBL-11-26-"><td class="td01" id="TBL-11-26-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-27-"><td class="td01" id="TBL-11-27-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-28-"><td class="td01" id="TBL-11-28-1" style="text-align:left;">
+<!-- l. 115 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-11-11-"><td class="td01" colspan="3" id="TBL-11-11-1" style="text-align:left;"></td></tr><tr id="TBL-11-12-"><td class="td01" id="TBL-11-12-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-11-13-"><td class="td01" id="TBL-11-13-1" style="text-align:left;">
+<!-- l. 104 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 117 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.8   </span></span> <a id="x15-187000A.8"></a><span class="ec-lmtt-9">eqdisco.selection</span><span class="ec-lmr-9">: Selection and survival</span></h3>
+<!-- l. 118 --><p class="noindent">
+<a id="x15-187001r8"></a></p>
+<!-- l. 119 --><div class="longtable"> <table class="longtable" id="TBL-12"><colgroup id="TBL-12-1g"><col id="TBL-12-1"/><col id="TBL-12-2"/><col id="TBL-12-3"/></colgroup>
+<tr id="TBL-12-1-"><td class="td01" colspan="3" id="TBL-12-1-1" style="text-align:left;"></td></tr><tr id="TBL-12-2-"><td class="td01" id="TBL-12-2-1" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-12-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-12-2-3" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-12-3-"><td class="td01" colspan="3" id="TBL-12-3-1" style="text-align:left;"></td></tr><tr id="TBL-12-4-"><td class="td01" id="TBL-12-4-1" style="text-align:left;">
+<!-- l. 119 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-5-"><td class="td01" id="TBL-12-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-12-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-12-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-12-14-"><td class="td01" id="TBL-12-14-1" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmtt-9">tournament</span> </p></td><td class="td11" id="TBL-12-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-14-3" style="text-align:left;">
+<!-- l. 122 --><p class="noindent"><span class="ec-lmr-9">Indices
+  of
+  n
+  winners
+  of
+  tournaments
+  of
+  size
+  k
+  (smaller
+  fitness
+  wins)</span> </p></td>
+</tr><tr id="TBL-12-15-"><td class="td01" id="TBL-12-15-1" style="text-align:left;">
+<!-- l. 123 --><p class="noindent"><span class="ec-lmtt-9">double_tournament</span> </p></td><td class="td11" id="TBL-12-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-15-3" style="text-align:left;">
+<!-- l. 123 --><p class="noindent"><span class="ec-lmr-9">Double
+  tournament:
+  the
+  smaller
+  of
+  two
+  fitness-tournament
+  winners
+  wins
+  with
+  probability
+  d/2</span> </p></td>
+</tr><tr id="TBL-12-16-"><td class="td01" id="TBL-12-16-1" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><span class="ec-lmtt-9">epsilon_lexicase</span> </p></td><td class="td11" id="TBL-12-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-16-3" style="text-align:left;">
+<!-- l. 124 --><p class="noindent"><!-- l. 124 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math><span class="ec-lmr-9">-lexicase
+  selection</span> </p></td>
+</tr><tr id="TBL-12-17-"><td class="td01" id="TBL-12-17-1" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmtt-9">nondominated_sort</span> </p></td><td class="td11" id="TBL-12-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-17-3" style="text-align:left;">
+<!-- l. 125 --><p class="noindent"><span class="ec-lmr-9">Fast
+  non-dominated
+  sorting:
+  list
+  of
+  fronts
+  (index
+  arrays),
+  best
+  front
+  first</span> </p></td>
+</tr><tr id="TBL-12-18-"><td class="td01" id="TBL-12-18-1" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmtt-9">crowding_distance</span> </p></td><td class="td11" id="TBL-12-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-18-3" style="text-align:left;">
+<!-- l. 126 --><p class="noindent"><span class="ec-lmr-9">Crowding
+  distance
+  of
+  the
+  members
+  of
+  one
+  front
+  (boundary
+  points
+  get
+  infinity)</span> </p></td>
+</tr><tr id="TBL-12-19-"><td class="td01" id="TBL-12-19-1" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmtt-9">nsga2_survivors</span> </p></td><td class="td11" id="TBL-12-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-19-3" style="text-align:left;">
+<!-- l. 127 --><p class="noindent"><span class="ec-lmr-9">Elitist
+  NSGA-II
+  environmental
+  selection
+  of
+  n
+  rows
+  of
+  F</span> </p></td>
+</tr><tr id="TBL-12-20-"><td class="td01" id="TBL-12-20-1" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmtt-9">crowded_tournament</span> </p></td><td class="td11" id="TBL-12-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-20-3" style="text-align:left;">
+<!-- l. 128 --><p class="noindent"><span class="ec-lmr-9">Binary
+  (or
+  k-ary)
+  tournament
+  on
+  (rank,
+  -crowding)
+  as
+  in
+  NSGA-II</span> </p></td>
+</tr><tr id="TBL-12-21-"><td class="td01" id="TBL-12-21-1" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmtt-9">pareto_mask</span> </p></td><td class="td11" id="TBL-12-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-12-21-3" style="text-align:left;">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmr-9">Boolean
+  mask
+  of
+  the
+  non-dominated
+  rows
+  of
+  F
+  (all
+  objectives
+  minimized)</span> </p></td>
+</tr><tr id="TBL-12-24-"><td class="td01" id="TBL-12-24-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-25-"><td class="td01" id="TBL-12-25-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-26-"><td class="td01" id="TBL-12-26-1" style="text-align:left;">
+<!-- l. 130 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-12-11-"><td class="td01" colspan="3" id="TBL-12-11-1" style="text-align:left;"></td></tr><tr id="TBL-12-12-"><td class="td01" id="TBL-12-12-1" style="text-align:left;">
+<!-- l. 121 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-12-13-"><td class="td01" id="TBL-12-13-1" style="text-align:left;">
+<!-- l. 121 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 132 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.9   </span></span> <a id="x15-188000A.9"></a><span class="ec-lmtt-9">eqdisco.models</span><span class="ec-lmr-9">: Estimators</span></h3>
+<!-- l. 133 --><p class="noindent">
+<a id="x15-188001r9"></a></p>
+<!-- l. 134 --><div class="longtable"> <table class="longtable" id="TBL-13"><colgroup id="TBL-13-1g"><col id="TBL-13-1"/><col id="TBL-13-2"/><col id="TBL-13-3"/></colgroup>
+<tr id="TBL-13-1-"><td class="td01" colspan="3" id="TBL-13-1-1" style="text-align:left;"></td></tr><tr id="TBL-13-2-"><td class="td01" id="TBL-13-2-1" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-13-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-13-2-3" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-13-3-"><td class="td01" colspan="3" id="TBL-13-3-1" style="text-align:left;"></td></tr><tr id="TBL-13-4-"><td class="td01" id="TBL-13-4-1" style="text-align:left;">
+<!-- l. 134 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-5-"><td class="td01" id="TBL-13-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-13-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-13-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-13-14-"><td class="td01" id="TBL-13-14-1" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmtt-9">SymbolicRegressor</span> </p></td><td class="td11" id="TBL-13-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-14-3" style="text-align:left;">
+<!-- l. 137 --><p class="noindent"><span class="ec-lmr-9">Genetic
+  programming
+  for
+  symbolic
+  regression</span> </p></td>
+</tr><tr id="TBL-13-15-"><td class="td01" id="TBL-13-15-1" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmtt-9">SymbolicClassifier</span> </p></td><td class="td11" id="TBL-13-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-15-3" style="text-align:left;">
+<!-- l. 138 --><p class="noindent"><span class="ec-lmr-9">Genetic
+  programming
+  for
+  classification
+  by
+  a
+  symbolic
+  decision
+  function</span> </p></td>
+</tr><tr id="TBL-13-16-"><td class="td01" id="TBL-13-16-1" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmtt-9">logistic_scaling</span> </p></td><td class="td11" id="TBL-13-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-16-3" style="text-align:left;">
+<!-- l. 139 --><p class="noindent"><span class="ec-lmr-9">Intercept
+  and
+  slope
+  of</span>
+<!-- l. 139 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>t</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">bf</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">by
+  Newton–Raphson
+  (1-D
+  logistic
+  regression)</span> </p></td>
+</tr><tr id="TBL-13-17-"><td class="td01" id="TBL-13-17-1" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"><span class="ec-lmtt-9">MultiGeneRegressor</span> </p></td><td class="td11" id="TBL-13-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-17-3" style="text-align:left;">
+<!-- l. 140 --><p class="noindent"><span class="ec-lmr-9">Multi-gene
+  genetic
+  programming
+  (MGGP)
+  for
+  symbolic
+  regression</span> </p></td>
+</tr><tr id="TBL-13-18-"><td class="td01" id="TBL-13-18-1" style="text-align:left;">
+<!-- l. 141 --><p class="noindent"><span class="ec-lmtt-9">GPOLSRegressor</span> </p></td><td class="td11" id="TBL-13-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-18-3" style="text-align:left;">
+<!-- l. 141 --><p class="noindent"><span class="ec-lmr-9">GP-OLS:
+  genetic
+  programming
+  with
+  orthogonal-least-squares
+  pruning
+  (Madár
+  et
+  al.,
+  2005)</span> </p></td>
+</tr><tr id="TBL-13-19-"><td class="td01" id="TBL-13-19-1" style="text-align:left;">
+<!-- l. 142 --><p class="noindent"><span class="ec-lmtt-9">SymbolicTransformer</span> </p></td><td class="td11" id="TBL-13-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-19-3" style="text-align:left;">
+<!-- l. 142 --><p class="noindent"><span class="ec-lmr-9">Evolve</span>
+<!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+<span class="ec-lmr-9">explicit
+  features</span>
+<!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>z</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">for
+  a
+  goal</span> </p></td>
+</tr><tr id="TBL-13-20-"><td class="td01" id="TBL-13-20-1" style="text-align:left;">
+<!-- l. 143 --><p class="noindent"><span class="ec-lmtt-9">Genes</span> </p></td><td class="td11" id="TBL-13-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-20-3" style="text-align:left;">
+<!-- l. 143 --><p class="noindent"><span class="ec-lmr-9">An
+  immutable
+  list
+  of
+  gene
+  trees
+  (a
+  multi-gene
+  individual)</span> </p></td>
+</tr><tr id="TBL-13-21-"><td class="td01" id="TBL-13-21-1" style="text-align:left;">
+<!-- l. 144 --><p class="noindent"><span class="ec-lmtt-9">split_terms</span> </p></td><td class="td11" id="TBL-13-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-21-3" style="text-align:left;">
+<!-- l. 144 --><p class="noindent"><span class="ec-lmr-9">Split
+  an
+  expression
+  at
+  its
+  top-level
+  add/sub/neg
+  nodes</span> </p></td>
+</tr><tr id="TBL-13-22-"><td class="td01" id="TBL-13-22-1" style="text-align:left;">
+<!-- l. 145 --><p class="noindent"><span class="ec-lmtt-9">CooperativeOLSRegressor</span> </p></td><td class="td11" id="TBL-13-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-22-3" style="text-align:left;">
+<!-- l. 145 --><p class="noindent"><span class="ec-lmr-9">Cooperative
+  GP
+  whose
+  population
+  is
+  a
+  library
+  of
+  terms
+  selected
+  by
+  OLS
+  (new
+  in
+  eqdisco)</span> </p></td>
+</tr><tr id="TBL-13-23-"><td class="td01" id="TBL-13-23-1" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmtt-9">SparseRegressor</span> </p></td><td class="td11" id="TBL-13-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-23-3" style="text-align:left;">
+<!-- l. 146 --><p class="noindent"><span class="ec-lmr-9">Sparse
+  regression
+  over
+  a
+  library
+  of
+  candidate
+  terms</span> </p></td>
+</tr><tr id="TBL-13-24-"><td class="td01" id="TBL-13-24-1" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmtt-9">FFXRegressor</span> </p></td><td class="td11" id="TBL-13-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-24-3" style="text-align:left;">
+<!-- l. 147 --><p class="noindent"><span class="ec-lmr-9">Fast
+  Function
+  Extraction
+  (FFX;
+  McConaghy,
+  2011)</span> </p></td>
+</tr><tr id="TBL-13-25-"><td class="td01" id="TBL-13-25-1" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmtt-9">polynomial_library</span> </p></td><td class="td11" id="TBL-13-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-25-3" style="text-align:left;">
+<!-- l. 148 --><p class="noindent"><span class="ec-lmr-9">All
+  monomials
+  of
+  total
+  degree
+  1..degree
+  (without
+  the
+  constant)</span> </p></td>
+</tr><tr id="TBL-13-26-"><td class="td01" id="TBL-13-26-1" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmtt-9">function_library</span> </p></td><td class="td11" id="TBL-13-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-26-3" style="text-align:left;">
+<!-- l. 149 --><p class="noindent"><span class="ec-lmr-9">Unary
+  functions
+  applied
+  to
+  every
+  variable:</span>
+<!-- l. 149 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-13-27-"><td class="td01" id="TBL-13-27-1" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmtt-9">hinge_library</span> </p></td><td class="td11" id="TBL-13-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-27-3" style="text-align:left;">
+<!-- l. 150 --><p class="noindent"><span class="ec-lmr-9">Hinge
+  functions</span>
+<!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>t</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">and</span>
+<!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>t</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">at
+  quantile
+  knots</span> </p></td>
+</tr><tr id="TBL-13-28-"><td class="td01" id="TBL-13-28-1" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmtt-9">make_library</span> </p></td><td class="td11" id="TBL-13-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-28-3" style="text-align:left;">
+<!-- l. 151 --><p class="noindent"><span class="ec-lmr-9">Polynomial
+  terms,
+  unary
+  functions
+  of
+  the
+  variables
+  and
+  (optionally)
+  hinges</span> </p></td>
+</tr><tr id="TBL-13-29-"><td class="td01" id="TBL-13-29-1" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmtt-9">library_matrix</span> </p></td><td class="td11" id="TBL-13-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-29-3" style="text-align:left;">
+<!-- l. 152 --><p class="noindent"><span class="ec-lmr-9">Regressor
+  matrix</span>
+<!-- l. 152 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Θ</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-9">:
+  one
+  column
+  per
+  term</span> </p></td>
+</tr><tr id="TBL-13-30-"><td class="td01" id="TBL-13-30-1" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"><span class="ec-lmtt-9">stlsq</span> </p></td><td class="td11" id="TBL-13-30-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-30-3" style="text-align:left;">
+<!-- l. 153 --><p class="noindent"><span class="ec-lmr-9">Sequentially
+  thresholded
+  least
+  squares
+  (Brunton,
+  Proctor
+  and
+  Kutz,
+  2016)</span> </p></td>
+</tr><tr id="TBL-13-31-"><td class="td01" id="TBL-13-31-1" style="text-align:left;">
+<!-- l. 154 --><p class="noindent"><span class="ec-lmtt-9">ExhaustiveRegressor</span> </p></td><td class="td11" id="TBL-13-31-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-31-3" style="text-align:left;">
+<!-- l. 154 --><p class="noindent"><span class="ec-lmr-9">Exhaustive
+  symbolic
+  regression
+  with
+  description-length
+  ranking</span> </p></td>
+</tr><tr id="TBL-13-32-"><td class="td01" id="TBL-13-32-1" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmtt-9">BayesianSymbolicRegressor</span> </p></td><td class="td11" id="TBL-13-32-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-32-3" style="text-align:left;">
+<!-- l. 155 --><p class="noindent"><span class="ec-lmr-9">Posterior
+  sampling
+  of
+  model
+  structures
+  by
+  Metropolis
+  moves
+  with
+  parallel
+  tempering</span> </p></td>
+</tr><tr id="TBL-13-33-"><td class="td01" id="TBL-13-33-1" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmtt-9">GrammarCERegressor</span> </p></td><td class="td11" id="TBL-13-33-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-33-3" style="text-align:left;">
+<!-- l. 156 --><p class="noindent"><span class="ec-lmr-9">Risk-seeking
+  cross-entropy
+  search
+  over
+  a
+  probabilistic
+  expression
+  grammar</span> </p></td>
+</tr><tr id="TBL-13-34-"><td class="td01" id="TBL-13-34-1" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmtt-9">enumerate_expressions</span> </p></td><td class="td11" id="TBL-13-34-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-13-34-3" style="text-align:left;">
+<!-- l. 157 --><p class="noindent"><span class="ec-lmr-9">All
+  canonical
+  expressions
+  with
+  at
+  most
+  max_size
+  nodes</span> </p></td>
+</tr><tr id="TBL-13-35-"><td class="td01" id="TBL-13-35-1" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"><span class="ec-lmtt-9">LLMGuidedRegressor</span> </p></td><td class="td11" id="TBL-13-35-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-35-3" style="text-align:left;">
+<!-- l. 158 --><p class="noindent"><span class="ec-lmr-9">Iterative
+  equation
+  discovery
+  with
+  a
+  proposer
+  (LLM
+  or
+  templates)
+  and
+  constant
+  fitting</span> </p></td>
+</tr><tr id="TBL-13-36-"><td class="td01" id="TBL-13-36-1" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmtt-9">SymbolicEnsemble</span> </p></td><td class="td11" id="TBL-13-36-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-13-36-3" style="text-align:left;">
+<!-- l. 159 --><p class="noindent"><span class="ec-lmr-9">Bootstrap
+  ensemble
+  of
+  any
+  eqdisco
+  regressor</span> </p></td>
+</tr><tr id="TBL-13-39-"><td class="td01" id="TBL-13-39-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-40-"><td class="td01" id="TBL-13-40-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-41-"><td class="td01" id="TBL-13-41-1" style="text-align:left;">
+<!-- l. 160 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-13-11-"><td class="td01" colspan="3" id="TBL-13-11-1" style="text-align:left;"></td></tr><tr id="TBL-13-12-"><td class="td01" id="TBL-13-12-1" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-13-13-"><td class="td01" id="TBL-13-13-1" style="text-align:left;">
+<!-- l. 136 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 162 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.10   </span></span> <a id="x15-189000A.10"></a><span class="ec-lmtt-9">eqdisco.llm</span><span class="ec-lmr-9">: Language-model proposals</span></h3>
+<!-- l. 163 --><p class="noindent">
+<a id="x15-189001r10"></a></p>
+<!-- l. 164 --><div class="longtable"> <table class="longtable" id="TBL-14"><colgroup id="TBL-14-1g"><col id="TBL-14-1"/><col id="TBL-14-2"/><col id="TBL-14-3"/></colgroup>
+<tr id="TBL-14-1-"><td class="td01" colspan="3" id="TBL-14-1-1" style="text-align:left;"></td></tr><tr id="TBL-14-2-"><td class="td01" id="TBL-14-2-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-14-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-14-2-3" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-14-3-"><td class="td01" colspan="3" id="TBL-14-3-1" style="text-align:left;"></td></tr><tr id="TBL-14-4-"><td class="td01" id="TBL-14-4-1" style="text-align:left;">
+<!-- l. 164 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-5-"><td class="td01" id="TBL-14-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-14-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-14-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-14-14-"><td class="td01" id="TBL-14-14-1" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmtt-9">build_prompt</span> </p></td><td class="td11" id="TBL-14-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-14-3" style="text-align:left;">
+<!-- l. 167 --><p class="noindent"><span class="ec-lmr-9">Prompt
+  that
+  asks
+  for
+  n
+  new
+  candidate
+  equations</span> </p></td>
+</tr><tr id="TBL-14-15-"><td class="td01" id="TBL-14-15-1" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmtt-9">parse_proposals</span> </p></td><td class="td11" id="TBL-14-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-15-3" style="text-align:left;">
+<!-- l. 168 --><p class="noindent"><span class="ec-lmr-9">Parse
+  an
+  answer
+  into
+  expressions;
+  constants
+  c0,
+  c1,</span> </p></td>
+</tr><tr id="TBL-14-16-"><td class="td01" id="TBL-14-16-1" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmtt-9">propose_expressions</span> </p></td><td class="td11" id="TBL-14-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-14-16-3" style="text-align:left;">
+<!-- l. 169 --><p class="noindent"><span class="ec-lmr-9">Ask
+  the
+  proposer
+  for
+  n
+  expressions
+  and
+  fit
+  their
+  parameters;
+  failures
+  give
+  an
+  empty
+  list</span> </p></td>
+</tr><tr id="TBL-14-17-"><td class="td01" id="TBL-14-17-1" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmtt-9">TemplateProposer</span> </p></td><td class="td11" id="TBL-14-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-14-17-3" style="text-align:left;">
+<!-- l. 170 --><p class="noindent"><span class="ec-lmr-9">Offline
+  proposer
+  that
+  answers
+  with
+  templates
+  (no
+  language
+  model)</span> </p></td>
+</tr><tr id="TBL-14-18-"><td class="td01" id="TBL-14-18-1" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmtt-9">LLMGuidedRegressor</span> </p></td><td class="td11" id="TBL-14-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-14-18-3" style="text-align:left;">
+<!-- l. 171 --><p class="noindent"><span class="ec-lmr-9">Iterative
+  equation
+  discovery
+  with
+  a
+  proposer
+  (LLM
+  or
+  templates)
+  and
+  constant
+  fitting</span> </p></td>
+</tr><tr id="TBL-14-21-"><td class="td01" id="TBL-14-21-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-22-"><td class="td01" id="TBL-14-22-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-23-"><td class="td01" id="TBL-14-23-1" style="text-align:left;">
+<!-- l. 172 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-14-11-"><td class="td01" colspan="3" id="TBL-14-11-1" style="text-align:left;"></td></tr><tr id="TBL-14-12-"><td class="td01" id="TBL-14-12-1" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-14-13-"><td class="td01" id="TBL-14-13-1" style="text-align:left;">
+<!-- l. 166 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 174 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.11   </span></span> <a id="x15-190000A.11"></a><span class="ec-lmtt-9">eqdisco.dynamics</span><span class="ec-lmr-9">: Dynamic systems</span></h3>
+<!-- l. 175 --><p class="noindent">
+<a id="x15-190001r11"></a></p>
+<!-- l. 176 --><div class="longtable"> <table class="longtable" id="TBL-15"><colgroup id="TBL-15-1g"><col id="TBL-15-1"/><col id="TBL-15-2"/><col id="TBL-15-3"/></colgroup>
+<tr id="TBL-15-1-"><td class="td01" colspan="3" id="TBL-15-1-1" style="text-align:left;"></td></tr><tr id="TBL-15-2-"><td class="td01" id="TBL-15-2-1" style="text-align:left;">
+<!-- l. 176 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-15-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-15-2-3" style="text-align:left;">
+<!-- l. 176 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-15-3-"><td class="td01" colspan="3" id="TBL-15-3-1" style="text-align:left;"></td></tr><tr id="TBL-15-4-"><td class="td01" id="TBL-15-4-1" style="text-align:left;">
+<!-- l. 176 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-5-"><td class="td01" id="TBL-15-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-15-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-15-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-15-14-"><td class="td01" id="TBL-15-14-1" style="text-align:left;">
+<!-- l. 179 --><p class="noindent"><span class="ec-lmtt-9">lagged_regressors</span> </p></td><td class="td11" id="TBL-15-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-14-3" style="text-align:left;">
+<!-- l. 179 --><p class="noindent"><span class="ec-lmr-9">Regressor
+  matrix
+  of
+  a
+  NARX
+  model</span> </p></td>
+</tr><tr id="TBL-15-15-"><td class="td01" id="TBL-15-15-1" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmtt-9">NARXRegressor</span> </p></td><td class="td11" id="TBL-15-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-15-15-3" style="text-align:left;">
+<!-- l. 180 --><p class="noindent"><span class="ec-lmr-9">NARX
+  model
+  identified
+  by
+  any
+  eqdisco
+  regressor</span> </p></td>
+</tr><tr id="TBL-15-16-"><td class="td01" id="TBL-15-16-1" style="text-align:left;">
+<!-- l. 181 --><p class="noindent"><span class="ec-lmtt-9">narx_order_scan</span> </p></td><td class="td11" id="TBL-15-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-16-3" style="text-align:left;">
+<!-- l. 181 --><p class="noindent"><span class="ec-lmr-9">Model
+  order
+  selection:
+  FROLS
+  on
+  a
+  polynomial
+  NARX
+  library
+  for
+  every</span>
+<!-- l. 181 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>n</mi></mrow><mrow><mi>b</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-15-17-"><td class="td01" id="TBL-15-17-1" style="text-align:left;">
+<!-- l. 182 --><p class="noindent"><span class="ec-lmtt-9">derivative</span> </p></td><td class="td11" id="TBL-15-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-17-3" style="text-align:left;">
+<!-- l. 182 --><p class="noindent"><span class="ec-lmr-9">Time
+  derivative
+  of
+  sampled
+  signals</span> </p></td>
+</tr><tr id="TBL-15-18-"><td class="td01" id="TBL-15-18-1" style="text-align:left;">
+<!-- l. 183 --><p class="noindent"><span class="ec-lmtt-9">ODEModel</span> </p></td><td class="td11" id="TBL-15-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-15-18-3" style="text-align:left;">
+<!-- l. 183 --><p class="noindent"><span class="ec-lmr-9">A
+  system
+  of
+  identified
+  ODEs</span>
+<!-- l. 183 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>ż</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>g</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>u</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math></p></td>
+</tr><tr id="TBL-15-19-"><td class="td01" id="TBL-15-19-1" style="text-align:left;">
+<!-- l. 184 --><p class="noindent"><span class="ec-lmtt-9">SINDy</span> </p></td><td class="td11" id="TBL-15-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-15-19-3" style="text-align:left;">
+<!-- l. 184 --><p class="noindent"><span class="ec-lmr-9">Sparse
+  identification
+  of
+  nonlinear
+  dynamics
+  (Brunton,
+  Proctor
+  and
+  Kutz,
+  2016)</span> </p></td>
+</tr><tr id="TBL-15-20-"><td class="td01" id="TBL-15-20-1" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"><span class="ec-lmtt-9">SymbolicODE</span> </p></td><td class="td11" id="TBL-15-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-15-20-3" style="text-align:left;">
+<!-- l. 185 --><p class="noindent"><span class="ec-lmr-9">ODE
+  identification
+  with
+  any
+  symbolic
+  regressor,
+  one
+  state
+  equation
+  at
+  a
+  time</span> </p></td>
+</tr><tr id="TBL-15-21-"><td class="td01" id="TBL-15-21-1" style="text-align:left;">
+<!-- l. 186 --><p class="noindent"><span class="ec-lmtt-9">simulate_ode</span> </p></td><td class="td11" id="TBL-15-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-15-21-3" style="text-align:left;">
+<!-- l. 186 --><p class="noindent"><span class="ec-lmr-9">Integrate</span>
+<!-- l. 186 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mstyle mathvariant="bold"><mi>z</mi></mstyle></mrow><mo accent="true">˙</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="bold"><mi>g</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>z</mi></mstyle><mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>u</mi><mo class="MathClass-close" stretchy="false">]</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-9">with
+  solve_ivp</span> </p></td>
+</tr><tr id="TBL-15-24-"><td class="td01" id="TBL-15-24-1" style="text-align:left;">
+<!-- l. 187 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-25-"><td class="td01" id="TBL-15-25-1" style="text-align:left;">
+<!-- l. 187 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-26-"><td class="td01" id="TBL-15-26-1" style="text-align:left;">
+<!-- l. 187 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-15-11-"><td class="td01" colspan="3" id="TBL-15-11-1" style="text-align:left;"></td></tr><tr id="TBL-15-12-"><td class="td01" id="TBL-15-12-1" style="text-align:left;">
+<!-- l. 178 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-15-13-"><td class="td01" id="TBL-15-13-1" style="text-align:left;">
+<!-- l. 178 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 189 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.12   </span></span> <a id="x15-191000A.12"></a><span class="ec-lmtt-9">eqdisco.knowledge</span><span class="ec-lmr-9">: Domain knowledge</span></h3>
+<!-- l. 190 --><p class="noindent">
+<a id="x15-191001r12"></a></p>
+<!-- l. 191 --><div class="longtable"> <table class="longtable" id="TBL-16"><colgroup id="TBL-16-1g"><col id="TBL-16-1"/><col id="TBL-16-2"/><col id="TBL-16-3"/></colgroup>
+<tr id="TBL-16-1-"><td class="td01" colspan="3" id="TBL-16-1-1" style="text-align:left;"></td></tr><tr id="TBL-16-2-"><td class="td01" id="TBL-16-2-1" style="text-align:left;">
+<!-- l. 191 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-16-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-16-2-3" style="text-align:left;">
+<!-- l. 191 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-16-3-"><td class="td01" colspan="3" id="TBL-16-3-1" style="text-align:left;"></td></tr><tr id="TBL-16-4-"><td class="td01" id="TBL-16-4-1" style="text-align:left;">
+<!-- l. 191 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-5-"><td class="td01" id="TBL-16-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-16-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-16-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-16-14-"><td class="td01" id="TBL-16-14-1" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmtt-9">Unit</span> </p></td><td class="td11" id="TBL-16-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-16-14-3" style="text-align:left;">
+<!-- l. 194 --><p class="noindent"><span class="ec-lmr-9">Exponents
+  of
+  the
+  SI
+  base
+  units;
+  supports
+  *,
+  /
+  and
+  **</span> </p></td>
+</tr><tr id="TBL-16-15-"><td class="td01" id="TBL-16-15-1" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"><span class="ec-lmtt-9">parse_unit</span> </p></td><td class="td11" id="TBL-16-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-15-3" style="text-align:left;">
+<!-- l. 195 --><p class="noindent"><span class="ec-lmr-9">Parse
+  a
+  unit
+  such
+  as
+  "kg*m/s^2",
+  "1/s",
+  "N"
+  or
+  "1"
+  (dimensionless)</span> </p></td>
+</tr><tr id="TBL-16-16-"><td class="td01" id="TBL-16-16-1" style="text-align:left;">
+<!-- l. 196 --><p class="noindent"><span class="ec-lmtt-9">check_units</span> </p></td><td class="td11" id="TBL-16-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-16-3" style="text-align:left;">
+<!-- l. 196 --><p class="noindent"><span class="ec-lmr-9">Dimensional
+  analysis
+  of
+  an
+  equation</span> </p></td>
+</tr><tr id="TBL-16-17-"><td class="td01" id="TBL-16-17-1" style="text-align:left;">
+<!-- l. 197 --><p class="noindent"><span class="ec-lmtt-9">unit_violations</span> </p></td><td class="td11" id="TBL-16-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-17-3" style="text-align:left;">
+<!-- l. 197 --><p class="noindent"><span class="ec-lmr-9">Number
+  of
+  dimensional
+  violations
+  (used
+  as
+  a
+  penalty
+  by
+  the
+  search)</span> </p></td>
+</tr><tr id="TBL-16-18-"><td class="td01" id="TBL-16-18-1" style="text-align:left;">
+<!-- l. 198 --><p class="noindent"><span class="ec-lmtt-9">buckingham_pi</span> </p></td><td class="td11" id="TBL-16-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-18-3" style="text-align:left;">
+<!-- l. 198 --><p class="noindent"><span class="ec-lmr-9">Dimensionless
+  groups
+  of
+  the
+  variables
+  (Buckingham</span>
+<!-- l. 198 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math>
+<span class="ec-lmr-9">theorem)</span> </p></td>
+</tr><tr id="TBL-16-19-"><td class="td01" id="TBL-16-19-1" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"><span class="ec-lmtt-9">dimensionless_features</span> </p></td><td class="td11" id="TBL-16-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-19-3" style="text-align:left;">
+<!-- l. 199 --><p class="noindent"><span class="ec-lmr-9">Values
+  of
+  the
+  dimensionless
+  groups</span>
+<!-- l. 199 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi mathvariant="normal">Π</mi></mrow><mrow><mi>k</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo><msub><mrow> <mi class="MathClass-op">∏</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo><!-- nolimits --></mrow><mrow>
+<mi>j</mi></mrow></msub><msubsup><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow><mrow><msub><mrow><mi>a</mi></mrow><mrow><mi mathvariant="italic">kj</mi></mrow></msub>
+</mrow></msubsup></mrow></math>
+<span class="ec-lmr-9">from
+  data</span> </p></td>
+</tr><tr id="TBL-16-20-"><td class="td01" id="TBL-16-20-1" style="text-align:left;">
+<!-- l. 200 --><p class="noindent"><span class="ec-lmtt-9">ShapeConstraint</span> </p></td><td class="td11" id="TBL-16-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-16-20-3" style="text-align:left;">
+<!-- l. 200 --><p class="noindent"><span class="ec-lmr-9">A
+  constraint
+  on
+  the
+  model
+  or
+  on
+  one
+  of
+  its
+  partial
+  derivatives</span> </p></td>
+</tr><tr id="TBL-16-21-"><td class="td01" id="TBL-16-21-1" style="text-align:left;">
+<!-- l. 201 --><p class="noindent"><span class="ec-lmtt-9">check_constraints</span> </p></td><td class="td11" id="TBL-16-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-21-3" style="text-align:left;">
+<!-- l. 201 --><p class="noindent"><span class="ec-lmr-9">Share
+  of
+  the
+  domain
+  where
+  each
+  constraint
+  is
+  violated</span> </p></td>
+</tr><tr id="TBL-16-22-"><td class="td01" id="TBL-16-22-1" style="text-align:left;">
+<!-- l. 202 --><p class="noindent"><span class="ec-lmtt-9">constraint_violation</span> </p></td><td class="td11" id="TBL-16-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-22-3" style="text-align:left;">
+<!-- l. 202 --><p class="noindent"><span class="ec-lmr-9">Mean
+  share
+  of
+  the
+  domain
+  where
+  the
+  constraints
+  fail
+  (0
+  =
+  all
+  satisfied)</span> </p></td>
+</tr><tr id="TBL-16-23-"><td class="td01" id="TBL-16-23-1" style="text-align:left;">
+<!-- l. 203 --><p class="noindent"><span class="ec-lmtt-9">fit_surrogate</span> </p></td><td class="td11" id="TBL-16-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-23-3" style="text-align:left;">
+<!-- l. 203 --><p class="noindent"><span class="ec-lmr-9">Smooth
+  neural-network
+  surrogate
+  of
+  the
+  data
+  (standardized
+  inputs
+  and
+  output)</span> </p></td>
+</tr><tr id="TBL-16-24-"><td class="td01" id="TBL-16-24-1" style="text-align:left;">
+<!-- l. 204 --><p class="noindent"><span class="ec-lmtt-9">separability</span> </p></td><td class="td11" id="TBL-16-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-24-3" style="text-align:left;">
+<!-- l. 204 --><p class="noindent"><span class="ec-lmr-9">Relative
+  violation
+  of
+  separability
+  between
+  group_a
+  and
+  the
+  other
+  variables</span> </p></td>
+</tr><tr id="TBL-16-25-"><td class="td01" id="TBL-16-25-1" style="text-align:left;">
+<!-- l. 205 --><p class="noindent"><span class="ec-lmtt-9">interaction_matrix</span> </p></td><td class="td11" id="TBL-16-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-25-3" style="text-align:left;">
+<!-- l. 205 --><p class="noindent"><span class="ec-lmr-9">Pairwise
+  interaction
+  strength:
+  separability
+  of
+  variable
+  i
+  from
+  j
+  with
+  the
+  others
+  fixed</span> </p></td>
+</tr><tr id="TBL-16-26-"><td class="td01" id="TBL-16-26-1" style="text-align:left;">
+<!-- l. 206 --><p class="noindent"><span class="ec-lmtt-9">symmetry_tests</span> </p></td><td class="td11" id="TBL-16-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-26-3" style="text-align:left;">
+<!-- l. 206 --><p class="noindent"><span class="ec-lmr-9">Translational
+  and
+  scaling
+  symmetries
+  of
+  every
+  pair
+  of
+  variables</span> </p></td>
+</tr><tr id="TBL-16-27-"><td class="td01" id="TBL-16-27-1" style="text-align:left;">
+<!-- l. 207 --><p class="noindent"><span class="ec-lmtt-9">suggest_structure</span> </p></td><td class="td11" id="TBL-16-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-16-27-3" style="text-align:left;">
+<!-- l. 207 --><p class="noindent"><span class="ec-lmr-9">Plain-language
+  list
+  of
+  the
+  separabilities
+  and
+  symmetries
+  detected
+  (threshold
+  tol)</span> </p></td>
+</tr><tr id="TBL-16-30-"><td class="td01" id="TBL-16-30-1" style="text-align:left;">
+<!-- l. 208 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-31-"><td class="td01" id="TBL-16-31-1" style="text-align:left;">
+<!-- l. 208 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-32-"><td class="td01" id="TBL-16-32-1" style="text-align:left;">
+<!-- l. 208 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-16-11-"><td class="td01" colspan="3" id="TBL-16-11-1" style="text-align:left;"></td></tr><tr id="TBL-16-12-"><td class="td01" id="TBL-16-12-1" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-16-13-"><td class="td01" id="TBL-16-13-1" style="text-align:left;">
+<!-- l. 193 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 210 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.13   </span></span> <a id="x15-192000A.13"></a><span class="ec-lmtt-9">eqdisco.simplify</span><span class="ec-lmr-9">: Simplification</span></h3>
+<!-- l. 211 --><p class="noindent">
+<a id="x15-192001r13"></a></p>
+<!-- l. 212 --><div class="longtable"> <table class="longtable" id="TBL-17"><colgroup id="TBL-17-1g"><col id="TBL-17-1"/><col id="TBL-17-2"/><col id="TBL-17-3"/></colgroup>
+<tr id="TBL-17-1-"><td class="td01" colspan="3" id="TBL-17-1-1" style="text-align:left;"></td></tr><tr id="TBL-17-2-"><td class="td01" id="TBL-17-2-1" style="text-align:left;">
+<!-- l. 212 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-17-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-17-2-3" style="text-align:left;">
+<!-- l. 212 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-17-3-"><td class="td01" colspan="3" id="TBL-17-3-1" style="text-align:left;"></td></tr><tr id="TBL-17-4-"><td class="td01" id="TBL-17-4-1" style="text-align:left;">
+<!-- l. 212 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-5-"><td class="td01" id="TBL-17-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-17-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-17-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-17-14-"><td class="td01" id="TBL-17-14-1" style="text-align:left;">
+<!-- l. 215 --><p class="noindent"><span class="ec-lmtt-9">fold_constants</span> </p></td><td class="td11" id="TBL-17-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-14-3" style="text-align:left;">
+<!-- l. 215 --><p class="noindent"><span class="ec-lmr-9">Replace
+  every
+  subtree
+  without
+  variables
+  by
+  its
+  value
+  (a
+  parameter
+  if
+  it
+  contained
+  one)</span> </p></td>
+</tr><tr id="TBL-17-15-"><td class="td01" id="TBL-17-15-1" style="text-align:left;">
+<!-- l. 216 --><p class="noindent"><span class="ec-lmtt-9">apply_rules</span> </p></td><td class="td11" id="TBL-17-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-15-3" style="text-align:left;">
+<!-- l. 216 --><p class="noindent"><span class="ec-lmr-9">Rewrite
+  to
+  a
+  fixed
+  point:
+  constant
+  folding,
+  identities,
+  cancellation
+  and
+  parameter
+  merging</span> </p></td>
+</tr><tr id="TBL-17-16-"><td class="td01" id="TBL-17-16-1" style="text-align:left;">
+<!-- l. 217 --><p class="noindent"><span class="ec-lmtt-9">merge_parameters</span> </p></td><td class="td11" id="TBL-17-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-16-3" style="text-align:left;">
+<!-- l. 217 --><p class="noindent"><span class="ec-lmr-9">Merge
+  the
+  parameters
+  of
+  every
+  addition
+  chain
+  and
+  multiplication
+  chain
+  into
+  one</span> </p></td>
+</tr><tr id="TBL-17-17-"><td class="td01" id="TBL-17-17-1" style="text-align:left;">
+<!-- l. 218 --><p class="noindent"><span class="ec-lmtt-9">simplify_sympy</span> </p></td><td class="td11" id="TBL-17-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-17-3" style="text-align:left;">
+<!-- l. 218 --><p class="noindent"><span class="ec-lmr-9">SymPy
+  simplification,
+  kept
+  only
+  if
+  it
+  is
+  not
+  larger
+  and
+  (on
+  X)
+  evaluates
+  to
+  the
+  same
+  values</span> </p></td>
+</tr><tr id="TBL-17-18-"><td class="td01" id="TBL-17-18-1" style="text-align:left;">
+<!-- l. 219 --><p class="noindent"><span class="ec-lmtt-9">round_coefficients</span> </p></td><td class="td11" id="TBL-17-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-18-3" style="text-align:left;">
+<!-- l. 219 --><p class="noindent"><span class="ec-lmr-9">Round
+  all
+  parameters
+  to
+  the
+  fewest
+  significant
+  digits
+  that
+  keep
+  the
+  MSE
+  within
+  (1+tolerance)</span> </p></td>
+</tr><tr id="TBL-17-19-"><td class="td01" id="TBL-17-19-1" style="text-align:left;">
+<!-- l. 220 --><p class="noindent"><span class="ec-lmtt-9">simplify</span> </p></td><td class="td11" id="TBL-17-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-19-3" style="text-align:left;">
+<!-- l. 220 --><p class="noindent"><span class="ec-lmr-9">Simplification
+  pipeline:
+  rules,
+  optional
+  SymPy,
+  optional
+  refit
+  and
+  rounding</span> </p></td>
+</tr><tr id="TBL-17-20-"><td class="td01" id="TBL-17-20-1" style="text-align:left;">
+<!-- l. 221 --><p class="noindent"><span class="ec-lmtt-9">canonical_form</span> </p></td><td class="td11" id="TBL-17-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-17-20-3" style="text-align:left;">
+<!-- l. 221 --><p class="noindent"><span class="ec-lmr-9">Canonical
+  string
+  (SymPy
+  simplified,
+  rounded
+  coefficients)
+  for
+  comparing
+  models</span> </p></td>
+</tr><tr id="TBL-17-23-"><td class="td01" id="TBL-17-23-1" style="text-align:left;">
+<!-- l. 222 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-24-"><td class="td01" id="TBL-17-24-1" style="text-align:left;">
+<!-- l. 222 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-25-"><td class="td01" id="TBL-17-25-1" style="text-align:left;">
+<!-- l. 222 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-17-11-"><td class="td01" colspan="3" id="TBL-17-11-1" style="text-align:left;"></td></tr><tr id="TBL-17-12-"><td class="td01" id="TBL-17-12-1" style="text-align:left;">
+<!-- l. 214 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-17-13-"><td class="td01" id="TBL-17-13-1" style="text-align:left;">
+<!-- l. 214 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 224 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.14   </span></span> <a id="x15-193000A.14"></a><span class="ec-lmtt-9">eqdisco.analysis</span><span class="ec-lmr-9">: Model analysis</span></h3>
+<!-- l. 225 --><p class="noindent">
+<a id="x15-193001r14"></a></p>
+<!-- l. 226 --><div class="longtable"> <table class="longtable" id="TBL-18"><colgroup id="TBL-18-1g"><col id="TBL-18-1"/><col id="TBL-18-2"/><col id="TBL-18-3"/></colgroup>
+<tr id="TBL-18-1-"><td class="td01" colspan="3" id="TBL-18-1-1" style="text-align:left;"></td></tr><tr id="TBL-18-2-"><td class="td01" id="TBL-18-2-1" style="text-align:left;">
+<!-- l. 226 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-18-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-18-2-3" style="text-align:left;">
+<!-- l. 226 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-18-3-"><td class="td01" colspan="3" id="TBL-18-3-1" style="text-align:left;"></td></tr><tr id="TBL-18-4-"><td class="td01" id="TBL-18-4-1" style="text-align:left;">
+<!-- l. 226 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-5-"><td class="td01" id="TBL-18-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-18-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-18-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-18-14-"><td class="td01" id="TBL-18-14-1" style="text-align:left;">
+<!-- l. 229 --><p class="noindent"><span class="ec-lmtt-9">pareto_front_indices</span> </p></td><td class="td11" id="TBL-18-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-14-3" style="text-align:left;">
+<!-- l. 229 --><p class="noindent"><span class="ec-lmr-9">Indices
+  of
+  the
+  non-dominated
+  points
+  (both
+  objectives
+  minimized),
+  by
+  increasing
+  complexity</span> </p></td>
+</tr><tr id="TBL-18-15-"><td class="td01" id="TBL-18-15-1" style="text-align:left;">
+<!-- l. 230 --><p class="noindent"><span class="ec-lmtt-9">pareto_front</span> </p></td><td class="td11" id="TBL-18-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-15-3" style="text-align:left;">
+<!-- l. 230 --><p class="noindent"><span class="ec-lmr-9">Non-dominated
+  equations
+  by
+  (error,
+  size);
+  the
+  error
+  is
+  recomputed
+  on
+  (X,
+  y)
+  if
+  given</span> </p></td>
+</tr><tr id="TBL-18-16-"><td class="td01" id="TBL-18-16-1" style="text-align:left;">
+<!-- l. 231 --><p class="noindent"><span class="ec-lmtt-9">knee_index</span> </p></td><td class="td11" id="TBL-18-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-16-3" style="text-align:left;">
+<!-- l. 231 --><p class="noindent"><span class="ec-lmr-9">Knee
+  of
+  a
+  front:
+  the
+  point
+  farthest
+  below
+  the
+  line
+  joining
+  its
+  two
+  extremes</span> </p></td>
+</tr><tr id="TBL-18-17-"><td class="td01" id="TBL-18-17-1" style="text-align:left;">
+<!-- l. 232 --><p class="noindent"><span class="ec-lmtt-9">hypervolume_2d</span> </p></td><td class="td11" id="TBL-18-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-17-3" style="text-align:left;">
+<!-- l. 232 --><p class="noindent"><span class="ec-lmr-9">Area
+  dominated
+  by
+  the
+  front
+  and
+  bounded
+  by
+  the
+  reference
+  point
+  ref</span> </p></td>
+</tr><tr id="TBL-18-18-"><td class="td01" id="TBL-18-18-1" style="text-align:left;">
+<!-- l. 233 --><p class="noindent"><span class="ec-lmtt-9">select_model</span> </p></td><td class="td11" id="TBL-18-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-18-3" style="text-align:left;">
+<!-- l. 233 --><p class="noindent"><span class="ec-lmr-9">Choose
+  one
+  equation
+  from
+  a
+  list
+  (typically
+  a
+  Pareto
+  front)</span> </p></td>
+</tr><tr id="TBL-18-19-"><td class="td01" id="TBL-18-19-1" style="text-align:left;">
+<!-- l. 234 --><p class="noindent"><span class="ec-lmtt-9">SELECTION_RULES</span> </p></td><td class="td11" id="TBL-18-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-18-19-3" style="text-align:left;">
+<!-- l. 234 --><p class="noindent"><span class="ec-lmr-9">Names
+  of
+  the
+  model
+  selection
+  rules
+  on
+  a
+  Pareto
+  front</span> </p></td>
+</tr><tr id="TBL-18-20-"><td class="td01" id="TBL-18-20-1" style="text-align:left;">
+<!-- l. 235 --><p class="noindent"><span class="ec-lmtt-9">front_table</span> </p></td><td class="td11" id="TBL-18-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-20-3" style="text-align:left;">
+<!-- l. 235 --><p class="noindent"><span class="ec-lmr-9">Table
+  of
+  a
+  list
+  of
+  equations:
+  complexity,
+  parameters,
+  MSE,</span>
+<!-- l. 235 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math><span class="ec-lmr-9">,
+  BIC
+  and
+  the
+  formula</span> </p></td>
+</tr><tr id="TBL-18-21-"><td class="td01" id="TBL-18-21-1" style="text-align:left;">
+<!-- l. 236 --><p class="noindent"><span class="ec-lmtt-9">cross_validate_search</span> </p></td><td class="td11" id="TBL-18-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-21-3" style="text-align:left;">
+<!-- l. 236 --><p class="noindent"><span class="ec-lmr-9">k-fold
+  cross-validation
+  of
+  an
+  equation
+  search</span> </p></td>
+</tr><tr id="TBL-18-22-"><td class="td01" id="TBL-18-22-1" style="text-align:left;">
+<!-- l. 237 --><p class="noindent"><span class="ec-lmtt-9">extrapolation_split</span> </p></td><td class="td11" id="TBL-18-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-22-3" style="text-align:left;">
+<!-- l. 237 --><p class="noindent"><span class="ec-lmr-9">Split
+  by
+  the
+  value
+  of
+  one
+  variable:
+  samples
+  above
+  the
+  quantile
+  are
+  the
+  test
+  set</span> </p></td>
+</tr><tr id="TBL-18-23-"><td class="td01" id="TBL-18-23-1" style="text-align:left;">
+<!-- l. 238 --><p class="noindent"><span class="ec-lmtt-9">residual_diagnostics</span> </p></td><td class="td11" id="TBL-18-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-23-3" style="text-align:left;">
+<!-- l. 238 --><p class="noindent"><span class="ec-lmr-9">Statistical
+  tests
+  of
+  the
+  residuals</span>
+<!-- l. 238 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ŷ</mi></mrow></math></p></td>
+</tr><tr id="TBL-18-24-"><td class="td01" id="TBL-18-24-1" style="text-align:left;">
+<!-- l. 239 --><p class="noindent"><span class="ec-lmtt-9">term_table</span> </p></td><td class="td11" id="TBL-18-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-24-3" style="text-align:left;">
+<!-- l. 239 --><p class="noindent"><span class="ec-lmr-9">Additive
+  terms
+  of
+  an
+  equation
+  with
+  their
+  weights,
+  ERR
+  and
+  unique
+  contributions</span> </p></td>
+</tr><tr id="TBL-18-25-"><td class="td01" id="TBL-18-25-1" style="text-align:left;">
+<!-- l. 240 --><p class="noindent"><span class="ec-lmtt-9">learning_curve</span> </p></td><td class="td11" id="TBL-18-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-25-3" style="text-align:left;">
+<!-- l. 240 --><p class="noindent"><span class="ec-lmr-9">Train
+  and
+  test</span>
+<!-- l. 240 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+<span class="ec-lmr-9">and
+  equation
+  size
+  for
+  growing
+  training
+  sets</span> </p></td>
+</tr><tr id="TBL-18-26-"><td class="td01" id="TBL-18-26-1" style="text-align:left;">
+<!-- l. 241 --><p class="noindent"><span class="ec-lmtt-9">structure_agreement</span> </p></td><td class="td11" id="TBL-18-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-26-3" style="text-align:left;">
+<!-- l. 241 --><p class="noindent"><span class="ec-lmr-9">Mean
+  pairwise
+  Jaccard
+  similarity
+  of
+  the
+  building-block
+  sets
+  of
+  the
+  equations
+  (1
+  =
+  same
+  structure)</span> </p></td>
+</tr><tr id="TBL-18-27-"><td class="td01" id="TBL-18-27-1" style="text-align:left;">
+<!-- l. 242 --><p class="noindent"><span class="ec-lmtt-9">parameter_covariance</span> </p></td><td class="td11" id="TBL-18-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-27-3" style="text-align:left;">
+<!-- l. 242 --><p class="noindent"><span class="ec-lmr-9">Asymptotic
+  covariance
+  of
+  the
+  parameters
+  and
+  the
+  residual
+  variance</span>
+<!-- l. 242 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mover accent="true"><mrow><mi>σ</mi></mrow><mo accent="true">^</mo></mover></mrow><mrow><mn>2</mn></mrow></msup></math></p></td>
+</tr><tr id="TBL-18-28-"><td class="td01" id="TBL-18-28-1" style="text-align:left;">
+<!-- l. 243 --><p class="noindent"><span class="ec-lmtt-9">confidence_intervals</span> </p></td><td class="td11" id="TBL-18-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-28-3" style="text-align:left;">
+<!-- l. 243 --><p class="noindent"><span class="ec-lmr-9">Confidence
+  intervals
+  of
+  the
+  parameters</span> </p></td>
+</tr><tr id="TBL-18-29-"><td class="td01" id="TBL-18-29-1" style="text-align:left;">
+<!-- l. 244 --><p class="noindent"><span class="ec-lmtt-9">prediction_intervals</span> </p></td><td class="td11" id="TBL-18-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-29-3" style="text-align:left;">
+<!-- l. 244 --><p class="noindent"><span class="ec-lmr-9">Delta-method
+  intervals
+  of
+  the
+  model
+  output
+  at
+  X_new</span> </p></td>
+</tr><tr id="TBL-18-30-"><td class="td01" id="TBL-18-30-1" style="text-align:left;">
+<!-- l. 245 --><p class="noindent"><span class="ec-lmtt-9">partial_derivatives</span> </p></td><td class="td11" id="TBL-18-30-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-30-3" style="text-align:left;">
+<!-- l. 245 --><p class="noindent"><span class="ec-lmr-9">SymPy
+  expressions
+  of</span>
+<!-- l. 245 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">∂f</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow></math>
+<span class="ec-lmr-9">for
+  the
+  variables
+  of
+  the
+  equation</span> </p></td>
+</tr><tr id="TBL-18-31-"><td class="td01" id="TBL-18-31-1" style="text-align:left;">
+<!-- l. 246 --><p class="noindent"><span class="ec-lmtt-9">local_sensitivity</span> </p></td><td class="td11" id="TBL-18-31-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-31-3" style="text-align:left;">
+<!-- l. 246 --><p class="noindent"><span class="ec-lmr-9">Derivative-based
+  sensitivities
+  averaged
+  over
+  the
+  samples
+  X</span> </p></td>
+</tr><tr id="TBL-18-32-"><td class="td01" id="TBL-18-32-1" style="text-align:left;">
+<!-- l. 247 --><p class="noindent"><span class="ec-lmtt-9">sobol_indices</span> </p></td><td class="td11" id="TBL-18-32-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-32-3" style="text-align:left;">
+<!-- l. 247 --><p class="noindent"><span class="ec-lmr-9">First-order
+  and
+  total
+  Sobol
+  indices
+  on
+  independent
+  uniform
+  inputs</span> </p></td>
+</tr><tr id="TBL-18-33-"><td class="td01" id="TBL-18-33-1" style="text-align:left;">
+<!-- l. 248 --><p class="noindent"><span class="ec-lmtt-9">permutation_importance</span> </p></td><td class="td11" id="TBL-18-33-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-33-3" style="text-align:left;">
+<!-- l. 248 --><p class="noindent"><span class="ec-lmr-9">Mean
+  and
+  standard
+  deviation
+  of
+  the
+  MSE
+  increase
+  when
+  each
+  variable
+  is
+  permuted</span> </p></td>
+</tr><tr id="TBL-18-34-"><td class="td01" id="TBL-18-34-1" style="text-align:left;">
+<!-- l. 249 --><p class="noindent"><span class="ec-lmtt-9">canonical_subtree</span> </p></td><td class="td11" id="TBL-18-34-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-34-3" style="text-align:left;">
+<!-- l. 249 --><p class="noindent"><span class="ec-lmr-9">Canonical
+  string
+  of
+  the
+  subtree
+  at
+  i:
+  parameters
+  become
+  c,
+  commutative
+  arguments
+  are
+  sorted</span> </p></td>
+</tr><tr id="TBL-18-35-"><td class="td01" id="TBL-18-35-1" style="text-align:left;">
+<!-- l. 250 --><p class="noindent"><span class="ec-lmtt-9">subtree_counts</span> </p></td><td class="td11" id="TBL-18-35-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-35-3" style="text-align:left;">
+<!-- l. 250 --><p class="noindent"><span class="ec-lmr-9">Number
+  of
+  models
+  that
+  contain
+  each
+  canonical
+  subtree
+  of
+  min_size..max_size
+  nodes</span> </p></td>
+</tr><tr id="TBL-18-36-"><td class="td01" id="TBL-18-36-1" style="text-align:left;">
+<!-- l. 251 --><p class="noindent"><span class="ec-lmtt-9">frequent_building_blocks</span> </p></td><td class="td11" id="TBL-18-36-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-36-3" style="text-align:left;">
+<!-- l. 251 --><p class="noindent"><span class="ec-lmr-9">Subtrees
+  contained
+  in
+  at
+  least
+  min_support
+  share
+  of
+  the
+  models</span> </p></td>
+</tr><tr id="TBL-18-37-"><td class="td01" id="TBL-18-37-1" style="text-align:left;">
+<!-- l. 252 --><p class="noindent"><span class="ec-lmtt-9">building_block_network</span> </p></td><td class="td11" id="TBL-18-37-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-37-3" style="text-align:left;">
+<!-- l. 252 --><p class="noindent"><span class="ec-lmr-9">Co-occurrence
+  network
+  of
+  the
+  frequent
+  building
+  blocks</span> </p></td>
+</tr><tr id="TBL-18-38-"><td class="td01" id="TBL-18-38-1" style="text-align:left;">
+<!-- l. 253 --><p class="noindent"><span class="ec-lmtt-9">variable_interaction_network</span> </p></td><td class="td11" id="TBL-18-38-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-38-3" style="text-align:left;">
+<!-- l. 253 --><p class="noindent"><span class="ec-lmr-9">Variables
+  linked
+  by
+  their
+  joint
+  occurrence
+  inside
+  nonlinear
+  subtrees</span> </p></td>
+</tr><tr id="TBL-18-39-"><td class="td01" id="TBL-18-39-1" style="text-align:left;">
+<!-- l. 254 --><p class="noindent"><span class="ec-lmtt-9">mine_library</span> </p></td><td class="td11" id="TBL-18-39-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-39-3" style="text-align:left;">
+<!-- l. 254 --><p class="noindent"><span class="ec-lmr-9">Frequent
+  building
+  blocks
+  as
+  expressions
+  with
+  free
+  parameters
+  (library
+  learning)</span> </p></td>
+</tr><tr id="TBL-18-40-"><td class="td01" id="TBL-18-40-1" style="text-align:left;">
+<!-- l. 255 --><p class="noindent"><span class="ec-lmtt-9">semantic_distance_matrix</span> </p></td><td class="td11" id="TBL-18-40-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-40-3" style="text-align:left;">
+<!-- l. 255 --><p class="noindent"><span class="ec-lmr-9">Pairwise
+  distances
+  of
+  the
+  models’
+  predictions
+  on
+  X</span> </p></td>
+</tr><tr id="TBL-18-41-"><td class="td01" id="TBL-18-41-1" style="text-align:left;">
+<!-- l. 256 --><p class="noindent"><span class="ec-lmtt-9">model_families</span> </p></td><td class="td11" id="TBL-18-41-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-41-3" style="text-align:left;">
+<!-- l. 256 --><p class="noindent"><span class="ec-lmr-9">Cluster
+  equations
+  into
+  families
+  of
+  (nearly)
+  equivalent
+  models</span> </p></td>
+</tr><tr id="TBL-18-42-"><td class="td01" id="TBL-18-42-1" style="text-align:left;">
+<!-- l. 257 --><p class="noindent"><span class="ec-lmtt-9">family_map</span> </p></td><td class="td11" id="TBL-18-42-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-18-42-3" style="text-align:left;">
+<!-- l. 257 --><p class="noindent"><span class="ec-lmr-9">2-D
+  coordinates
+  of
+  the
+  models:
+  metric
+  MDS
+  (SMACOF)
+  of
+  the
+  semantic
+  distances</span> </p></td>
+</tr><tr id="TBL-18-45-"><td class="td01" id="TBL-18-45-1" style="text-align:left;">
+<!-- l. 258 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-46-"><td class="td01" id="TBL-18-46-1" style="text-align:left;">
+<!-- l. 258 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-47-"><td class="td01" id="TBL-18-47-1" style="text-align:left;">
+<!-- l. 258 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-18-11-"><td class="td01" colspan="3" id="TBL-18-11-1" style="text-align:left;"></td></tr><tr id="TBL-18-12-"><td class="td01" id="TBL-18-12-1" style="text-align:left;">
+<!-- l. 228 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-18-13-"><td class="td01" id="TBL-18-13-1" style="text-align:left;">
+<!-- l. 228 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 260 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.15   </span></span> <a id="x15-194000A.15"></a><span class="ec-lmtt-9">eqdisco.viz</span><span class="ec-lmr-9">: Static visualizations</span></h3>
+<!-- l. 261 --><p class="noindent">
+<a id="x15-194001r15"></a></p>
+<!-- l. 262 --><div class="longtable"> <table class="longtable" id="TBL-19"><colgroup id="TBL-19-1g"><col id="TBL-19-1"/><col id="TBL-19-2"/><col id="TBL-19-3"/></colgroup>
+<tr id="TBL-19-1-"><td class="td01" colspan="3" id="TBL-19-1-1" style="text-align:left;"></td></tr><tr id="TBL-19-2-"><td class="td01" id="TBL-19-2-1" style="text-align:left;">
+<!-- l. 262 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-19-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-19-2-3" style="text-align:left;">
+<!-- l. 262 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-19-3-"><td class="td01" colspan="3" id="TBL-19-3-1" style="text-align:left;"></td></tr><tr id="TBL-19-4-"><td class="td01" id="TBL-19-4-1" style="text-align:left;">
+<!-- l. 262 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-5-"><td class="td01" id="TBL-19-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-19-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-19-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-19-14-"><td class="td01" id="TBL-19-14-1" style="text-align:left;">
+<!-- l. 265 --><p class="noindent"><span class="ec-lmtt-9">BRAND</span> </p></td><td class="td11" id="TBL-19-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-19-14-3" style="text-align:left;">
+<!-- l. 265 --><p class="noindent"><span class="ec-lmr-9">Pannon
+  blue
+  of
+  the
+  figures
+  (#285780)</span> </p></td>
+</tr><tr id="TBL-19-15-"><td class="td01" id="TBL-19-15-1" style="text-align:left;">
+<!-- l. 266 --><p class="noindent"><span class="ec-lmtt-9">OKABE_ITO</span> </p></td><td class="td11" id="TBL-19-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-19-15-3" style="text-align:left;">
+<!-- l. 266 --><p class="noindent"><span class="ec-lmr-9">The
+  Okabe–Ito
+  color-blind-safe
+  palette</span> </p></td>
+</tr><tr id="TBL-19-16-"><td class="td01" id="TBL-19-16-1" style="text-align:left;">
+<!-- l. 267 --><p class="noindent"><span class="ec-lmtt-9">PALETTE</span> </p></td><td class="td11" id="TBL-19-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-19-16-3" style="text-align:left;">
+<!-- l. 267 --><p class="noindent"><span class="ec-lmr-9">Fixed
+  colors
+  of
+  node
+  kinds
+  and
+  figure
+  elements</span> </p></td>
+</tr><tr id="TBL-19-17-"><td class="td01" id="TBL-19-17-1" style="text-align:left;">
+<!-- l. 268 --><p class="noindent"><span class="ec-lmtt-9">plot_tree</span> </p></td><td class="td11" id="TBL-19-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-17-3" style="text-align:left;">
+<!-- l. 268 --><p class="noindent"><span class="ec-lmr-9">Draw
+  an
+  expression
+  tree:
+  functions
+  blue,
+  variables
+  green,
+  parameters
+  orange</span> </p></td>
+</tr><tr id="TBL-19-18-"><td class="td01" id="TBL-19-18-1" style="text-align:left;">
+<!-- l. 269 --><p class="noindent"><span class="ec-lmtt-9">plot_pareto</span> </p></td><td class="td11" id="TBL-19-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-18-3" style="text-align:left;">
+<!-- l. 269 --><p class="noindent"><span class="ec-lmr-9">Error–complexity
+  front;
+  the
+  selected
+  model
+  is
+  highlighted</span> </p></td>
+</tr><tr id="TBL-19-19-"><td class="td01" id="TBL-19-19-1" style="text-align:left;">
+<!-- l. 270 --><p class="noindent"><span class="ec-lmtt-9">plot_convergence</span> </p></td><td class="td11" id="TBL-19-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-19-3" style="text-align:left;">
+<!-- l. 270 --><p class="noindent"><span class="ec-lmr-9">Best
+  (and
+  median)
+  loss
+  per
+  generation;
+  mean
+  program
+  size
+  on
+  a
+  second
+  axis</span> </p></td>
+</tr><tr id="TBL-19-20-"><td class="td01" id="TBL-19-20-1" style="text-align:left;">
+<!-- l. 271 --><p class="noindent"><span class="ec-lmtt-9">plot_parity</span> </p></td><td class="td11" id="TBL-19-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-20-3" style="text-align:left;">
+<!-- l. 271 --><p class="noindent"><span class="ec-lmr-9">Predicted
+  against
+  measured
+  values
+  with
+  the
+  identity
+  line
+  and</span>
+<!-- l. 271 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math></p></td>
+</tr><tr id="TBL-19-21-"><td class="td01" id="TBL-19-21-1" style="text-align:left;">
+<!-- l. 272 --><p class="noindent"><span class="ec-lmtt-9">plot_residuals</span> </p></td><td class="td11" id="TBL-19-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-21-3" style="text-align:left;">
+<!-- l. 272 --><p class="noindent"><span class="ec-lmr-9">Two
+  panels:
+  residuals
+  against
+  fitted
+  values,
+  and
+  a
+  normal
+  Q–Q
+  plot</span> </p></td>
+</tr><tr id="TBL-19-22-"><td class="td01" id="TBL-19-22-1" style="text-align:left;">
+<!-- l. 273 --><p class="noindent"><span class="ec-lmtt-9">plot_partial_dependence</span> </p></td><td class="td11" id="TBL-19-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-22-3" style="text-align:left;">
+<!-- l. 273 --><p class="noindent"><span class="ec-lmr-9">Response
+  curves
+  of
+  the
+  model
+  along
+  each
+  variable
+  (others
+  at
+  sampled
+  values)</span> </p></td>
+</tr><tr id="TBL-19-23-"><td class="td01" id="TBL-19-23-1" style="text-align:left;">
+<!-- l. 274 --><p class="noindent"><span class="ec-lmtt-9">plot_sensitivity</span> </p></td><td class="td11" id="TBL-19-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-23-3" style="text-align:left;">
+<!-- l. 274 --><p class="noindent"><span class="ec-lmr-9">Horizontal
+  bars
+  of
+  a
+  sensitivity
+  table
+  (local_sensitivity)</span> </p></td>
+</tr><tr id="TBL-19-24-"><td class="td01" id="TBL-19-24-1" style="text-align:left;">
+<!-- l. 275 --><p class="noindent"><span class="ec-lmtt-9">plot_sobol</span> </p></td><td class="td11" id="TBL-19-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-24-3" style="text-align:left;">
+<!-- l. 275 --><p class="noindent"><span class="ec-lmr-9">First-order
+  and
+  total
+  Sobol
+  indices
+  side
+  by
+  side</span> </p></td>
+</tr><tr id="TBL-19-25-"><td class="td01" id="TBL-19-25-1" style="text-align:left;">
+<!-- l. 276 --><p class="noindent"><span class="ec-lmtt-9">plot_terms</span> </p></td><td class="td11" id="TBL-19-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-25-3" style="text-align:left;">
+<!-- l. 276 --><p class="noindent"><span class="ec-lmr-9">Bars
+  of
+  the
+  error
+  reduction
+  ratios
+  (or
+  unique
+  contributions)
+  of
+  the
+  additive
+  terms</span> </p></td>
+</tr><tr id="TBL-19-26-"><td class="td01" id="TBL-19-26-1" style="text-align:left;">
+<!-- l. 277 --><p class="noindent"><span class="ec-lmtt-9">plot_err_path</span> </p></td><td class="td11" id="TBL-19-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-26-3" style="text-align:left;">
+<!-- l. 277 --><p class="noindent"><span class="ec-lmr-9">Cumulative
+  ERR
+  along
+  a
+  forward
+  OLS
+  selection
+  (forward_ols)</span> </p></td>
+</tr><tr id="TBL-19-27-"><td class="td01" id="TBL-19-27-1" style="text-align:left;">
+<!-- l. 278 --><p class="noindent"><span class="ec-lmtt-9">plot_building_blocks</span> </p></td><td class="td11" id="TBL-19-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-27-3" style="text-align:left;">
+<!-- l. 278 --><p class="noindent"><span class="ec-lmr-9">Co-occurrence
+  network
+  of
+  building
+  blocks:
+  node
+  area
+  ~
+  support,
+  edge
+  width
+  ~
+  lift</span> </p></td>
+</tr><tr id="TBL-19-28-"><td class="td01" id="TBL-19-28-1" style="text-align:left;">
+<!-- l. 279 --><p class="noindent"><span class="ec-lmtt-9">plot_variable_interactions</span> </p></td><td class="td11" id="TBL-19-28-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-28-3" style="text-align:left;">
+<!-- l. 279 --><p class="noindent"><span class="ec-lmr-9">Variable
+  interaction
+  network:
+  node
+  area
+  ~
+  usage,
+  edge
+  width
+  ~
+  interaction
+  frequency</span> </p></td>
+</tr><tr id="TBL-19-29-"><td class="td01" id="TBL-19-29-1" style="text-align:left;">
+<!-- l. 280 --><p class="noindent"><span class="ec-lmtt-9">plot_families</span> </p></td><td class="td11" id="TBL-19-29-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-29-3" style="text-align:left;">
+<!-- l. 280 --><p class="noindent"><span class="ec-lmr-9">Dendrogram
+  of
+  the
+  semantic
+  distances
+  and
+  the
+  map
+  of
+  the
+  model
+  families</span> </p></td>
+</tr><tr id="TBL-19-30-"><td class="td01" id="TBL-19-30-1" style="text-align:left;">
+<!-- l. 281 --><p class="noindent"><span class="ec-lmtt-9">plot_simulation</span> </p></td><td class="td11" id="TBL-19-30-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-30-3" style="text-align:left;">
+<!-- l. 281 --><p class="noindent"><span class="ec-lmr-9">Measured
+  and
+  simulated
+  (or
+  predicted)
+  trajectories</span> </p></td>
+</tr><tr id="TBL-19-31-"><td class="td01" id="TBL-19-31-1" style="text-align:left;">
+<!-- l. 282 --><p class="noindent"><span class="ec-lmtt-9">plot_phase_portrait</span> </p></td><td class="td11" id="TBL-19-31-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-31-3" style="text-align:left;">
+<!-- l. 282 --><p class="noindent"><span class="ec-lmr-9">Phase
+  portrait
+  of
+  measured
+  and
+  model
+  trajectories</span> </p></td>
+</tr><tr id="TBL-19-32-"><td class="td01" id="TBL-19-32-1" style="text-align:left;">
+<!-- l. 283 --><p class="noindent"><span class="ec-lmtt-9">plot_equation</span> </p></td><td class="td11" id="TBL-19-32-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-32-3" style="text-align:left;">
+<!-- l. 283 --><p class="noindent"><span class="ec-lmr-9">Typeset
+  an
+  equation
+  with
+  matplotlib
+  mathtext
+  (falls
+  back
+  to
+  plain
+  text)</span> </p></td>
+</tr><tr id="TBL-19-33-"><td class="td01" id="TBL-19-33-1" style="text-align:left;">
+<!-- l. 284 --><p class="noindent"><span class="ec-lmtt-9">plot_prediction_band</span> </p></td><td class="td11" id="TBL-19-33-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-33-3" style="text-align:left;">
+<!-- l. 284 --><p class="noindent"><span class="ec-lmr-9">Model
+  curve
+  with
+  an
+  uncertainty
+  band
+  over
+  one
+  input
+  variable</span> </p></td>
+</tr><tr id="TBL-19-34-"><td class="td01" id="TBL-19-34-1" style="text-align:left;">
+<!-- l. 285 --><p class="noindent"><span class="ec-lmtt-9">plot_interaction_matrix</span> </p></td><td class="td11" id="TBL-19-34-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-34-3" style="text-align:left;">
+<!-- l. 285 --><p class="noindent"><span class="ec-lmr-9">Heat
+  map
+  of
+  a
+  pairwise
+  interaction
+  or
+  separability
+  matrix</span> </p></td>
+</tr><tr id="TBL-19-35-"><td class="td01" id="TBL-19-35-1" style="text-align:left;">
+<!-- l. 286 --><p class="noindent"><span class="ec-lmtt-9">plot_posterior</span> </p></td><td class="td11" id="TBL-19-35-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-35-3" style="text-align:left;">
+<!-- l. 286 --><p class="noindent"><span class="ec-lmr-9">Posterior
+  probabilities
+  (or
+  sample
+  shares,
+  column="share")
+  of
+  the
+  most
+  probable
+  structures</span> </p></td>
+</tr><tr id="TBL-19-36-"><td class="td01" id="TBL-19-36-1" style="text-align:left;">
+<!-- l. 287 --><p class="noindent"><span class="ec-lmtt-9">plot_benchmark</span> </p></td><td class="td11" id="TBL-19-36-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-36-3" style="text-align:left;">
+<!-- l. 287 --><p class="noindent"><span class="ec-lmr-9">Box
+  plots
+  of
+  a
+  benchmark
+  metric
+  per
+  method
+  (run_benchmark)</span> </p></td>
+</tr><tr id="TBL-19-37-"><td class="td01" id="TBL-19-37-1" style="text-align:left;">
+<!-- l. 288 --><p class="noindent"><span class="ec-lmtt-9">plot_compare_convergence</span> </p></td><td class="td11" id="TBL-19-37-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-37-3" style="text-align:left;">
+<!-- l. 288 --><p class="noindent"><span class="ec-lmr-9">Convergence
+  of
+  several
+  runs
+  or
+  methods
+  on
+  common
+  axes
+  ({name:
+  history})</span> </p></td>
+</tr><tr id="TBL-19-38-"><td class="td01" id="TBL-19-38-1" style="text-align:left;">
+<!-- l. 289 --><p class="noindent"><span class="ec-lmtt-9">plot_drift</span> </p></td><td class="td11" id="TBL-19-38-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-38-3" style="text-align:left;">
+<!-- l. 289 --><p class="noindent"><span class="ec-lmr-9">Population
+  stability
+  index
+  per
+  variable
+  and
+  the
+  share
+  of
+  samples
+  outside
+  the
+  training
+  box</span> </p></td>
+</tr><tr id="TBL-19-39-"><td class="td01" id="TBL-19-39-1" style="text-align:left;">
+<!-- l. 290 --><p class="noindent"><span class="ec-lmtt-9">plot_dashboard</span> </p></td><td class="td11" id="TBL-19-39-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-19-39-3" style="text-align:left;">
+<!-- l. 290 --><p class="noindent"><span class="ec-lmr-9">One-page
+  report
+  of
+  a
+  fitted
+  search:
+  equation,
+  tree,
+  Pareto
+  front,
+  parity
+  and
+  convergence</span> </p></td>
+</tr><tr id="TBL-19-42-"><td class="td01" id="TBL-19-42-1" style="text-align:left;">
+<!-- l. 291 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-43-"><td class="td01" id="TBL-19-43-1" style="text-align:left;">
+<!-- l. 291 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-44-"><td class="td01" id="TBL-19-44-1" style="text-align:left;">
+<!-- l. 291 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-19-11-"><td class="td01" colspan="3" id="TBL-19-11-1" style="text-align:left;"></td></tr><tr id="TBL-19-12-"><td class="td01" id="TBL-19-12-1" style="text-align:left;">
+<!-- l. 264 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-19-13-"><td class="td01" id="TBL-19-13-1" style="text-align:left;">
+<!-- l. 264 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 293 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.16   </span></span> <a id="x15-195000A.16"></a><span class="ec-lmtt-9">eqdisco.interactive</span><span class="ec-lmr-9">: Interactive figures</span></h3>
+<!-- l. 294 --><p class="noindent">
+<a id="x15-195001r16"></a></p>
+<!-- l. 295 --><div class="longtable"> <table class="longtable" id="TBL-20"><colgroup id="TBL-20-1g"><col id="TBL-20-1"/><col id="TBL-20-2"/><col id="TBL-20-3"/></colgroup>
+<tr id="TBL-20-1-"><td class="td01" colspan="3" id="TBL-20-1-1" style="text-align:left;"></td></tr><tr id="TBL-20-2-"><td class="td01" id="TBL-20-2-1" style="text-align:left;">
+<!-- l. 295 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-20-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-20-2-3" style="text-align:left;">
+<!-- l. 295 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-20-3-"><td class="td01" colspan="3" id="TBL-20-3-1" style="text-align:left;"></td></tr><tr id="TBL-20-4-"><td class="td01" id="TBL-20-4-1" style="text-align:left;">
+<!-- l. 295 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-5-"><td class="td01" id="TBL-20-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-20-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-20-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-20-14-"><td class="td01" id="TBL-20-14-1" style="text-align:left;">
+<!-- l. 298 --><p class="noindent"><span class="ec-lmtt-9">pareto_figure</span> </p></td><td class="td11" id="TBL-20-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-20-14-3" style="text-align:left;">
+<!-- l. 298 --><p class="noindent"><span class="ec-lmr-9">Plotly
+  scatter
+  of
+  the
+  Pareto
+  front;
+  hover
+  shows
+  the
+  equation</span> </p></td>
+</tr><tr id="TBL-20-15-"><td class="td01" id="TBL-20-15-1" style="text-align:left;">
+<!-- l. 299 --><p class="noindent"><span class="ec-lmtt-9">response_surface</span> </p></td><td class="td11" id="TBL-20-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-20-15-3" style="text-align:left;">
+<!-- l. 299 --><p class="noindent"><span class="ec-lmr-9">3-D
+  surface
+  of
+  the
+  equation
+  over
+  variables
+  i
+  and
+  j
+  (others
+  at
+  their
+  medians)</span> </p></td>
+</tr><tr id="TBL-20-16-"><td class="td01" id="TBL-20-16-1" style="text-align:left;">
+<!-- l. 300 --><p class="noindent"><span class="ec-lmtt-9">convergence_figure</span> </p></td><td class="td11" id="TBL-20-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-20-16-3" style="text-align:left;">
+<!-- l. 300 --><p class="noindent"><span class="ec-lmr-9">Best
+  and
+  median
+  loss
+  per
+  generation</span> </p></td>
+</tr><tr id="TBL-20-19-"><td class="td01" id="TBL-20-19-1" style="text-align:left;">
+<!-- l. 301 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-20-"><td class="td01" id="TBL-20-20-1" style="text-align:left;">
+<!-- l. 301 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-21-"><td class="td01" id="TBL-20-21-1" style="text-align:left;">
+<!-- l. 301 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-20-11-"><td class="td01" colspan="3" id="TBL-20-11-1" style="text-align:left;"></td></tr><tr id="TBL-20-12-"><td class="td01" id="TBL-20-12-1" style="text-align:left;">
+<!-- l. 297 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-20-13-"><td class="td01" id="TBL-20-13-1" style="text-align:left;">
+<!-- l. 297 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 303 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.17   </span></span> <a id="x15-196000A.17"></a><span class="ec-lmtt-9">eqdisco.export</span><span class="ec-lmr-9">: Code generation and PMML</span></h3>
+<!-- l. 304 --><p class="noindent">
+<a id="x15-196001r17"></a></p>
+<!-- l. 305 --><div class="longtable"> <table class="longtable" id="TBL-21"><colgroup id="TBL-21-1g"><col id="TBL-21-1"/><col id="TBL-21-2"/><col id="TBL-21-3"/></colgroup>
+<tr id="TBL-21-1-"><td class="td01" colspan="3" id="TBL-21-1-1" style="text-align:left;"></td></tr><tr id="TBL-21-2-"><td class="td01" id="TBL-21-2-1" style="text-align:left;">
+<!-- l. 305 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-21-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-21-2-3" style="text-align:left;">
+<!-- l. 305 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-21-3-"><td class="td01" colspan="3" id="TBL-21-3-1" style="text-align:left;"></td></tr><tr id="TBL-21-4-"><td class="td01" id="TBL-21-4-1" style="text-align:left;">
+<!-- l. 305 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-5-"><td class="td01" id="TBL-21-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-21-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-21-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-21-14-"><td class="td01" id="TBL-21-14-1" style="text-align:left;">
+<!-- l. 308 --><p class="noindent"><span class="ec-lmtt-9">sanitize_names</span> </p></td><td class="td11" id="TBL-21-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-14-3" style="text-align:left;">
+<!-- l. 308 --><p class="noindent"><span class="ec-lmr-9">Valid,
+  unique
+  identifiers
+  for
+  the
+  variable
+  names
+  (y(k-1)
+  becomes
+  y_k_1)</span> </p></td>
+</tr><tr id="TBL-21-15-"><td class="td01" id="TBL-21-15-1" style="text-align:left;">
+<!-- l. 309 --><p class="noindent"><span class="ec-lmtt-9">to_python</span> </p></td><td class="td11" id="TBL-21-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-15-3" style="text-align:left;">
+<!-- l. 309 --><p class="noindent"><span class="ec-lmr-9">Python
+  source
+  (math
+  for
+  scalars,
+  NumPy
+  for
+  arrays
+  with
+  numpy=True)</span> </p></td>
+</tr><tr id="TBL-21-16-"><td class="td01" id="TBL-21-16-1" style="text-align:left;">
+<!-- l. 310 --><p class="noindent"><span class="ec-lmtt-9">to_numpy_function</span> </p></td><td class="td11" id="TBL-21-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-16-3" style="text-align:left;">
+<!-- l. 310 --><p class="noindent"><span class="ec-lmr-9">A
+  NumPy-vectorized
+  callable
+  f(X)
+  built
+  with
+  lambdify
+  (no
+  code
+  is
+  executed
+  from
+  text)</span> </p></td>
+</tr><tr id="TBL-21-17-"><td class="td01" id="TBL-21-17-1" style="text-align:left;">
+<!-- l. 311 --><p class="noindent"><span class="ec-lmtt-9">to_c</span> </p></td><td class="td11" id="TBL-21-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-17-3" style="text-align:left;">
+<!-- l. 311 --><p class="noindent"><span class="ec-lmr-9">C
+  source
+  of
+  a
+  function
+  double
+  f(double
+  x0,
+  ...)</span> </p></td>
+</tr><tr id="TBL-21-18-"><td class="td01" id="TBL-21-18-1" style="text-align:left;">
+<!-- l. 312 --><p class="noindent"><span class="ec-lmtt-9">to_matlab</span> </p></td><td class="td11" id="TBL-21-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-18-3" style="text-align:left;">
+<!-- l. 312 --><p class="noindent"><span class="ec-lmr-9">MATLAB/Octave
+  function
+  file
+  (element-wise
+  operators)</span> </p></td>
+</tr><tr id="TBL-21-19-"><td class="td01" id="TBL-21-19-1" style="text-align:left;">
+<!-- l. 313 --><p class="noindent"><span class="ec-lmtt-9">to_julia</span> </p></td><td class="td11" id="TBL-21-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-19-3" style="text-align:left;">
+<!-- l. 313 --><p class="noindent"><span class="ec-lmr-9">Julia
+  one-line
+  function</span> </p></td>
+</tr><tr id="TBL-21-20-"><td class="td01" id="TBL-21-20-1" style="text-align:left;">
+<!-- l. 314 --><p class="noindent"><span class="ec-lmtt-9">to_excel</span> </p></td><td class="td11" id="TBL-21-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-20-3" style="text-align:left;">
+<!-- l. 314 --><p class="noindent"><span class="ec-lmr-9">Excel
+  formula
+  with
+  the
+  variables
+  replaced
+  by
+  cell
+  references
+  ({"T":
+  "A2"}
+  or
+  a
+  list)</span> </p></td>
+</tr><tr id="TBL-21-21-"><td class="td01" id="TBL-21-21-1" style="text-align:left;">
+<!-- l. 315 --><p class="noindent"><span class="ec-lmtt-9">to_latex</span> </p></td><td class="td11" id="TBL-21-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-21-3" style="text-align:left;">
+<!-- l. 315 --><p class="noindent"><span class="ec-lmr-9">LaTeX
+  equation
+  lhs
+  =</span> </p></td>
+</tr><tr id="TBL-21-22-"><td class="td01" id="TBL-21-22-1" style="text-align:left;">
+<!-- l. 316 --><p class="noindent"><span class="ec-lmtt-9">to_pmml</span> </p></td><td class="td11" id="TBL-21-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-22-3" style="text-align:left;">
+<!-- l. 316 --><p class="noindent"><span class="ec-lmr-9">PMML
+  4.4
+  document
+  of
+  the
+  equation</span> </p></td>
+</tr><tr id="TBL-21-23-"><td class="td01" id="TBL-21-23-1" style="text-align:left;">
+<!-- l. 317 --><p class="noindent"><span class="ec-lmtt-9">to_code</span> </p></td><td class="td11" id="TBL-21-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-21-23-3" style="text-align:left;">
+<!-- l. 317 --><p class="noindent"><span class="ec-lmr-9">Source
+  code
+  of
+  a
+  function
+  name
+  that
+  evaluates
+  the
+  equation
+  in
+  language
+  lang</span> </p></td>
+</tr><tr id="TBL-21-26-"><td class="td01" id="TBL-21-26-1" style="text-align:left;">
+<!-- l. 318 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-27-"><td class="td01" id="TBL-21-27-1" style="text-align:left;">
+<!-- l. 318 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-28-"><td class="td01" id="TBL-21-28-1" style="text-align:left;">
+<!-- l. 318 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-21-11-"><td class="td01" colspan="3" id="TBL-21-11-1" style="text-align:left;"></td></tr><tr id="TBL-21-12-"><td class="td01" id="TBL-21-12-1" style="text-align:left;">
+<!-- l. 307 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-21-13-"><td class="td01" id="TBL-21-13-1" style="text-align:left;">
+<!-- l. 307 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 320 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.18   </span></span> <a id="x15-197000A.18"></a><span class="ec-lmtt-9">eqdisco.mlops</span><span class="ec-lmr-9">: Registry, model cards, tracking and monitoring</span></h3>
+<!-- l. 321 --><p class="noindent">
+<a id="x15-197001r18"></a></p>
+<!-- l. 322 --><div class="longtable"> <table class="longtable" id="TBL-22"><colgroup id="TBL-22-1g"><col id="TBL-22-1"/><col id="TBL-22-2"/><col id="TBL-22-3"/></colgroup>
+<tr id="TBL-22-1-"><td class="td01" colspan="3" id="TBL-22-1-1" style="text-align:left;"></td></tr><tr id="TBL-22-2-"><td class="td01" id="TBL-22-2-1" style="text-align:left;">
+<!-- l. 322 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-22-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-22-2-3" style="text-align:left;">
+<!-- l. 322 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-22-3-"><td class="td01" colspan="3" id="TBL-22-3-1" style="text-align:left;"></td></tr><tr id="TBL-22-4-"><td class="td01" id="TBL-22-4-1" style="text-align:left;">
+<!-- l. 322 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-5-"><td class="td01" id="TBL-22-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-22-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-22-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-22-14-"><td class="td01" id="TBL-22-14-1" style="text-align:left;">
+<!-- l. 325 --><p class="noindent"><span class="ec-lmtt-9">fingerprint</span> </p></td><td class="td11" id="TBL-22-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-22-14-3" style="text-align:left;">
+<!-- l. 325 --><p class="noindent"><span class="ec-lmr-9">SHA-256
+  fingerprint
+  (first
+  16
+  hex
+  digits)
+  of
+  the
+  data</span> </p></td>
+</tr><tr id="TBL-22-15-"><td class="td01" id="TBL-22-15-1" style="text-align:left;">
+<!-- l. 326 --><p class="noindent"><span class="ec-lmtt-9">environment_info</span> </p></td><td class="td11" id="TBL-22-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-22-15-3" style="text-align:left;">
+<!-- l. 326 --><p class="noindent"><span class="ec-lmr-9">Versions
+  of
+  Python,
+  eqdisco
+  and
+  its
+  main
+  dependencies</span> </p></td>
+</tr><tr id="TBL-22-16-"><td class="td01" id="TBL-22-16-1" style="text-align:left;">
+<!-- l. 327 --><p class="noindent"><span class="ec-lmtt-9">ModelRegistry</span> </p></td><td class="td11" id="TBL-22-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-22-16-3" style="text-align:left;">
+<!-- l. 327 --><p class="noindent"><span class="ec-lmr-9">File-based
+  registry
+  of
+  versioned
+  equations</span> </p></td>
+</tr><tr id="TBL-22-17-"><td class="td01" id="TBL-22-17-1" style="text-align:left;">
+<!-- l. 328 --><p class="noindent"><span class="ec-lmtt-9">ModelCard</span> </p></td><td class="td11" id="TBL-22-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-22-17-3" style="text-align:left;">
+<!-- l. 328 --><p class="noindent"><span class="ec-lmr-9">Documentation
+  of
+  a
+  discovered
+  equation</span> </p></td>
+</tr><tr id="TBL-22-18-"><td class="td01" id="TBL-22-18-1" style="text-align:left;">
+<!-- l. 329 --><p class="noindent"><span class="ec-lmtt-9">RunTracker</span> </p></td><td class="td11" id="TBL-22-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-22-18-3" style="text-align:left;">
+<!-- l. 329 --><p class="noindent"><span class="ec-lmr-9">Log
+  parameters,
+  metrics
+  and
+  equations
+  of
+  search
+  runs</span> </p></td>
+</tr><tr id="TBL-22-19-"><td class="td01" id="TBL-22-19-1" style="text-align:left;">
+<!-- l. 330 --><p class="noindent"><span class="ec-lmtt-9">DriftMonitor</span> </p></td><td class="td11" id="TBL-22-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-22-19-3" style="text-align:left;">
+<!-- l. 330 --><p class="noindent"><span class="ec-lmr-9">Monitor
+  the
+  inputs
+  and
+  residuals
+  of
+  a
+  deployed
+  equation</span> </p></td>
+</tr><tr id="TBL-22-20-"><td class="td01" id="TBL-22-20-1" style="text-align:left;">
+<!-- l. 331 --><p class="noindent"><span class="ec-lmtt-9">population_stability_index</span> </p></td><td class="td11" id="TBL-22-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-22-20-3" style="text-align:left;">
+<!-- l. 331 --><p class="noindent"><span class="ec-lmr-9">PSI
+  of
+  a
+  variable
+  between
+  reference
+  and
+  new
+  samples
+  (quantile
+  bins
+  of
+  the
+  reference)</span> </p></td>
+</tr><tr id="TBL-22-21-"><td class="td01" id="TBL-22-21-1" style="text-align:left;">
+<!-- l. 332 --><p class="noindent"><span class="ec-lmtt-9">psi_critical_value</span> </p></td><td class="td11" id="TBL-22-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-22-21-3" style="text-align:left;">
+<!-- l. 332 --><p class="noindent"><span class="ec-lmr-9">Value
+  that
+  the
+  PSI
+  of
+  two
+  samples
+  of
+  one
+  distribution
+  exceeds
+  with
+  probability
+  1
+  -
+  level</span> </p></td>
+</tr><tr id="TBL-22-24-"><td class="td01" id="TBL-22-24-1" style="text-align:left;">
+<!-- l. 333 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-25-"><td class="td01" id="TBL-22-25-1" style="text-align:left;">
+<!-- l. 333 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-26-"><td class="td01" id="TBL-22-26-1" style="text-align:left;">
+<!-- l. 333 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-22-11-"><td class="td01" colspan="3" id="TBL-22-11-1" style="text-align:left;"></td></tr><tr id="TBL-22-12-"><td class="td01" id="TBL-22-12-1" style="text-align:left;">
+<!-- l. 324 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-22-13-"><td class="td01" id="TBL-22-13-1" style="text-align:left;">
+<!-- l. 324 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 335 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.19   </span></span> <a id="x15-198000A.19"></a><span class="ec-lmtt-9">eqdisco.datasets</span><span class="ec-lmr-9">: Data sets and benchmark problems</span></h3>
+<!-- l. 336 --><p class="noindent">
+<a id="x15-198001r19"></a></p>
+<!-- l. 337 --><div class="longtable"> <table class="longtable" id="TBL-23"><colgroup id="TBL-23-1g"><col id="TBL-23-1"/><col id="TBL-23-2"/><col id="TBL-23-3"/></colgroup>
+<tr id="TBL-23-1-"><td class="td01" colspan="3" id="TBL-23-1-1" style="text-align:left;"></td></tr><tr id="TBL-23-2-"><td class="td01" id="TBL-23-2-1" style="text-align:left;">
+<!-- l. 337 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-23-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-23-2-3" style="text-align:left;">
+<!-- l. 337 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-23-3-"><td class="td01" colspan="3" id="TBL-23-3-1" style="text-align:left;"></td></tr><tr id="TBL-23-4-"><td class="td01" id="TBL-23-4-1" style="text-align:left;">
+<!-- l. 337 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-5-"><td class="td01" id="TBL-23-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-23-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-23-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-23-14-"><td class="td01" id="TBL-23-14-1" style="text-align:left;">
+<!-- l. 340 --><p class="noindent"><span class="ec-lmtt-9">Problem</span> </p></td><td class="td11" id="TBL-23-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">class       </span></td><td class="td10" id="TBL-23-14-3" style="text-align:left;">
+<!-- l. 340 --><p class="noindent"><span class="ec-lmr-9">A
+  benchmark
+  problem
+  with
+  training
+  and
+  test
+  data
+  and
+  its
+  ground
+  truth</span> </p></td>
+</tr><tr id="TBL-23-15-"><td class="td01" id="TBL-23-15-1" style="text-align:left;">
+<!-- l. 341 --><p class="noindent"><span class="ec-lmtt-9">get_problem</span> </p></td><td class="td11" id="TBL-23-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-15-3" style="text-align:left;">
+<!-- l. 341 --><p class="noindent"><span class="ec-lmr-9">A
+  benchmark
+  problem
+  by
+  name</span> </p></td>
+</tr><tr id="TBL-23-16-"><td class="td01" id="TBL-23-16-1" style="text-align:left;">
+<!-- l. 342 --><p class="noindent"><span class="ec-lmtt-9">list_problems</span> </p></td><td class="td11" id="TBL-23-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-16-3" style="text-align:left;">
+<!-- l. 342 --><p class="noindent"><span class="ec-lmr-9">Names
+  of
+  the
+  problems;
+  kind
+  filters
+  by
+  prefix
+  ("nguyen",
+  "feynman",
+  ...)</span> </p></td>
+</tr><tr id="TBL-23-17-"><td class="td01" id="TBL-23-17-1" style="text-align:left;">
+<!-- l. 343 --><p class="noindent"><span class="ec-lmtt-9">PROBLEMS</span> </p></td><td class="td11" id="TBL-23-17-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-23-17-3" style="text-align:left;">
+<!-- l. 343 --><p class="noindent"><span class="ec-lmr-9">Names
+  of
+  the
+  bundled
+  benchmark
+  problems</span> </p></td>
+</tr><tr id="TBL-23-18-"><td class="td01" id="TBL-23-18-1" style="text-align:left;">
+<!-- l. 344 --><p class="noindent"><span class="ec-lmtt-9">FEYNMAN</span> </p></td><td class="td11" id="TBL-23-18-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">constant  </span></td><td class="td10" id="TBL-23-18-3" style="text-align:left;">
+<!-- l. 344 --><p class="noindent"><span class="ec-lmr-9">Feynman
+  equations
+  with
+  variable
+  ranges
+  and
+  SI
+  units</span> </p></td>
+</tr><tr id="TBL-23-19-"><td class="td01" id="TBL-23-19-1" style="text-align:left;">
+<!-- l. 345 --><p class="noindent"><span class="ec-lmtt-9">load_kepler</span> </p></td><td class="td11" id="TBL-23-19-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-19-3" style="text-align:left;">
+<!-- l. 345 --><p class="noindent"><span class="ec-lmr-9">Semi-major
+  axis
+  (AU)
+  and
+  sidereal
+  orbital
+  period
+  (years)
+  of
+  the
+  eight
+  planets</span> </p></td>
+</tr><tr id="TBL-23-20-"><td class="td01" id="TBL-23-20-1" style="text-align:left;">
+<!-- l. 346 --><p class="noindent"><span class="ec-lmtt-9">make_runaway</span> </p></td><td class="td11" id="TBL-23-20-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-20-3" style="text-align:left;">
+<!-- l. 346 --><p class="noindent"><span class="ec-lmr-9">Synthetic
+  thermal-runaway
+  data
+  labeled
+  by
+  the
+  Semenov
+  criterion</span> </p></td>
+</tr><tr id="TBL-23-21-"><td class="td01" id="TBL-23-21-1" style="text-align:left;">
+<!-- l. 347 --><p class="noindent"><span class="ec-lmtt-9">make_regression_problem</span> </p></td><td class="td11" id="TBL-23-21-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-21-3" style="text-align:left;">
+<!-- l. 347 --><p class="noindent"><span class="ec-lmr-9">A
+  problem
+  from
+  any
+  formula
+  (string
+  over
+  feature_names),
+  sampled
+  uniformly</span> </p></td>
+</tr><tr id="TBL-23-22-"><td class="td01" id="TBL-23-22-1" style="text-align:left;">
+<!-- l. 348 --><p class="noindent"><span class="ec-lmtt-9">lorenz</span> </p></td><td class="td11" id="TBL-23-22-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-22-3" style="text-align:left;">
+<!-- l. 348 --><p class="noindent"><span class="ec-lmr-9">Lorenz
+  system</span>
+<!-- l. 348 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>x</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>ρ</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi>z</mi><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">−</mo><mi>y</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ż</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">xy</mi><mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">βz</mi></mrow></math> </p> </td>
+</tr><tr id="TBL-23-23-"><td class="td01" id="TBL-23-23-1" style="text-align:left;">
+<!-- l. 349 --><p class="noindent"><span class="ec-lmtt-9">van_der_pol</span> </p></td><td class="td11" id="TBL-23-23-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-23-3" style="text-align:left;">
+<!-- l. 349 --><p class="noindent"><span class="ec-lmr-9">Van
+  der
+  Pol
+  oscillator</span>
+<!-- l. 349 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>μ</mi><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo><mi>y</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>x</mi></mrow></math></p></td>
+</tr><tr id="TBL-23-24-"><td class="td01" id="TBL-23-24-1" style="text-align:left;">
+<!-- l. 350 --><p class="noindent"><span class="ec-lmtt-9">lotka_volterra</span> </p></td><td class="td11" id="TBL-23-24-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-24-3" style="text-align:left;">
+<!-- l. 350 --><p class="noindent"><span class="ec-lmr-9">Predator–prey
+  model</span>
+<!-- l. 350 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">ax</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">bxy</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">dxy</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">cy</mi></mrow></math></p></td>
+</tr><tr id="TBL-23-25-"><td class="td01" id="TBL-23-25-1" style="text-align:left;">
+<!-- l. 351 --><p class="noindent"><span class="ec-lmtt-9">duffing</span> </p></td><td class="td11" id="TBL-23-25-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-25-3" style="text-align:left;">
+<!-- l. 351 --><p class="noindent"><span class="ec-lmr-9">Unforced
+  Duffing
+  oscillator</span>
+<!-- l. 351 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ẋ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>y</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mi>ẏ</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">δy</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi mathvariant="italic">αx</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>β</mi><msup><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msup></mrow></math></p></td>
+</tr><tr id="TBL-23-26-"><td class="td01" id="TBL-23-26-1" style="text-align:left;">
+<!-- l. 352 --><p class="noindent"><span class="ec-lmtt-9">pendulum</span> </p></td><td class="td11" id="TBL-23-26-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-26-3" style="text-align:left;">
+<!-- l. 352 --><p class="noindent"><span class="ec-lmr-9">Damped
+  pendulum</span>
+<!-- l. 352 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>φ</mi></mrow><mo accent="true">˙</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ω</mi><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="nbsp" width="0.33em"></mspace><mover accent="true"><mrow><mi>ω</mi></mrow><mo accent="true">˙</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-open" stretchy="false">(</mo><mi>g</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>l</mi><mo class="MathClass-close" stretchy="false">)</mo><mtext class="qopname"> sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mi>φ</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>c</mi><mspace class="thinspace" width="0.17em"></mspace><mi>ω</mi></mrow></math></p></td>
+</tr><tr id="TBL-23-27-"><td class="td01" id="TBL-23-27-1" style="text-align:left;">
+<!-- l. 353 --><p class="noindent"><span class="ec-lmtt-9">narendra_parthasarathy</span> </p></td><td class="td11" id="TBL-23-27-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-23-27-3" style="text-align:left;">
+<!-- l. 353 --><p class="noindent"><span class="ec-lmr-9">NARX
+  benchmark</span>
+<!-- l. 353 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="true"><mfrac><mrow> <mi>y</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo>
+</mrow><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>y</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>u</mi><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>k</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>3</mn></mrow></msup></mrow></math>
+<span class="ec-lmr-9">(Narendra
+  and
+  Parthasarathy,
+  1990)</span> </p></td>
+</tr><tr id="TBL-23-30-"><td class="td01" id="TBL-23-30-1" style="text-align:left;">
+<!-- l. 354 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-31-"><td class="td01" id="TBL-23-31-1" style="text-align:left;">
+<!-- l. 354 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-32-"><td class="td01" id="TBL-23-32-1" style="text-align:left;">
+<!-- l. 354 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-23-11-"><td class="td01" colspan="3" id="TBL-23-11-1" style="text-align:left;"></td></tr><tr id="TBL-23-12-"><td class="td01" id="TBL-23-12-1" style="text-align:left;">
+<!-- l. 339 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-23-13-"><td class="td01" id="TBL-23-13-1" style="text-align:left;">
+<!-- l. 339 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 356 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark"><span class="ec-lmr-9">A.20   </span></span> <a id="x15-199000A.20"></a><span class="ec-lmtt-9">eqdisco.benchmarks</span><span class="ec-lmr-9">: Benchmark runner</span></h3>
+<!-- l. 357 --><p class="noindent">
+<a id="x15-199001r20"></a></p>
+<!-- l. 358 --><div class="longtable"> <table class="longtable" id="TBL-24"><colgroup id="TBL-24-1g"><col id="TBL-24-1"/><col id="TBL-24-2"/><col id="TBL-24-3"/></colgroup>
+<tr id="TBL-24-1-"><td class="td01" colspan="3" id="TBL-24-1-1" style="text-align:left;"></td></tr><tr id="TBL-24-2-"><td class="td01" id="TBL-24-2-1" style="text-align:left;">
+<!-- l. 358 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-24-2-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">Kind  </span></td><td class="td10" id="TBL-24-2-3" style="text-align:left;">
+<!-- l. 358 --><p class="noindent"><span class="ec-lmr-9">Description</span> </p></td>
+</tr><tr id="TBL-24-3-"><td class="td01" colspan="3" id="TBL-24-3-1" style="text-align:left;"></td></tr><tr id="TBL-24-4-"><td class="td01" id="TBL-24-4-1" style="text-align:left;">
+<!-- l. 358 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-5-"><td class="td01" id="TBL-24-5-1" style="text-align:left;"> </td><td class="td11" id="TBL-24-5-2" style="text-align:left; white-space:nowrap;"> </td><td class="td10" id="TBL-24-5-3" style="text-align:left;">
+</td></tr>
+<tr id="TBL-24-14-"><td class="td01" id="TBL-24-14-1" style="text-align:left;">
+<!-- l. 361 --><p class="noindent"><span class="ec-lmtt-9">is_symbolic_solution</span> </p></td><td class="td11" id="TBL-24-14-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-24-14-3" style="text-align:left;">
+<!-- l. 361 --><p class="noindent"><span class="ec-lmr-9">True
+  if
+  found
+  -
+  truth
+  is
+  constant
+  or
+  found
+  /
+  truth
+  is
+  a
+  nonzero
+  constant</span> </p></td>
+</tr><tr id="TBL-24-15-"><td class="td01" id="TBL-24-15-1" style="text-align:left;">
+<!-- l. 362 --><p class="noindent"><span class="ec-lmtt-9">run_benchmark</span> </p></td><td class="td11" id="TBL-24-15-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-24-15-3" style="text-align:left;">
+<!-- l. 362 --><p class="noindent"><span class="ec-lmr-9">Run
+  {name:
+  estimator}
+  on
+  the
+  named
+  problems
+  with
+  n_runs
+  seeds
+  each</span> </p></td>
+</tr><tr id="TBL-24-16-"><td class="td01" id="TBL-24-16-1" style="text-align:left;">
+<!-- l. 363 --><p class="noindent"><span class="ec-lmtt-9">summarize</span> </p></td><td class="td11" id="TBL-24-16-2" style="text-align:left; white-space:nowrap;"> <span class="ec-lmr-9">function  </span></td><td class="td10" id="TBL-24-16-3" style="text-align:left;">
+<!-- l. 363 --><p class="noindent"><span class="ec-lmr-9">Per
+  method:
+  median
+  test</span>
+<!-- l. 363 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math><span class="ec-lmr-9">,
+  median
+  size,
+  solution
+  rate
+  and
+  median
+  time</span> </p></td>
+</tr><tr id="TBL-24-19-"><td class="td01" id="TBL-24-19-1" style="text-align:left;">
+<!-- l. 364 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-20-"><td class="td01" id="TBL-24-20-1" style="text-align:left;">
+<!-- l. 364 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-21-"><td class="td01" id="TBL-24-21-1" style="text-align:left;">
+<!-- l. 364 --><p class="noindent"> </p></td>
+</tr>
+<tr id="TBL-24-11-"><td class="td01" colspan="3" id="TBL-24-11-1" style="text-align:left;"></td></tr><tr id="TBL-24-12-"><td class="td01" id="TBL-24-12-1" style="text-align:left;">
+<!-- l. 360 --><p class="noindent"> </p></td>
+</tr><tr id="TBL-24-13-"><td class="td01" id="TBL-24-13-1" style="text-align:left;">
+<!-- l. 360 --><p class="noindent"> </p></td>
+</tr>
+</table></div>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webap1.html"></a> </p>
+<nav class='pager'><a class='prev' href='12-synthesis-choosing-and-combining-methods.html'><small>Previous</small>Synthesis: choosing and combining methods</a><a class='next' href='b-from-the-gp-ols-matlab.html'><small>Next</small>From the GP-OLS MATLAB toolbox</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x15-180000A.1'>A.1 eqdisco.expr : Expressions and primitives</a></li><li><a href='#x15-181000A.2'>A.2 eqdisco.equation : Fitted equations</a></li><li><a href='#x15-182000A.3'>A.3 eqdisco.fitness : Losses, complexity and information criteria</a></li><li><a href='#x15-183000A.4'>A.4 eqdisco.optimize : Parameter estimation</a></li><li><a href='#x15-184000A.5'>A.5 eqdisco.ols : Orthogonal least squares</a></li><li><a href='#x15-185000A.6'>A.6 eqdisco.generate : Initialization of trees</a></li><li><a href='#x15-186000A.7'>A.7 eqdisco.variation : Variation operators</a></li><li><a href='#x15-187000A.8'>A.8 eqdisco.selection : Selection and survival</a></li><li><a href='#x15-188000A.9'>A.9 eqdisco.models : Estimators</a></li><li><a href='#x15-189000A.10'>A.10 eqdisco.llm : Language-model proposals</a></li><li><a href='#x15-190000A.11'>A.11 eqdisco.dynamics : Dynamic systems</a></li><li><a href='#x15-191000A.12'>A.12 eqdisco.knowledge : Domain knowledge</a></li><li><a href='#x15-192000A.13'>A.13 eqdisco.simplify : Simplification</a></li><li><a href='#x15-193000A.14'>A.14 eqdisco.analysis : Model analysis</a></li><li><a href='#x15-194000A.15'>A.15 eqdisco.viz : Static visualizations</a></li><li><a href='#x15-195000A.16'>A.16 eqdisco.interactive : Interactive figures</a></li><li><a href='#x15-196000A.17'>A.17 eqdisco.export : Code generation and PMML</a></li><li><a href='#x15-197000A.18'>A.18 eqdisco.mlops : Registry, model cards, tracking and monitoring</a></li><li><a href='#x15-198000A.19'>A.19 eqdisco.datasets : Data sets and benchmark problems</a></li><li><a href='#x15-199000A.20'>A.20 eqdisco.benchmarks : Benchmark runner</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Preface · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/preface.html" />
+<meta property="og:title" content="Preface · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/preface.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li class='current'><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="likechapterHead"><a id="x2-1000"></a>Preface</h2>
+<p><a id="x2-1000doc"></a>
+<a id="Q1-2-2"></a>
+</p><!-- l. 4 --><p class="noindent">A regression model that predicts well is useful; a regression model that can
+be written down in one line, read, differentiated, checked against the
+                                                                     
+
+                                                                     
+laws of physics, and run on a microcontroller is useful in many more
+ways. Symbolic regression is the search for such models. It does not fix
+the form of the equation in advance, as linear or polynomial regression
+does, and it does not hide the form in millions of weights, as a neural
+network does: it searches the space of mathematical expressions itself for
+compact formulas that explain the data. When it succeeds, the result
+is a hypothesis about the system that produced the data, not only a
+predictor.
+</p><!-- l. 6 --><p class="indent">   This book develops the methods of symbolic regression and equation
+discovery in one notation and, for each of them, shows how to use it with the
+<span class="ec-lmtt-10x-x-109">eqdisco </span>Python package, what it finds on concrete data, and where it fails. It
+starts with the representation of equations as expression trees and with genetic
+programming, the oldest and still the most widely used search method, follows it
+to linear-in-parameters models whose terms are evaluated by orthogonal least
+squares, and then turns to the families of methods that appeared beside it: sparse
+regression on libraries of candidate terms, exhaustive enumeration, Bayesian
+sampling of expressions, grammar-based probabilistic search, and the
+use of large language models as proposers of candidate equations. Later
+chapters apply these methods to dynamical systems, classifiers and visual
+projections, show how units, monotonicity and symmetries enter the
+search, and treat what happens after a search: simplification, validation,
+uncertainty, sensitivity, and the deployment and monitoring of discovered
+models.
+</p>
+<!-- l. 8 --><p class="noindent"><span class="paragraphHead"><a id="x2-2000"></a><span class="ec-lmbx-10x-x-109">Who the book is for.</span></span>
+   It is written for engineers, data scientists and graduate students who know
+regression and some optimization and want to discover interpretable
+models from data without first reading the evolutionary computation,
+system identification and machine learning literatures separately. The
+mathematics needed is that of a first course in linear algebra, statistics
+and numerical methods. Proofs are referenced rather than reproduced.
+Every method is stated as an algorithm, summarized in a box at the
+end of its theory section, and illustrated by a script that the reader can
+run.
+</p>
+<!-- l. 10 --><p class="noindent"><span class="paragraphHead"><a id="x2-3000"></a><span class="ec-lmbx-10x-x-109">The toolbox and its predecessors.</span></span>
+<span class="ec-lmtt-10x-x-109">eqdisco </span>is the Python successor of the GP-OLS MATLAB toolbox, which
+accompanied the paper of János Madár, János Abonyi and Ferenc
+Szeifert on the identification of nonlinear input–output models by genetic
+programming [<a id="x2-3001"></a><a href="bibliography.html#cite.0@madar:2005:gpols">1</a>]. In GP-OLS, genetic programming proposes the structure of a
+linear-in-parameters model, and orthogonal least squares estimates the weights of
+its terms and removes the terms that do not contribute. Two later studies of the
+author’s group shaped other parts of the package: the development of thermal
+runaway criteria as symbolic decision functions by Alex Kummer and Tamás
+Varga [<a id="x2-3002"></a><a href="bibliography.html#cite.0@kummer:2019:runaway">2</a>], and the goal-oriented symbolic projections of high-dimensional process
+data by Gyula Dörgő and Tibor Kulcsár [<a id="x2-3003"></a><a href="bibliography.html#cite.0@dorgo:2021:goal">3</a>, <a id="x2-3004"></a><a href="bibliography.html#cite.0@kulcsar:2014:visualization">4</a>]. <span class="ec-lmtt-10x-x-109">eqdisco </span>reimplements these
+methods, places them next to the methods of the wider literature, and adds
+several new ones, which are marked as such in the text: ERR-guided variation,
+a cooperative OLS–GP algorithm, library learning of building blocks,
+risk-seeking grammar cross-entropy search, and the analysis of model
+families.
+</p>
+<!-- l. 12 --><p class="noindent"><span class="paragraphHead"><a id="x2-4000"></a><span class="ec-lmbx-10x-x-109">How to run the examples.</span></span>
+   The package is installed with <span class="ec-lmtt-10x-x-109">pip install eqdisco</span>. The scripts that
+produce the figures are in the <span class="ec-lmtt-10x-x-109">examples/ </span>directory of the repository, grouped into
+folders by chapter, and are listed in chapter <a href="c-the-example-gallery.html#x17-202000C">C</a>. The sphinx-gallery extension
+renders them as the online gallery of the documentation and converts them into
+Jupyter notebooks that run in Google Colab without installation. Every number
+quoted in the text was printed by one of these scripts with a fixed random seed.
+Genetic programming is a stochastic search, and a different seed, platform or
+library version can change the last digits of a result or even the structure of
+an evolved equation; when this happens, the script, not the book, is
+authoritative.
+</p>
+<!-- l. 14 --><p class="noindent"><span class="paragraphHead"><a id="x2-5000"></a><span class="ec-lmbx-10x-x-109">Data.</span></span>
+   The examples use the benchmark problems collected by the symbolic
+regression community [<a id="x2-5001"></a><a href="bibliography.html#cite.0@white:2013:benchmarks">5</a>, <a id="x2-5002"></a><a href="bibliography.html#cite.0@lacava:2021:srbench">6</a>], a subset of the Feynman equations with their
+physical units [<a id="x2-5003"></a><a href="bibliography.html#cite.0@udrescu:2020:feynman">7</a>], the orbital data of the planets, the wine data of the UCI
+repository [<a id="x2-5004"></a><a href="bibliography.html#cite.0@aeberhard:1992:wine">8</a>], and simulated data of chemical reactors, enzyme kinetics and
+dynamical systems whose true equations are known, so that every method can be
+                                                                     
+
+                                                                     
+checked against the truth.
+</p>
+<!-- l. 16 --><p class="noindent"><span class="paragraphHead"><a id="x2-6000"></a><span class="ec-lmbx-10x-x-109">Acknowledgments.</span></span>
+   This work was supported by the National Research, Development and
+Innovation Office of Hungary (NKFIH) through the OTKA K 143482 project
+<span class="ec-lmri-10x-x-109">Monitoring complex systems by goal-oriented clustering algorithms</span>. The author is
+grateful to János Madár and Ferenc Szeifert, co-authors of GP-OLS, and
+to Alex Kummer, Tamás Varga, Gyula Dörgő and Tibor Kulcsár,
+whose genetic programming studies run through several chapters. The
+package rests on NumPy, SciPy, SymPy, scikit-learn, pandas, NetworkX
+and Matplotlib [<a id="x2-6001"></a><a href="bibliography.html#cite.0@harris:2020:numpy">9</a>, <a id="x2-6002"></a><a href="bibliography.html#cite.0@virtanen:2020:scipy">10</a>, <a id="x2-6003"></a><a href="bibliography.html#cite.0@meurer:2017:sympy">11</a>, <a id="x2-6004"></a><a href="bibliography.html#cite.0@pedregosa:2011:sklearn">12</a>, <a id="x2-6005"></a><a href="bibliography.html#cite.0@mckinney:2010:pandas">13</a>, <a id="x2-6006"></a><a href="bibliography.html#cite.0@hagberg:2008:networkx">14</a>, <a id="x2-6007"></a><a href="bibliography.html#cite.0@hunter:2007:matplotlib">15</a>], and on the open work of the
+symbolic regression community that made its methods and benchmarks
+public.
+</p><!-- l. 19 --><p class="noindent">Veszprém, November 2026                                                     János
+Abonyi
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webli1.html"></a> </p>
+<nav class='pager'><a class='prev' href='index.html'><small>Previous</small>Title page</a><a class='next' href='01-introduction.html'><small>Next</small>Introduction</a></nav>
+</main>
+<aside class="right"></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

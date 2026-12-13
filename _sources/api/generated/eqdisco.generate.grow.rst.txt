@@ -1,0 +1,12 @@
+﻿eqdisco.generate.grow
+=====================
+
+.. currentmodule:: eqdisco.generate
+
+.. autofunction:: grow
+
+.. include:: eqdisco.generate.grow.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

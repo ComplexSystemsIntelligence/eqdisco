@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.unit\_violations
+==================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: unit_violations
+
+.. include:: eqdisco.knowledge.unit_violations.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

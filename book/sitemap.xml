@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/preface.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/01-introduction.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/02-expressions-search-spaces-and-parameters.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/03-genetic-programming.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/04-linear-in-parameters-models-ols.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/05-sparse-regression-and-deterministic-search.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/06-probabilistic-and-language-guided-search.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/07-dynamic-systems.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/08-beyond-regression-classifiers-and-projections.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/09-domain-knowledge.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/10-analysis-of-discovered-models.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/11-from-discovery-to-deployment.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/12-synthesis-choosing-and-combining-methods.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/a-api-reference.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/b-from-the-gp-ols-matlab.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/c-the-example-gallery.html</loc></url>
+<url><loc>https://complexsystemsintelligence.github.io/eqdisco/book/bibliography.html</loc></url>
+</urlset>

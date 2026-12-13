@@ -1,0 +1,12 @@
+﻿eqdisco.export.to\_c
+====================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: to_c
+
+.. include:: eqdisco.export.to_c.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.export.to\_numpy\_function
+==================================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: to_numpy_function
+
+.. include:: eqdisco.export.to_numpy_function.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

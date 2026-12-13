@@ -1,0 +1,12 @@
+﻿eqdisco.mlops.environment\_info
+===============================
+
+.. currentmodule:: eqdisco.mlops
+
+.. autofunction:: environment_info
+
+.. include:: eqdisco.mlops.environment_info.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

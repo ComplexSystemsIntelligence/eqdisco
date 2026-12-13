@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2 Expressions, search spaces and parameters · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/02-expressions-search-spaces-and-parameters.html" />
+<meta property="og:title" content="2 Expressions, search spaces and parameters · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/02-expressions-search-spaces-and-parameters.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li class='current'><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 2</span><br/><a id="x4-150002"></a>Expressions, search spaces and parameters</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Every method of the book manipulates the same object: an expression tree
+with numerical parameters. This chapter defines the representation, the built-in
+functions and their protection against undefined values, and the three
+computations that every search needs on a candidate: its value on the data, its
+derivatives with respect to the parameters, and guaranteed bounds over a region
+of the inputs. It then measures the size of the search space, compares
+ways of measuring the complexity of an equation, and introduces the two
+ideas that make the numerical constants tractable, linear scaling and
+gradient-based parameter estimation. The search methods themselves start in
+chapter <a href="03-genetic-programming.html#x5-330003">3</a>.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">2.1   </span> <a id="x4-160002.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">An equation such as the rate of an Arrhenius-type reaction, </p><table class="equation"><tr><td>
+<!-- l. 9 --><p class="indent">
+</p><!-- l. 9 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x4-16001r1"></mstyle><!-- endlabel --><mi>r</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>c</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>E</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>T</mi> </mrow></msup><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(2.1)</td></tr></table>
+<!-- l. 13 --><p class="indent">   consists of three kinds of symbols: functions (multiplication, the exponential, division,
+negation), variables (<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>
+and <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>), and numerical
+constants (<!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub></math>
+and <!-- l. 13 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>E</mi></math>).
+Written as a tree, the functions are the inner nodes, and the variables and
+                                                                     
+
+                                                                     
+constants are the leaves (fig. <a href="#x4-16002r1">2.1</a>). Every search method of the book generates,
+modifies and evaluates such trees, so their representation decides what is cheap
+and what is expensive. Genetic programming exchanges subtrees between two
+trees, which requires finding the extent of a subtree quickly; parameter
+estimation needs the derivatives of the tree with respect to its constants;
+constraint handling needs bounds of the tree over a box of inputs; simplification
+and export need a symbolic form.
+</p>
+<figure class="figure">
+<!-- l. 16 --><p class="noindent"><img alt="Figure 2.1" src="main_web1x.svg"/>
+<a id="x4-16002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 2.1. </span></span><span class="content"><span class="ec-lmr-10">The Arrhenius-type rate (</span><a href="#x4-16001r1"><span class="ec-lmr-10">2.1</span><!-- tex4ht:ref: eq:expr:arrhenius  --></a><span class="ec-lmr-10">) as an expression tree and as the prefix
+sequence stored by </span><span class="ec-lmtt-10">eqdisco</span><span class="ec-lmr-10">. Operators are blue, variables green, constants orange.
+Every subtree occupies a contiguous block of the sequence, so it can be cut, copied
+or replaced by slicing.</span>
+</span></figcaption><!-- tex4ht:label?: x4-16002r1  -->
+</figure>
+<!-- l. 40 --><p class="indent">   The idea of <span class="ec-lmtt-10x-x-109">eqdisco </span>is to store an expression as a flat <span class="ec-lmri-10x-x-109">prefix sequence </span>of
+nodes, the order in which a depth-first traversal visits them, and to derive
+everything else from it. A subtree is a contiguous slice whose end is found by a
+single pass that counts arities; evaluation runs the sequence backwards
+with a stack; the constants, read in order, form the parameter vector
+<!-- l. 40 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math> of
+the expression. The same sequence is converted to SymPy for simplification, to
+LaTeX for printing and to source code for deployment.
+</p>
+<h3 class="sectionHead"><span class="titlemark">2.2   </span> <a id="x4-170002.2"></a>Theory</h3>
+<!-- l. 44 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.1   </span> <a id="x4-180002.2.1"></a>Representation</h4>
+<!-- l. 46 --><p class="noindent">An expression <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> is a
+sequence of nodes <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>ν</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>ν</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>ν</mi></mrow><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+in prefix order. A node is a function of the function set
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>F</mi></mstyle></math> with arity
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>2</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>, a variable
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></math>, or a constant. The
+<span class="ec-lmri-10x-x-109">size </span><!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math> is the number
+of nodes, the <span class="ec-lmri-10x-x-109">depth </span><!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">depth</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+the number of edges on the longest path from the root to a leaf. The subtree rooted at position
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math> ends at the
+smallest <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mi>s</mi></mrow></math> for which
+the running sum <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mrow><mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mi>s</mi></mrow><mrow><mi>t</mi><mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></msubsup><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>α</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+reaches <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1</mn></mrow></math>,
+where leaves have arity zero. Constants are free parameters by
+default; a constant can be marked as <span class="ec-lmri-10x-x-109">fixed</span>, which keeps it out of
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math> (the exponent 2 of
+a square, a factor <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+that is part of a known law). The parameters of
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> are collected in
+                                                                     
+
+                                                                     
+<!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>p</mi></mrow></msup></mrow></math> in the order of their
+appearance, and <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-punc" stretchy="false">;</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> denotes the
+expression with parameters <!-- l. 46 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math>.
+</p><!-- l. 48 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.2   </span> <a id="x4-190002.2.2"></a>Primitives and protection</h4>
+<!-- l. 50 --><p class="noindent">The functions available to a search are called primitives. Table <a href="#x4-19004r1">2.1</a> lists the 23
+built-in ones; others are added by <span class="ec-lmtt-10x-x-109">register_primitive</span>. A search generates
+many expressions that are undefined somewhere in the data: a division by a
+difference that vanishes, a logarithm of a negative number, an exponential that
+overflows. Following Koza [<a id="x4-19001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>], <span class="ec-lmtt-10x-x-109">eqdisco </span>uses <span class="ec-lmri-10x-x-109">protected </span>operators that
+return a finite value everywhere: division by a number of magnitude below
+<!-- l. 50 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>10</mn></mrow></msup></mrow></math>
+returns 1, the logarithm and the square root act on the absolute value of their
+argument, and the argument of the exponential is clipped at 100. Protection
+keeps every candidate comparable, but it also creates artificial plateaus
+and discontinuities that the search can exploit. The analytic quotient
+<!-- l. 50 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>aq</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>a</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msqrt><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>b</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></msqrt></mrow></math> of Ni,
+Drieberg and Rockett [<a id="x4-19002"></a><a href="bibliography.html#cite.0@ni:2013:aq">31</a>] is a smooth alternative to division; Keijzer [<a id="x4-19003"></a><a href="bibliography.html#cite.0@keijzer:2003:scaling">32</a>]
+proposed to reject candidates whose interval bounds include a singularity. Every
+exported model uses the same protected definitions, so a model computes after
+deployment exactly what it computed during the search.
+</p>
+<div class="table">
+<!-- l. 52 --><p class="indent"> </p><figure class="float">
+<a id="x4-19004r1"></a>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Table 2.1. </span></span><span class="content"><span class="ec-lmr-10">The built-in primitives of </span><span class="ec-lmtt-10">eqdisco </span><span class="ec-lmr-10">with their weight in the weighted
+complexity measure and their protection. Leaves have weight 1.</span> </span></figcaption><!-- tex4ht:label?: x4-19004r1  -->
+<div class="tabular">
+<table class="tabular" id="TBL-3"><colgroup id="TBL-3-1g"><col id="TBL-3-1"/><col id="TBL-3-2"/><col id="TBL-3-3"/><col id="TBL-3-4"/></colgroup><tr id="TBL-3-1-"><td class="td01" id="TBL-3-1-1" style="text-align:left;"><!-- l. 58 --><p class="noindent"><span class="ec-lmr-9">Name</span> </p></td><td class="td11" id="TBL-3-1-2" style="text-align:left;"> <!-- l. 58 --><p class="noindent"><span class="ec-lmr-9">Function</span> </p></td><td class="td11" id="TBL-3-1-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">Weight  </span></td><td class="td10" id="TBL-3-1-4" style="text-align:left;"> <!-- l. 58 --><p class="noindent"><span class="ec-lmr-9">Protection</span> </p></td>
+</tr><tr id="TBL-3-2-"><td class="td01" id="TBL-3-2-1" style="text-align:left;"><!-- l. 59 --><p class="noindent"><span class="ec-lmtt-9">add</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">sub</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">mul</span> </p></td><td class="td11" id="TBL-3-2-2" style="text-align:left;"> <!-- l. 59 --><p class="noindent"><!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>b</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 59 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">ab</mi></mrow></math> </p></td><td class="td11" id="TBL-3-2-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">1  </span></td><td class="td10" id="TBL-3-2-4" style="text-align:left;"> <!-- l. 59 --><p class="noindent"><span class="ec-lmr-9">–</span> </p></td>
+</tr><tr id="TBL-3-3-"><td class="td01" id="TBL-3-3-1" style="text-align:left;"><!-- l. 60 --><p class="noindent"><span class="ec-lmtt-9">neg</span> </p></td><td class="td11" id="TBL-3-3-2" style="text-align:left;"> <!-- l. 60 --><p class="noindent"><!-- l. 60 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>a</mi></mrow></math> </p></td><td class="td11" id="TBL-3-3-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">1  </span></td><td class="td10" id="TBL-3-3-4" style="text-align:left;"> <!-- l. 60 --><p class="noindent"><span class="ec-lmr-9">–</span> </p></td>
+</tr><tr id="TBL-3-4-"><td class="td01" id="TBL-3-4-1" style="text-align:left;"><!-- l. 61 --><p class="noindent"><span class="ec-lmtt-9">div</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">inv</span> </p></td><td class="td11" id="TBL-3-4-2" style="text-align:left;"> <!-- l. 61 --><p class="noindent"><!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mi>b</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>a</mi></mrow></math> </p></td><td class="td11" id="TBL-3-4-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">2  </span></td><td class="td10" id="TBL-3-4-4" style="text-align:left;"> <!-- l. 61 --><p class="noindent"><span class="ec-lmr-9">1
+  if</span>
+<!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>b</mi></mrow><mo fence="true" form="postfix">|</mo></mrow> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>10</mn></mrow></msup></mrow></math></p></td>
+</tr><tr id="TBL-3-5-"><td class="td01" id="TBL-3-5-1" style="text-align:left;"><!-- l. 62 --><p class="noindent"><span class="ec-lmtt-9">aq</span> </p></td><td class="td11" id="TBL-3-5-2" style="text-align:left;"> <!-- l. 62 --><p class="noindent"><!-- l. 62 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo class="MathClass-bin" stretchy="false">∕</mo><msqrt><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>b</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></msqrt></mrow></math> </p></td><td class="td11" id="TBL-3-5-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">2  </span></td><td class="td10" id="TBL-3-5-4" style="text-align:left;"> <!-- l. 62 --><p class="noindent"><span class="ec-lmr-9">smooth
+  everywhere</span> </p></td>
+</tr><tr id="TBL-3-6-"><td class="td01" id="TBL-3-6-1" style="text-align:left;"><!-- l. 63 --><p class="noindent"><span class="ec-lmtt-9">square</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">cube</span> </p></td><td class="td11" id="TBL-3-6-2" style="text-align:left;"> <!-- l. 63 --><p class="noindent"><!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msup></math><span class="ec-lmr-9">,</span>
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msup></math> </p></td><td class="td11" id="TBL-3-6-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">1.5, 2  </span></td><td class="td10" id="TBL-3-6-4" style="text-align:left;"> <!-- l. 63 --><p class="noindent"><span class="ec-lmr-9">–</span> </p></td>
+</tr><tr id="TBL-3-7-"><td class="td01" id="TBL-3-7-1" style="text-align:left;"><!-- l. 64 --><p class="noindent"><span class="ec-lmtt-9">sqrt</span> </p></td><td class="td11" id="TBL-3-7-2" style="text-align:left;"> <!-- l. 64 --><p class="noindent"><!-- l. 64 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mrow><mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>a</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></msqrt></math> </p></td><td class="td11" id="TBL-3-7-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">2  </span></td><td class="td10" id="TBL-3-7-4" style="text-align:left;"> <!-- l. 64 --><p class="noindent"><span class="ec-lmr-9">absolute
+  value</span> </p></td>
+</tr><tr id="TBL-3-8-"><td class="td01" id="TBL-3-8-1" style="text-align:left;"><!-- l. 65 --><p class="noindent"><span class="ec-lmtt-9">pow</span> </p></td><td class="td11" id="TBL-3-8-2" style="text-align:left;"> <!-- l. 65 --><p class="noindent"><!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>a</mi></mrow><mrow><mi>b</mi></mrow></msup></math> </p></td><td class="td11" id="TBL-3-8-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">4  </span></td><td class="td10" id="TBL-3-8-4" style="text-align:left;"> <!-- l. 65 --><p class="noindent"><span class="ec-lmr-9">exact
+  for
+  integer</span>
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math><span class="ec-lmr-9">,</span>
+<!-- l. 65 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>a</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow><mrow><mi>b</mi></mrow></msup></math>
+<span class="ec-lmr-9">otherwise</span> </p></td>
+</tr><tr id="TBL-3-9-"><td class="td01" id="TBL-3-9-1" style="text-align:left;"><!-- l. 66 --><p class="noindent"><span class="ec-lmtt-9">exp</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">log</span> </p></td><td class="td11" id="TBL-3-9-2" style="text-align:left;"> <!-- l. 66 --><p class="noindent"><!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mn>100</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup></math><span class="ec-lmr-9">,</span>
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>a</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math> </p></td><td class="td11" id="TBL-3-9-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">3  </span></td><td class="td10" id="TBL-3-9-4" style="text-align:left;"> <!-- l. 66 --><p class="noindent"><span class="ec-lmr-9">clipping,
+  absolute
+  value,
+  0
+  at
+  0</span> </p></td>
+</tr><tr id="TBL-3-10-"><td class="td01" id="TBL-3-10-1" style="text-align:left;"><!-- l. 67 --><p class="noindent"><span class="ec-lmtt-9">sin</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">cos</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">tan</span> </p></td><td class="td11" id="TBL-3-10-2" style="text-align:left;"> <!-- l. 67 --><p class="noindent"><span class="ec-lmr-9">trigonometric</span> </p></td><td class="td11" id="TBL-3-10-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">3  </span></td><td class="td10" id="TBL-3-10-4" style="text-align:left;"> <!-- l. 67 --><p class="noindent"><span class="ec-lmtt-9">tan
+ </span><span class="ec-lmr-9">protected
+  near
+  its
+  poles</span> </p></td>
+</tr><tr id="TBL-3-11-"><td class="td01" id="TBL-3-11-1" style="text-align:left;"><!-- l. 68 --><p class="noindent"><span class="ec-lmtt-9">tanh</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">atan</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">logistic</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">gauss</span> </p></td><td class="td11" id="TBL-3-11-2" style="text-align:left;"> <!-- l. 68 --><p class="noindent"><!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">tanh</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mi>a</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> arctan</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mi>a</mi></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>a</mi></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 68 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msup>
+</mrow></msup></math> </p></td><td class="td11" id="TBL-3-11-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">3  </span></td><td class="td10" id="TBL-3-11-4" style="text-align:left;"> <!-- l. 68 --><p class="noindent"><span class="ec-lmr-9">bounded</span> </p></td>
+</tr><tr id="TBL-3-12-"><td class="td01" id="TBL-3-12-1" style="text-align:left;"><!-- l. 69 --><p class="noindent"><span class="ec-lmtt-9">abs</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">max</span><span class="ec-lmr-9">,
+</span><span class="ec-lmtt-9">min</span> </p></td><td class="td11" id="TBL-3-12-2" style="text-align:left;"> <!-- l. 69 --><p class="noindent"><!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mi>a</mi></mrow><mo fence="true" form="postfix">|</mo></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math><span class="ec-lmr-9">,</span>
+<!-- l. 69 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname"> min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>b</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> </p></td><td class="td11" id="TBL-3-12-3" style="text-align:right; white-space:nowrap;"> <span class="ec-lmr-9">1.5, 2, 2  </span></td><td class="td10" id="TBL-3-12-4" style="text-align:left;"> <!-- l. 69 --><p class="noindent"><span class="ec-lmr-9">–</span> </p></td>
+</tr></table> </div>
+</figure>
+</div>
+<h4 class="subsectionHead"><span class="titlemark">2.2.3   </span> <a id="x4-200002.2.3"></a>Evaluation and the parameter Jacobian</h4>
+<!-- l. 76 --><p class="noindent">An expression is evaluated on all <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>
+samples at once: the prefix sequence is read backwards, leaves
+push a column (the variable or the constant broadcast to length
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>),
+and a function pops its arguments and pushes its value. The cost is
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>N</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+vector operations. Parameter estimation also needs the Jacobian
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>J</mi></mstyle> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>p</mi></mrow></msup></mrow></math> with
+entries <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>J</mi></mrow><mrow><mi mathvariant="italic">ik</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mi mathvariant="italic">∂f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">;</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-bin" stretchy="false">∕</mo><mi>∂</mi><msub><mrow><mi>𝜃</mi></mrow><mrow><mi>k</mi></mrow></msub></mrow></math>.
+<span class="ec-lmtt-10x-x-109">eqdisco </span>computes it in the same backward pass by forward-mode
+automatic differentiation: every stack entry carries its value
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math> and its
+gradient <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi class="MathClass-op">∇</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo></mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></msub><mi>v</mi> <mo class="MathClass-rel" stretchy="false">∈</mo> <msup><mrow><mi>ℝ</mi></mrow><mrow><mi>N</mi><mo class="MathClass-bin" stretchy="false">×</mo><mi>p</mi></mrow></msup></mrow></math>;
+a constant <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>𝜃</mi></mrow><mrow><mi>k</mi></mrow></msub></math>
+pushes the <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>-th
+unit vector, a variable a zero gradient, and a function
+<!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi></math> of
+arguments <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>α</mi></mrow></msub></mrow></math>
+combines them by the chain rule, </p><table class="equation"><tr><td>
+<!-- l. 77 --><p class="indent">
+</p><!-- l. 77 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x4-20001r2"></mstyle><!-- endlabel --><msub><mrow><mi class="MathClass-op">∇</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo></mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></msub><mspace class="thinspace" width="0.17em"></mspace><mi>g</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>a</mi></mrow><mrow><mi>α</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo><munderover accent="false" accentunder="false"><mrow><mo> ∑</mo>
+</mrow><mrow><mi>l</mi><mo class="MathClass-rel" stretchy="false">=</mo><mn>1</mn></mrow><mrow><mi>α</mi></mrow></munderover> <mfrac><mrow><mi mathvariant="italic">∂g</mi></mrow>
+<mrow><mi>∂</mi><msub><mrow><mi>a</mi></mrow><mrow><mi>l</mi></mrow></msub></mrow></mfrac><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi class="MathClass-op">∇</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo></mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mi>l</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(2.2)</td></tr></table>
+<!-- l. 81 --><p class="indent">   with the partial derivatives of every primitive stored in its definition
+(including the derivatives of the protected versions). The cost grows to
+                                                                     
+
+                                                                     
+<!-- l. 81 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo class="MathClass-open" stretchy="false">(</mo><mi mathvariant="italic">Np</mi><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+which is small because evolved expressions rarely have more than a dozen
+parameters.
+</p><!-- l. 83 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.4   </span> <a id="x4-210002.2.4"></a>Interval bounds</h4>
+<!-- l. 85 --><p class="noindent">Interval arithmetic [<a id="x4-21001"></a><a href="bibliography.html#cite.0@moore:2009:interval">33</a>] replaces every quantity by an interval
+<!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>z</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>z</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo></mrow></math> that
+is guaranteed to contain it and propagates the intervals through the functions:
+<!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>a</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>a</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>b</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>b</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>a</mi></mrow><mo accent="true">̲</mo></munder> <mo class="MathClass-bin" stretchy="false">+</mo> <munder accentunder="false" class="mml-underline"><mrow><mi>b</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>a</mi></mrow><mo accent="true">¯</mo></mover> <mo class="MathClass-bin" stretchy="false">+</mo> <mover accent="false" class="mml-overline"><mrow><mi>b</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>,
+the product takes the minimum and maximum of the four end-point
+products, monotone functions map end points to end points, and periodic
+or non-monotone functions use their known extrema. Given a box
+<!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><munder accentunder="false" class="mml-underline"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mo accent="true">̲</mo></munder> <mo class="MathClass-rel" stretchy="false">≤</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle> <mo class="MathClass-rel" stretchy="false">≤</mo><mover accent="false" class="mml-overline"><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mo accent="true">¯</mo></mover></mrow></math>, one pass over the
+tree returns a bound <!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><munder accentunder="false" class="mml-underline"><mrow><mi>f</mi></mrow><mo accent="true">̲</mo></munder><mo class="MathClass-punc" stretchy="false">,</mo><mover accent="false" class="mml-overline"><mrow><mi>f</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+of the expression over the whole box. The bound is exact when every variable
+occurs once in a monotone expression; when a variable occurs several times, the
+occurrences are treated as independent and the bound overestimates the range
+(the <span class="ec-lmri-10x-x-109">dependency problem</span>). Splitting the box into sub-boxes and taking the union
+of their bounds reduces the overestimation, at a cost that grows with the
+number of sub-boxes. Interval bounds are used in chapter <a href="09-domain-knowledge.html#x11-1240009">9</a> to check shape
+constraints, in the simplifier to detect constant subtrees, and in the analysis of
+extrapolation.
+</p><!-- l. 87 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.5   </span> <a id="x4-220002.2.5"></a>The size of the search space</h4>
+<!-- l. 89 --><p class="noindent">How many expressions are there? A full binary tree with
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> inner
+nodes has <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></mrow></math>
+leaves, and the number of distinct tree shapes is the Catalan number
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></mfrac><mrow><mo fence="true" form="prefix">(</mo><mfrac linethickness="0.0pt"><mrow> <mn>2</mn><mi>k</mi></mrow>
+<mrow><mi>k</mi></mrow></mfrac><mo fence="true" form="postfix">)</mo></mrow> </mrow></math>; every inner
+node can carry any binary function and every leaf any terminal, so the number of labeled
+trees grows like <!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mn>4</mn></mrow><mrow><mi>k</mi></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><msup><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mstyle mathvariant="script"><mi>F</mi></mstyle></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow><mrow><mi>k</mi></mrow></msup><mspace class="thinspace" width="0.17em"></mspace><msup><mrow> <mrow><mo fence="true" form="prefix"> |</mo><mrow><mstyle mathvariant="script"><mi>T</mi></mstyle></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow><mrow><mi>k</mi><mo class="MathClass-bin" stretchy="false">+</mo><mn>1</mn></mrow></msup></mrow></math>
+up to polynomial factors. Many of these trees compute the same function
+                                                                     
+
+                                                                     
+(<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> and
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></math>,
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">⋅</mo><msub><mrow><mi>c</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">⋅</mo><msub><mrow><mi>c</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math> and
+<!-- l. 89 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">⋅</mo><mi>c</mi></mrow></math>).
+<span class="ec-lmtt-10x-x-109">eqdisco </span>counts the <span class="ec-lmri-10x-x-109">canonical </span>expressions, with the arguments of commutative
+operators ordered and constant-only subtrees merged into one parameter, by the
+enumerator of section <a href="05-sparse-regression-and-deterministic-search.html#x7-790005.2.4">5.2.4</a>. Even this reduced space grows exponentially with
+the size (section <a href="#x4-280002.4">2.4</a>), which is why every method restricts the search: by a
+maximum size, a small function set, a limit on the number of parameters, a
+grammar, or a prior distribution over expressions.
+</p><!-- l. 91 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.6   </span> <a id="x4-230002.2.6"></a>Complexity</h4>
+<!-- l. 93 --><p class="noindent">Symbolic regression trades accuracy for simplicity, so it needs a measure of complexity
+<!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>f</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>. The simplest
+is the size <!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math>;
+the depth is cheaper to bound but less informative. The <span class="ec-lmri-10x-x-109">weighted size </span>sums node
+weights that make nonlinear functions more expensive than additions (table <a href="#x4-19004r1">2.1</a>).
+The <span class="ec-lmri-10x-x-109">recursive </span>measure of Kommenda et al. [<a id="x4-23001"></a><a href="bibliography.html#cite.0@kommenda:2015:complexity">34</a>] composes the complexities of
+the children: a constant counts 1, a variable 2, a sum the sum of the
+complexities of its arguments, a product or a quotient the product of
+<!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>c</mi></mrow><mrow><mi>l</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, a square
+<!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>c</mi></mrow><mrow><mn>2</mn></mrow></msup></math>, a square root
+<!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>c</mi></mrow><mrow><mn>3</mn></mrow></msup></math>, and a transcendental
+function <!-- l. 93 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mn>2</mn></mrow><mrow><mi>c</mi></mrow></msup></math>.
+It charges nested nonlinearities far more than wide sums and thus prefers
+additive models with simple terms, which are easier to interpret. The
+number of parameters and the number of distinct variables are further
+measures. All are available through <span class="ec-lmtt-10x-x-109">fitness.complexity</span>; <span class="ec-lmtt-10x-x-109">size </span>is the
+default.
+</p><!-- l. 95 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.7   </span> <a id="x4-240002.2.7"></a>Losses and information criteria</h4>
+<!-- l. 97 --><p class="noindent">The default loss is the mean squared error
+                                                                     
+
+                                                                     
+<!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>MSE</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mi>N</mi></mrow></mfrac><msub><mrow> <mi class="MathClass-op">∑</mi><mo> ⁡<!-- FUNCTION APPLICATION --></mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>ŷ</mi></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>; its normalized
+version <!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="normal"><mi>NMSE</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathvariant="normal"><mi>MSE</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><mtext class="qopname">Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+is scale-free and is used in the figures. Mean absolute error, the Huber loss
+and the maximum error are robust alternatives; the logistic loss and the
+misclassification rate serve classification (chapter <a href="08-beyond-regression-classifiers-and-projections.html#x10-1130008">8</a>). When equations of different
+size are compared on the same data, an information criterion penalizes
+the parameters. With Gaussian errors the maximized log-likelihood is
+<!-- l. 97 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle displaystyle="false"><mfrac><mrow><mi>N</mi>
+</mrow><mrow><mn>2</mn> </mrow></mfrac></mstyle> <mrow><mo fence="true" form="prefix"> (</mo><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mi>π</mi><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="normal"><mi>RSS</mi></mstyle><mo class="MathClass-bin" stretchy="false">∕</mo><mi>N</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn></mrow><mo fence="true" form="postfix">)</mo></mrow></mrow></math>,
+where RSS is the residual sum of squares, and </p><table class="equation"><tr><td>
+<!-- l. 98 --><p class="indent">
+</p><!-- l. 98 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x4-24001r3"></mstyle><!-- endlabel --><mstyle mathvariant="normal"><mi>AIC</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn><mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mstyle mathvariant="normal"><mi>BIC</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mi>p</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>N</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover>
+</mrow></math></td><td class="eq-no">(2.3)</td></tr></table>
+<!-- l. 102 --><p class="indent">   [<a id="x4-24002"></a><a href="bibliography.html#cite.0@akaike:1974:aic">35</a>, <a id="x4-24003"></a><a href="bibliography.html#cite.0@schwarz:1978:bic">36</a>], where <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>
+counts the fitted parameters including the two of linear scaling and the extra one
+stands for the error variance. Neither criterion knows the structure of
+the tree. A two-part description length that also codes the structure,
+<!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mover accent="true"><mrow><mi>L</mi></mrow><mo accent="true">^</mo></mover> <mo class="MathClass-bin" stretchy="false">+</mo> <mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>n</mi></mrow><mrow><mi>s</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle displaystyle="false"><mfrac><mrow><mi>p</mi>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>N</mi></mrow></math> with
+<!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>n</mi></mrow><mrow><mi>s</mi></mrow></msub></math> the
+number of available symbols [<a id="x4-24004"></a><a href="bibliography.html#cite.0@rissanen:1978:mdl">37</a>], is a simplified form of the criterion that
+Bartlett, Desmond and Ferreira [<a id="x4-24005"></a><a href="bibliography.html#cite.0@bartlett:2024:esr">38</a>] use to rank exhaustively enumerated
+equations (section <a href="05-sparse-regression-and-deterministic-search.html#x7-790005.2.4">5.2.4</a>).
+</p><!-- l. 104 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.8   </span> <a id="x4-250002.2.8"></a>Linear scaling</h4>
+<!-- l. 106 --><p class="noindent">A target <!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>120</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>35</mn><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> has
+the shape of <!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>,
+but a search that compares raw predictions with the target rewards
+                                                                     
+
+                                                                     
+<!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> only after it has
+assembled the constants 120 and 35. Keijzer [<a id="x4-25001"></a><a href="bibliography.html#cite.0@keijzer:2003:scaling">32</a>, <a id="x4-25002"></a><a href="bibliography.html#cite.0@keijzer:2004:scaled">39</a>] proposed to evaluate every candidate
+<!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> in its best
+affine form <!-- l. 106 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><mi>f</mi></mrow></math>,
+with the least-squares values </p><table class="equation"><tr><td>
+<!-- l. 107 --><p class="indent">
+</p><!-- l. 107 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x4-25003r4"></mstyle><!-- endlabel --><mi>b</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><munder class="msub"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi></mrow></munder><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>f</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>ȳ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><munder class="msub"><mrow><mo>∑</mo>
+</mrow><mrow><mi>i</mi></mrow></munder><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>f</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac> <mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>a</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>ȳ</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>b</mi><mover accent="true"><mrow><mi>f</mi></mrow><mo accent="true">¯</mo></mover><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(2.4)</td></tr></table>
+<!-- l. 111 --><p class="indent">   which cost one pass over the data. The mean squared error after scaling is
+<!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">Var</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msubsup><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">fy</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, where
+<!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ρ</mi></mrow><mrow><mi mathvariant="italic">fy</mi></mrow></msub></math> is the
+correlation of <!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+and <!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>y</mi></mstyle></math>: the
+search then rewards shapes, not constants, and the offset and scale of the target no
+longer matter. Linear scaling is on by default in <span class="ec-lmtt-10x-x-109">eqdisco</span>; the printed equations
+show <!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>
+and <!-- l. 111 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+as the outer constants.
+</p><!-- l. 113 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">2.2.9   </span> <a id="x4-260002.2.9"></a>Parameter estimation</h4>
+<!-- l. 115 --><p class="noindent">Constants inside nonlinear functions, such as
+<!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>E</mi></math> in (<a href="#x4-16001r1">2.1<!-- tex4ht:ref: eq:expr:arrhenius  --></a>),
+are not reached by linear scaling. With the analytic Jacobian of section <a href="#x4-200002.2.3">2.2.3</a>,
+the parameters of a structure are estimated by nonlinear least squares,
+<!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><munder class="msub"><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo> </mrow><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></mrow></munder><msub><mrow><mtext class="qopname"> ∑</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo>
+<!-- nolimits --></mrow><mrow><mi>i</mi></mrow></msub><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>a</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mstyle mathvariant="bold"><mi>x</mi></mstyle></mrow><mrow><mi>i</mi></mrow></msub><mo class="MathClass-punc" stretchy="false">;</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle><mo class="MathClass-close" stretchy="false">)</mo><msup><mrow><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>,
+with the Levenberg–Marquardt method [<a id="x4-26001"></a><a href="bibliography.html#cite.0@levenberg:1944">40</a>, <a id="x4-26002"></a><a href="bibliography.html#cite.0@marquardt:1963">41</a>]: each step solves
+                                                                     
+
+                                                                     
+<!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold"><mi>J</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>J</mi></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>λ</mi><mspace class="thinspace" width="0.17em"></mspace><mstyle mathvariant="normal"><mi>diag</mi></mstyle><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mstyle mathvariant="bold"><mi>J</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>J</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">)</mo><mspace class="thinspace" width="0.17em"></mspace><mi>δ</mi> <mo class="MathClass-rel" stretchy="false">=</mo><msup><mrow> <mstyle mathvariant="bold"><mi>J</mi></mstyle></mrow><mrow><mstyle mathvariant="sans-serif"><mi>T</mi></mstyle></mrow></msup><mstyle mathvariant="bold"><mi>e</mi></mstyle></mrow></math> for the residual
+vector <!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>e</mi></mstyle></math> and adapts
+the damping <!-- l. 115 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math>.
+<span class="ec-lmtt-10x-x-109">eqdisco </span>calls the implementation of SciPy with the analytic Jacobian, starts
+from the current values (and optionally from random restarts), and keeps the
+result only if it improves the fit. Kommenda et al. [<a id="x4-26003"></a><a href="bibliography.html#cite.0@kommenda:2020:nls">24</a>] showed that such
+local optimization inside the search improves the accuracy of genetic
+programming substantially; section <a href="03-genetic-programming.html#x5-400003.2.5">3.2.5</a> applies it to the offspring of every
+generation.
+</p><!-- l. 117 --><p class="indent">   Not every parameter of an evolved expression can be estimated: in
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>𝜃</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>𝜃</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>x</mi></mrow></math> only the product is
+identifiable, and in <!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>e</mi></mrow><mrow><msub><mrow><mi>𝜃</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">+</mo><mi>x</mi></mrow></msup><msub><mrow><mi>𝜃</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>
+the same holds after rewriting. The rank of the Jacobian at
+the estimate counts the identifiable directions; a rank below
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math>
+reveals redundant parameters that the simplifier of chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a> can merge
+[<a id="x4-26004"></a><a href="bibliography.html#cite.0@defranca:2023:eqsat">42</a>].
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web2x.svg"/><a id="x4-26005r1"></a><a id="x4-26006r1"></a><a id="x4-26007r2"></a><a id="x4-26008r3"></a><a id="x4-26009r4"></a>
+</p><div class="box summarybox">
+<!-- l. 129 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Expressions and parameters</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">An expression is a prefix sequence of functions, variables and constants;
+     subtrees are contiguous slices, constants form the parameter vector
+     <!-- l. 131 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math>.
+                                                                     
+
+                                                                     
+     </li>
+<li class="itemize">Protected primitives make every candidate finite; exported code uses
+     the same definitions.
+     </li>
+<li class="itemize">One  backward  pass  gives  the  values  and  the  exact  Jacobian  with
+     respect to <!-- l. 133 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle></math>
+     (algorithm <a href="#x4-26005r1">2.1</a>); another gives interval bounds over a box, exact for
+     single-occurrence monotone expressions.
+     </li>
+<li class="itemize">The  space  of  canonical  expressions  grows  exponentially  with  size;
+     complexity is measured by size, weighted size or the recursive measure.
+     </li>
+<li class="itemize">Linear scaling (<a href="#x4-25003r4">2.4<!-- tex4ht:ref: eq:expr:scaling  --></a>) removes offset and scale from the search, and the
+     Levenberg–Marquardt method estimates the inner constants; the rank
+     of the Jacobian reveals redundant parameters.</li></ul>
+</div>
+<!-- l. 139 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">2.3   </span> <a id="x4-270002.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 141 --><p class="noindent"><span class="ec-lmtk-10x-x-109">Expression</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Construction</span> </dt><dd class="description">
+<!-- l. 143 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">Expression.from_string(text, pset) </span>parses a formula (the text
+     is        checked        against        a        whitelist        of        names
+     before SymPy sees it); <span class="ec-lmtt-10x-x-109">Expression.var(j)</span>, <span class="ec-lmtt-10x-x-109">Expression.const(v)</span>,
+     <span class="ec-lmtt-10x-x-109">Expression.apply(name, *args)   </span>build     trees;     <span class="ec-lmtt-10x-x-109">from_sympy</span>,
+     <span class="ec-lmtt-10x-x-109">from_list </span>convert.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Structure</span> </dt><dd class="description">
+<!-- l. 144 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">nodes</span>,  <span class="ec-lmtt-10x-x-109">size</span>,  <span class="ec-lmtt-10x-x-109">depth</span>,  <span class="ec-lmtt-10x-x-109">subtree(i)</span>,  <span class="ec-lmtt-10x-x-109">replace(i, other)</span>,  <span class="ec-lmtt-10x-x-109">theta</span>,
+     <span class="ec-lmtt-10x-x-109">with_theta(theta)</span>, <span class="ec-lmtt-10x-x-109">variables</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Computation</span> </dt><dd class="description">
+<!-- l. 145 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">evaluate(X)</span>, <span class="ec-lmtt-10x-x-109">jacobian(X) </span>returns <span class="ec-lmtt-10x-x-109">(value, J)</span>, <span class="ec-lmtt-10x-x-109">interval(lower,
+     upper) </span>returns the bounds over one box or a batch of boxes.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Forms</span> </dt><dd class="description">
+<!-- l. 146 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">to_string(digits)</span>, <span class="ec-lmtt-10x-x-109">to_sympy()</span>, <span class="ec-lmtt-10x-x-109">latex()</span>, <span class="ec-lmtt-10x-x-109">to_list()</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 147 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">PrimitiveSet(n_features, functions, feature_names)</span>,
+     <span class="ec-lmtt-10x-x-109">register_primitive</span>,
+     <span class="ec-lmtt-10x-x-109">Equation(expr) </span>with <span class="ec-lmtt-10x-x-109">predict</span>, <span class="ec-lmtt-10x-x-109">score</span>, <span class="ec-lmtt-10x-x-109">metrics</span>, <span class="ec-lmtt-10x-x-109">sympy()</span>, <span class="ec-lmtt-10x-x-109">latex()</span>,
+     <span class="ec-lmtt-10x-x-109">to_json()</span>; <span class="ec-lmtt-10x-x-109">optimize.linear_scaling</span>, <span class="ec-lmtt-10x-x-109">optimize.fit_parameters</span>,
+     <span class="ec-lmtt-10x-x-109">optimize.jacobian_rank</span>; <span class="ec-lmtt-10x-x-109">fitness.complexity(expr, kind)</span>.</p></dd></dl>
+</div>
+<!-- l. 151 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">2.4   </span> <a id="x4-280002.4"></a>Examples</h3>
+<!-- l. 153 --><p class="noindent"><span class="paragraphHead"><a id="x4-29000"></a><span class="ec-lmbx-10x-x-109">One expression, many views.</span></span>
+   The rate (<a href="#x4-16001r1">2.1<!-- tex4ht:ref: eq:expr:arrhenius  --></a>) with <!-- l. 153 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>k</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2000</mn></mrow></math>
+and <!-- l. 153 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1500</mn></mrow></math>
+is parsed from text:
+</p>
+<!-- l. 155 --><pre class="lstinputlisting" id="listing-2"><span class="label"><a id="x4-29002r24"></a></span><span style="color:#000000"><span class="ec-lmtt-9">pset</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.PrimitiveSet(n_features=2, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">T</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span> 
+<span class="label"><a id="x4-29003r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">rate</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.Expression.from_string(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">2.0</span></span><span style="color:#008662"><span class="ec-lmtt-9">e3</span></span><span style="color:#008662"> <span class="ec-lmtt-9">* c * exp(-1500 / T)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">pset)</span> 
+</span><span class="label"><a id="x4-29004r26"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">rate</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">size"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rate.size,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">depth"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rate.depth,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">parameters"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rate.theta)</span> 
+</span><span class="label"><a id="x4-29005r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">rate</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">nodes</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:4])</span></span><span style="color:#000000">  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">prefix order: mul, mul, constant, variable ...</span></span>
+   </pre>
+<!-- l. 157 --><p class="indent">   It has eight nodes, depth 4 and the parameter vector
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>𝜃</mi></mstyle></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">(</mo><mn>2000</mn><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>1500</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+                                                                     
+
+                                                                     
+The same object is evaluated on 200 temperatures, differentiated
+with respect to its two parameters (the Jacobian has shape
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>200</mn> <mo class="MathClass-bin" stretchy="false">×</mo><mn>2</mn></mrow></math>), and bounded
+over the box <!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>,
+<!-- l. 157 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>300</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>T</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>450</mn></mrow></math> K:
+</p>
+<!-- l. 159 --><pre class="lstinputlisting" id="listing-3"><span class="label"><a id="x4-29009r38"></a></span><span style="color:#000000"><span class="ec-lmtt-9">T</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.linspace(300, 450, 200)</span> 
+</span><span class="label"><a id="x4-29010r39"></a></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.column_stack([np.full_like(T, 2.0), T])</span> 
+</span><span class="label"><a id="x4-29011r40"></a></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= rate.evaluate(X)</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">vectorized over the rows of X</span> 
+</span><span class="label"><a id="x4-29012r41"></a></span><span style="color:#000000"><span class="ec-lmtt-9">value</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">J = rate.jacobian(X)</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">d r / d theta, forward mode</span> 
+</span><span class="label"><a id="x4-29013r42"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lo</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">hi = rate.interval([2.0, 300.0], [2.0, 450.0])</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">guaranteed bounds on the box</span> 
+</span><span class="label"><a id="x4-29014r43"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">Jacobian</span></span><span style="color:#008662"> <span class="ec-lmtt-9">shape"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">J.shape,</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">bounds on the box:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lo[0], hi[0])</span></span>
+   </pre>
+<!-- l. 161 --><p class="indent">   The interval bound <!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>26</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>95</mn><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="thinspace" width="0.17em"></mspace><mn>142</mn><mo class="MathClass-punc" stretchy="false">.</mo><mn>70</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+coincides with the range of the curve, because
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> and
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> occur
+once and the expression is monotone in both. The net rate of a reversible reaction,
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2000</mn><mspace class="thinspace" width="0.17em"></mspace><mi>c</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1500</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>T</mi> </mrow></msup> <mo class="MathClass-bin" stretchy="false">−</mo><mn>40</mn><msup><mrow><mi>c</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>, contains
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> twice. On
+the box <!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>c</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>3</mn></mrow></math>,
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>300</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>T</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>450</mn></mrow></math> its true
+range, computed on a grid, has width 350.9; the interval bound on the whole box
+has width 520.6, and splitting each variable into 2, 4, 8, 16 and 32 parts narrows
+it to 435.7, 393.3, 372.1, 361.5 and 356.2 (fig. <a href="#x4-29017r2">2.2</a>). The symbolic forms come
+from the same object: SymPy prints <span class="ec-lmtt-10x-x-109">2000*c*exp(-1500/T)</span>, the LaTeX form is
+<!-- l. 161 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2000</mn><mspace class="thinspace" width="0.17em"></mspace><mi>c</mi><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>1500</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mi>T</mi> </mrow></msup></mrow></math>, and
+the code generator writes a three-line Python function.
+</p>
+<figure class="figure">
+<!-- l. 163 --><p class="noindent"><img alt="Figure 2.2" class="exfig" src="figures/01_basics/plot_01_expressions_1.png"/> <a id="x4-29017r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 2.2.   </span></span><span class="content"><span class="ec-lmr-10">Tree   of   the   Arrhenius-type   rate   (left)   and   its   values   over</span>
+<!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>300</mn> <mo class="MathClass-rel" stretchy="false">≤</mo><mi>T</mi> <mo class="MathClass-rel" stretchy="false">≤</mo><mn>450</mn></mrow></math><span class="ec-lmr-10"> K
+at </span><!-- l. 163 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>
+<span class="ec-lmr-10">with the interval bound over the same box (right). Because every variable occurs
+once and the expression is monotone, the bound is exactly the range of the curve.</span></span></figcaption><!-- tex4ht:label?: x4-29017r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/01_basics/plot_01_expressions.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/01_basics/plot_01_expressions.html" target="_blank" rel="noopener">Example <code>plot_01_expressions.py</code> in the gallery</a></p></figure>
+<!-- l. 165 --><p class="noindent"><span class="paragraphHead"><a id="x4-30000"></a><span class="ec-lmbx-10x-x-109">The size of the space.</span></span>
+   The enumerator counts the canonical expressions of two variables with at
+most three parameters:
+</p>
+<!-- l. 167 --><pre class="lstinputlisting" id="listing-4"><span class="label"><a id="x4-30002r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sets</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">+</span></span><span style="color:#008662"> <span class="ec-lmtt-9">x"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">+</span></span><span style="color:#008662"> <span class="ec-lmtt-9">x -"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">+</span></span><span style="color:#008662"> <span class="ec-lmtt-9">x - / exp log"</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x4-30003r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">counts</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x4-30004r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">label, funcs</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sets.items():</span> 
+</span><span class="label"><a id="x4-30005r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">pset = eq.PrimitiveSet(2, funcs)</span> 
+</span><span class="label"><a id="x4-30006r30"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">sizes = [e.size</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">enumerate_expressions(pset, max_size=7, max_params=3)]</span> 
+</span><span class="label"><a id="x4-30007r31"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">counts[label] = np.bincount(sizes)[1:]</span> 
+</span><span class="label"><a id="x4-30008r32"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">label</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">counts[label])</span></span>
+   </pre>
+<!-- l. 169 --><p class="indent">   With addition and multiplication there are 3, 10, 60 and 470 canonical
+expressions of one, three, five and seven nodes (even sizes cannot occur with
+binary functions only). Adding subtraction and division raises the number of
+seven-node expressions to 8 558; adding the exponential and the logarithm, which
+allow even sizes, raises it to 19 958 (fig. <a href="#x4-30017r3">2.3</a>). Limiting the number of parameters
+prunes the space strongly: with the four arithmetic operations there are 1 862
+expressions of at most seven nodes without any parameter, 5 967 with at most
+one, 8 547 with at most two and 8 979 with at most three. The right panel of the
+figure compares the three complexity measures on seven textbook formulas. Size
+ranks <!-- l. 169 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mrow><msubsup><mrow><mi>x</mi></mrow><mrow><mn>0</mn> </mrow> <mrow> <mn>2</mn> </mrow> </msubsup> <mo class="MathClass-bin" stretchy="false">+</mo> <msubsup><mrow><mi>x</mi></mrow><mrow><mn>1</mn> </mrow> <mrow> <mn>2</mn></mrow></msubsup></mrow></msqrt></math>
+and <!-- l. 169 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>e</mi></mrow><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></msup></math>
+close to each other; the recursive measure charges the nested exponential of a
+sine far more than the Euclidean norm, which is what an analyst would
+expect.
+</p>
+<!-- l. 171 --><pre class="lstinputlisting" id="listing-5"><span class="label"><a id="x4-30012r46"></a></span><span style="color:#000000"><span class="ec-lmtt-9">formulas</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x1"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x1</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">^2</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x1^2"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">^2</span></span><span style="color:#008662"> <span class="ec-lmtt-9">+ x1^2)"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">(-</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x1</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x1</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">exp</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">x0</span></span><span style="color:#008662"><span class="ec-lmtt-9">*</span></span><span style="color:#008662"><span class="ec-lmtt-9">x1</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">)</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x4-30013r47"></a></span><span style="color:#000000"><span class="ec-lmtt-9">kinds</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= [</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">size</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">weighted</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">recursive</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x4-30014r48"></a></span><span style="color:#000000"><span class="ec-lmtt-9">table</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= np.array([[complexity(eq.Expression.from_string(f), k)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">kinds]</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">f</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">formulas])</span></span>
+   </pre>
+<figure class="figure">
+<!-- l. 173 --><p class="noindent"><img alt="Figure 2.3" class="exfig" src="figures/01_basics/plot_03_search_space_1.png"/> <a id="x4-30017r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 2.3. </span></span><span class="content"><span class="ec-lmr-10">Left: number of canonical expressions of two variables by size for
+three function sets (logarithmic scale). Right: size, weighted size and the recursive
+complexity of Kommenda et al. for seven formulas, each scaled to its maximum.</span> </span></figcaption><!-- tex4ht:label?: x4-30017r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/01_basics/plot_03_search_space.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/01_basics/plot_03_search_space.html" target="_blank" rel="noopener">Example <code>plot_03_search_space.py</code> in the gallery</a></p></figure>
+<!-- l. 175 --><p class="noindent"><span class="paragraphHead"><a id="x4-31000"></a><span class="ec-lmbx-10x-x-109">Linear scaling.</span></span>
+   The target <!-- l. 175 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>120</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>35</mn><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>3</mn><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mn>3</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+is searched ten times with and ten times without linear scaling, with a population
+of 200 and 20 generations:
+</p>
+<!-- l. 177 --><pre class="lstinputlisting" id="listing-6"><span class="label"><a id="x4-31002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">hist</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[],</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[]}</span> 
+</span><span class="label"><a id="x4-31003r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">scaling</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x4-31004r29"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">seed</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(10)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x4-31005r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">sr = eq.SymbolicRegressor(population_size=200, generations=20, linear_scaling=scaling, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=seed)</span> 
+</span><span class="label"><a id="x4-31006r31"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">sr.fit(X, y)</span> 
+</span><span class="label"><a id="x4-31007r32"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">hist[scaling].append(sr.history_[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">best_loss</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">].</span></span><span style="color:#000000"><span class="ec-lmtt-9">to_numpy</span></span><span style="color:#000000"><span class="ec-lmtt-9">()</span></span><span style="color:#000000"> <span class="ec-lmtt-9">/ np.var(y))</span></span>
+   </pre>
+<!-- l. 179 --><p class="indent">   With scaling, the median normalized error of the best equation after 20 generations
+is <!-- l. 179 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.4</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>;
+without scaling it is 0.26, forty times higher (fig. <a href="#x4-31010r4">2.4</a>). The parameter
+study changes only the offset of the target. With scaling, the median
+<!-- l. 179 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> stays
+between 0.991 and 0.996 for offsets 0, 10, 100 and 1000; without scaling it falls
+from 0.991 at offset 0 to 0.497 at offset 100 and 0.354 at offset 1000, because the
+search spends its effort on building the constant.
+</p>
+<figure class="figure">
+<!-- l. 181 --><p class="noindent"><img alt="Figure 2.4" class="exfig" src="figures/01_basics/plot_04_linear_scaling_1.png"/> <a id="x4-31010r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 2.4.   </span></span><span class="content"><span class="ec-lmr-10">Normalized   mean   squared   error   of   the   best   equation   in
+ten   runs   with   linear   scaling   (blue)   and   ten   runs   without   (vermilion);
+thick  lines  are  the  medians.  With  scaling,  the  search  rewards  the  shape</span>
+<!-- l. 181 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>
+<span class="ec-lmr-10">from the first generation.</span> </span></figcaption><!-- tex4ht:label?: x4-31010r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/01_basics/plot_04_linear_scaling.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/01_basics/plot_04_linear_scaling.html" target="_blank" rel="noopener">Example <code>plot_04_linear_scaling.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">2.5   </span> <a id="x4-320002.5"></a>Further reading</h3>
+<!-- l. 185 --><p class="noindent">The prefix representation and protected operators go back to Koza [<a id="x4-32001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>]; the field
+guide of Poli, Langdon and McPhee [<a id="x4-32002"></a><a href="bibliography.html#cite.0@poli:2008:fieldguide">28</a>] discusses alternative representations
+(linear, graph-based, grammar-based). Keijzer [<a id="x4-32003"></a><a href="bibliography.html#cite.0@keijzer:2003:scaling">32</a>, <a id="x4-32004"></a><a href="bibliography.html#cite.0@keijzer:2004:scaled">39</a>] introduced linear
+scaling and interval-arithmetic checks, Ni, Drieberg and Rockett [<a id="x4-32005"></a><a href="bibliography.html#cite.0@ni:2013:aq">31</a>]
+the analytic quotient. Moore, Kearfott and Cloud [<a id="x4-32006"></a><a href="bibliography.html#cite.0@moore:2009:interval">33</a>] is a textbook of
+interval analysis. Kommenda et al. compared complexity measures [<a id="x4-32007"></a><a href="bibliography.html#cite.0@kommenda:2015:complexity">34</a>]
+and nonlinear least-squares tuning of constants [<a id="x4-32008"></a><a href="bibliography.html#cite.0@kommenda:2020:nls">24</a>]; de França and
+Kronberger [<a id="x4-32009"></a><a href="bibliography.html#cite.0@defranca:2023:eqsat">42</a>] show how often evolved models are overparameterized and how
+equality saturation removes redundant parameters. Bates and Watts
+[<a id="x4-32010"></a><a href="bibliography.html#cite.0@bates:1988">43</a>] is the standard reference for nonlinear least squares and parameter
+identifiability.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch2.html"></a> </p>
+<nav class='pager'><a class='prev' href='01-introduction.html'><small>Previous</small>Introduction</a><a class='next' href='03-genetic-programming.html'><small>Next</small>Genetic programming</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x4-160002.1'>2.1 Problem and idea</a></li><li><a href='#x4-170002.2'>2.2 Theory</a></li><li><a href='#x4-270002.3'>2.3 Using it in eqdisco</a></li><li><a href='#x4-280002.4'>2.4 Examples</a></li><li><a href='#x4-320002.5'>2.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

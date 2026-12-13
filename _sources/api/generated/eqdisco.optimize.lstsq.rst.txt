@@ -1,0 +1,12 @@
+﻿eqdisco.optimize.lstsq
+======================
+
+.. currentmodule:: eqdisco.optimize
+
+.. autofunction:: lstsq
+
+.. include:: eqdisco.optimize.lstsq.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

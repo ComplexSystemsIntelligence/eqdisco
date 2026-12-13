@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_equation
+==========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_equation
+
+.. include:: eqdisco.viz.plot_equation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,27 @@
+Export
+======
+
+.. currentmodule:: eqdisco.export
+
+.. automodule:: eqdisco.export
+   :no-members:
+
+Code generation (Python, NumPy, C, MATLAB, Julia, Excel, LaTeX) and PMML.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   sanitize_names
+   to_python
+   to_numpy_function
+   to_c
+   to_matlab
+   to_julia
+   to_excel
+   to_latex
+   to_pmml
+   to_code

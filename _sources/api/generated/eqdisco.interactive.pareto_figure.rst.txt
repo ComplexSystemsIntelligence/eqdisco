@@ -1,0 +1,12 @@
+﻿eqdisco.interactive.pareto\_figure
+==================================
+
+.. currentmodule:: eqdisco.interactive
+
+.. autofunction:: pareto_figure
+
+.. include:: eqdisco.interactive.pareto_figure.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

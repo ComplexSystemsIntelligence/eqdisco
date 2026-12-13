@@ -1,0 +1,6 @@
+﻿eqdisco.expr.FUNC
+=================
+
+.. currentmodule:: eqdisco.expr
+
+.. autodata:: FUNC

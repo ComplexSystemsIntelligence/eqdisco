@@ -1,0 +1,44 @@
+Expressions
+===========
+
+.. currentmodule:: eqdisco.expr
+
+.. automodule:: eqdisco.expr
+   :no-members:
+
+Prefix-tree expressions, primitives and primitive sets, evaluation, Jacobians, intervals, SymPy.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Primitive
+   Node
+   PrimitiveSet
+   Expression
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   register_primitive
+   subtree_end
+   check_safe_text
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   FUNC
+   VAR
+   CONST
+   PRIMITIVES
+   DEFAULT_FUNCTIONS

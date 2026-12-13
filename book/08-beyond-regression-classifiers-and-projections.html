@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>8 Beyond regression: classifiers and projections · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/08-beyond-regression-classifiers-and-projections.html" />
+<meta property="og:title" content="8 Beyond regression: classifiers and projections · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/08-beyond-regression-classifiers-and-projections.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li class='current'><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 8</span><br/><a id="x10-1130008"></a>Beyond regression: classifiers and projections</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   An equation can do more than predict a number. This chapter uses the search
+methods of the previous chapters for two other tasks that matter in process
+engineering. A symbolic classifier separates two operating regimes by an explicit
+decision boundary; with a sign decision it reproduces the critical equations of
+process safety, with a logistic link it gives calibrated probabilities. A goal-oriented
+projection maps high-dimensional data to two explicit features chosen so that a
+map of the data shows what the analyst needs to see: classes that separate, a
+structure that is preserved, or a quality that becomes predictable by a linear soft
+sensor.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">8.1   </span> <a id="x10-1140008.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Process safety has a long tradition of <span class="ec-lmri-10x-x-109">critical equations</span>: explicit inequalities in
+the operating variables that separate safe operation from a dangerous regime.
+The Semenov criterion of thermal explosion compares the heat generated by an
+exothermic reaction with the heat removed by cooling and predicts runaway
+when their ratio exceeds a threshold. Such criteria are valued because they can
+be read, checked against physics, and evaluated by an operator. Kummer,
+Varga and Abonyi [<a id="x10-114001"></a><a href="bibliography.html#cite.0@kummer:2019:runaway">2</a>] turned the derivation of runaway criteria into a
+classification problem: simulated or measured operating points are labeled as
+runaway or not, and genetic programming searches for an expression
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>
+whose sign separates the two classes (fig. <a href="#x10-114002r1">8.1</a>, left). The boundary
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math> is the
+critical equation.
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 8.1" src="main_web15x.svg"/>
+<a id="x10-114002r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.1. </span></span><span class="content"><span class="ec-lmr-10">Left: a critical equation is the zero set of an evolved decision function
+that separates two operating regimes. Right: a goal-oriented projection evolves two
+explicit features of the inputs that optimize the goal of the analysis instead of a
+generic criterion such as explained variance.</span>
+</span></figcaption><!-- tex4ht:label?: x10-114002r1  -->
+</figure>
+<!-- l. 37 --><p class="indent">   The second task is visualization. Principal component analysis projects
+high-dimensional data on the directions of largest variance, which need not be
+the directions that matter for the question at hand. Kulcsár et al. [<a id="x10-114003"></a><a href="bibliography.html#cite.0@kulcsar:2014:visualization">4</a>]
+used genetic programming to construct nonlinear mappings of infrared
+spectra for process monitoring, and Dörgő, Kulcsár and Abonyi [<a id="x10-114004"></a><a href="bibliography.html#cite.0@dorgo:2021:goal">3</a>]
+formulated <span class="ec-lmri-10x-x-109">goal-oriented </span>projections: the mapping is a pair of explicit
+equations, and its cost function encodes the goal of the analysis, such
+as the separation of classes or the predictability of a quality variable
+(fig. <a href="#x10-114002r1">8.1</a>, right). The equations show which variables a map uses and
+how.
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.2   </span> <a id="x10-1150008.2"></a>Theory</h3>
+<!-- l. 41 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.1   </span> <a id="x10-1160008.2.1"></a>Symbolic classification</h4>
+<!-- l. 43 --><p class="noindent">For two classes <!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>y</mi></mrow><mrow><mi>i</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">∈</mo><mo class="MathClass-open" stretchy="false">{</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">}</mo></mrow></math>,
+the symbolic classifier evolves a single expression
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>.
+With the <span class="ec-lmri-10x-x-109">sign decision </span>the classifier predicts the positive class where
+<!-- l. 43 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math> and
+is evaluated by the balanced error, the mean of the error rates of the two classes,
+which is insensitive to class imbalance; this is the formulation of Kummer et
+al. [<a id="x10-116001"></a><a href="bibliography.html#cite.0@kummer:2019:runaway">2</a>]. With the <span class="ec-lmri-10x-x-109">logistic decision </span>the probability of the positive class is
+</p><table class="equation"><tr><td>
+<!-- l. 44 --><p class="indent">
+</p><!-- l. 44 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mstyle class="label" id="x10-116002r1"></mstyle><!-- endlabel --><mi>P</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-rel" stretchy="false">∣</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mi>σ</mi><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>b</mi><mspace class="thinspace" width="0.17em"></mspace><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mspace class="qquad" width="2em"></mspace><mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>s</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mfrac><mrow><mn>1</mn></mrow>
+<mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mi>s</mi></mrow></msup></mrow></mfrac><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td><td class="eq-no">(8.1)</td></tr></table>
+<!-- l. 48 --><p class="indent">   where <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>
+and <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+are fitted by logistic regression for every candidate, the analogue of linear scaling
+for classification, and the loss is the cross-entropy. The parameters inside
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> can be tuned
+together with <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>
+and <!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>b</mi></math>
+by L-BFGS on the cross-entropy, applied to the best offspring as
+in section <a href="03-genetic-programming.html#x5-400003.2.5">3.2.5</a>. Problems with more classes are solved one class
+against the rest. The decision boundary is in both cases an equation,
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math> or
+<!-- l. 48 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">bf</mi><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0</mn></mrow></math>.
+</p><!-- l. 50 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">8.2.2   </span> <a id="x10-1170008.2.2"></a>Goal-oriented projections</h4>
+<!-- l. 52 --><p class="noindent">A projection maps every sample to <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+features <!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>z</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>F</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>x</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><mi>k</mi></mrow></math>, usually
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2</mn></mrow></math>
+for a map. <span class="ec-lmtt-10x-x-109">SymbolicTransformer </span>represents the
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+features as the genes of a multi-gene individual (section <a href="04-linear-in-parameters-models-ols.html#x6-570004.2.2">4.2.2</a>)
+and evaluates the individual by a cost of the feature matrix
+<!-- l. 52 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold"><mi>Z</mi></mstyle></math>:
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Sammon</span> </dt><dd class="description">
+<!-- l. 55 --><p class="noindent"> the Sammon stress [<a id="x10-117001"></a><a href="bibliography.html#cite.0@sammon:1969">86</a>] between the distances of the standardized
+     inputs and the distances of the features, after a common scaling of the
+     features; the map preserves the structure of the data;
+                                                                     
+
+                                                                     
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Fisher</span> </dt><dd class="description">
+<!-- l. 56 --><p class="noindent"> the inverse of Fisher’s criterion [<a id="x10-117002"></a><a href="bibliography.html#cite.0@fisher:1936">87</a>], the ratio of the within-class to the
+     between-class scatter of the features; the map separates the classes;
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">kNN</span> </dt><dd class="description">
+<!-- l. 57 --><p class="noindent"> the  leave-one-out  error  of  a  five-nearest-neighbor  classifier  in  the
+     feature space; the map separates the classes locally;
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">target</span> </dt><dd class="description">
+<!-- l. 58 --><p class="noindent"> one minus the <!-- l. 58 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+     of a linear regression of a target variable on the features; the features
+     make a quality predictable by a linear soft sensor;</p></dd></dl>
+<!-- l. 61 --><p class="indent">   or any user-defined function of <!-- l. 61 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>Z</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-punc" stretchy="false">,</mo><mstyle mathvariant="bold"><mi>y</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>.
+A cost per distinct input variable (<span class="ec-lmtt-10x-x-109">variable_penalty</span>) adds pressure toward
+maps that use few variables, so the projection selects variables while it constructs
+features.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web16x.svg"/><a id="x10-117003r1"></a><a id="x10-117004r1"></a><a id="x10-117005r2"></a><a id="x10-117006r3"></a><a id="x10-117007r4"></a>
+</p><div class="box summarybox">
+<!-- l. 73 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Classifiers and projections</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A symbolic classifier evolves a decision function; the sign decision with
+                                                                     
+
+                                                                     
+     balanced error gives critical equations, the logistic decision (<a href="#x10-116002r1">8.1<!-- tex4ht:ref: eq:beyond:logistic  --></a>) with
+     cross-entropy gives probabilities.
+     </li>
+<li class="itemize">A goal-oriented projection (algorithm <a href="#x10-117003r1">8.1</a>) evolves <!-- l. 76 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>
+     explicit  features  that  minimize  a  cost  encoding  the  goal:  Sammon
+     stress, Fisher criterion, kNN error, or the error of a linear soft sensor.
+     </li>
+<li class="itemize">A variable penalty makes the projection select variables.
+     </li>
+<li class="itemize">Both return equations that can be read, checked and evaluated without
+     the software that found them.</li></ul>
+</div>
+<!-- l. 82 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.3   </span> <a id="x10-1180008.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 84 --><p class="noindent"><span class="ec-lmtk-10x-x-109">SymbolicClassifier(decision="logistic", class_weight=None,
+optimize="none", ...)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">decision</span> </dt><dd class="description">
+<!-- l. 86 --><p class="noindent"><span class="ec-lmtt-10x-x-109">"logistic" </span>(probability <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><mo class="MathClass-open" stretchy="false">(</mo><mi>a</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi mathvariant="italic">bf</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+     cross-entropy) or <span class="ec-lmtt-10x-x-109">"sign" </span>(critical equation <!-- l. 86 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi> <mo class="MathClass-rel" stretchy="false">&gt;</mo> <mn>0</mn></mrow></math>,
+     balanced error).
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">class_weight</span> </dt><dd class="description">
+<!-- l. 87 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">"balanced" </span>reweights  the  classes;  <span class="ec-lmtt-10x-x-109">optimize="lbfgs" </span>tunes  the
+     parameters of the best offspring on the cross-entropy.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Results</span> </dt><dd class="description">
+<!-- l. 88 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">equation_ </span>(the  decision  function),  <span class="ec-lmtt-10x-x-109">equations_ </span>(one  per  class
+     for   multi-class   problems),   <span class="ec-lmtt-10x-x-109">classes_</span>,   <span class="ec-lmtt-10x-x-109">predict</span>,   <span class="ec-lmtt-10x-x-109">predict_proba</span>,
+                                                                     
+
+                                                                     
+     <span class="ec-lmtt-10x-x-109">decision_function</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 89 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">SymbolicTransformer(n_components=2, goal="sammon",
+     variable_penalty=0.0, ...) </span>with <span class="ec-lmtt-10x-x-109">equations_</span>, <span class="ec-lmtt-10x-x-109">transform</span>, <span class="ec-lmtt-10x-x-109">cost_</span>;
+     <span class="ec-lmtt-10x-x-109">datasets.make_runaway</span>.</p></dd></dl>
+</div>
+<!-- l. 93 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">8.4   </span> <a id="x10-1190008.4"></a>Examples</h3>
+<!-- l. 95 --><p class="noindent"><span class="paragraphHead"><a id="x10-120000"></a><span class="ec-lmbx-10x-x-109">A runaway criterion.</span></span>
+   800 operating points of a cooled exothermic reactor, with coolant temperature
+<!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>T</mi></mrow><mrow><mn>0</mn></mrow></msub></math>, initial concentration
+<!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>c</mi></mrow><mrow><mn>0</mn></mrow></msub></math> and heat-transfer
+capacity <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="italic">UA</mi></mrow></math>,
+are labeled by the Semenov criterion; as in an Arrhenius plot, the temperature enters
+as <!-- l. 95 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1000</mn><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>T</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></math>. A
+critical equation and a logistic model are evolved on 500 points:
+</p>
+<!-- l. 97 --><pre class="lstinputlisting" id="listing-29"><span class="label"><a id="x10-120002r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">funcs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= (</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x10-120003r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">crit</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicClassifier(population_size=300, generations=30, decision=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sign</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">functions=funcs, selection=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">double_tournament</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=0).fit(Xtr, ytr)</span> 
+</span><span class="label"><a id="x10-120004r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicClassifier(population_size=300, generations=30, decision=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">logistic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">functions=funcs, optimize=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lbfgs</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">parsimony=0.002, random_state=0).fit(Xtr, ytr)</span> 
+</span><span class="label"><a id="x10-120005r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">critical</span></span><span style="color:#008662"> <span class="ec-lmtt-9">equation:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.simplify.simplify(crit.equation_),</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">test accuracy"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">crit.score(Xte, yte))</span> 
+</span><span class="label"><a id="x10-120006r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">logistic</span></span><span style="color:#008662"> <span class="ec-lmtt-9">model:   "</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">eq.simplify.simplify(prob.equation_),</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">|</span></span><span style="color:#008662"> <span class="ec-lmtt-9">test accuracy"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.score(Xte, yte))</span></span>
+   </pre>
+<!-- l. 99 --><p class="indent">   The critical equation classifies 94.0% of the 300 test points correctly,
+the logistic model 98.3%. Figure <a href="#x10-120009r2">8.2</a> shows the two boundaries in
+the plane of coolant temperature and heat-transfer capacity at
+<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>c</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1750</mn></mrow></math> mol/m<!-- l. 99 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mn>3</mn></mrow></msup></math>:
+both bend in the direction of the Semenov criterion: a higher coolant
+temperature requires a larger cooling capacity. The evolved expressions are
+accurate but not the Semenov formula itself, because the function set lacks the
+exponential and many expressions describe the same boundary within the range
+                                                                     
+
+                                                                     
+of the data; constraining the search by the known dimensionless groups
+(chapter <a href="09-domain-knowledge.html#x11-1240009">9</a>) is the remedy when the physical form is wanted. The parameter
+study flips a share of the training labels: with 0, 5, 10 and 20% label noise,
+the logistic model reaches 97.9%, 98.5%, 96.6% and 94.6% accuracy
+on the clean labels, so moderate noise is absorbed by the probabilistic
+loss.
+</p>
+<figure class="figure">
+<!-- l. 101 --><p class="noindent"><img alt="Figure 8.2" class="exfig" src="figures/07_beyond/plot_26_runaway_classifier_1.png"/> <a id="x10-120009r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.2.   </span></span><span class="content"><span class="ec-lmr-10">A   critical   equation   (left)   and   the   boundary   of   a   logistic
+symbolic  classifier  (right)  for  reactor  runaway  at  an  initial  concentration  of
+1750 mol/m</span><!-- l. 101 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow></mrow><mrow><mn>3</mn></mrow></msup></math><span class="ec-lmr-10">.
+Blue points are safe, vermilion points run away; shaded regions are the predicted
+classes.</span> </span></figcaption><!-- tex4ht:label?: x10-120009r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/07_beyond/plot_26_runaway_classifier.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_beyond/plot_26_runaway_classifier.html" target="_blank" rel="noopener">Example <code>plot_26_runaway_classifier.py</code> in the gallery</a></p></figure>
+<!-- l. 103 --><p class="noindent"><span class="paragraphHead"><a id="x10-121000"></a><span class="ec-lmbx-10x-x-109">A map of the wine data.</span></span>
+   The wine data [<a id="x10-121001"></a><a href="bibliography.html#cite.0@aeberhard:1992:wine">8</a>] contain 13 chemical measurements of 178 wines from three
+cultivars. Two symbolic features are evolved with the Fisher goal and a small
+variable penalty:
+</p>
+<!-- l. 105 --><pre class="lstinputlisting" id="listing-30"><span class="label"><a id="x10-121003r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicTransformer(n_components=2, goal=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">fisher</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">population_size=250, generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">variable_penalty=0.002, feature_names=names, random_state=0)</span> 
+</span><span class="label"><a id="x10-121004r30"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Z</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= st.fit_transform(X, y)</span> 
+</span><span class="label"><a id="x10-121005r31"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">k, e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">enumerate</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equations_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x10-121006r32"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">z</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">k</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">="</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e)</span></span>
+   </pre>
+<!-- l. 107 --><p class="indent">   The features are </p><table class="equation-star"><tr><td>
+<!-- l. 108 --><math class="equation" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<msub><mrow><mi>z</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mfrac><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>flavanoids</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>proline</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow>
+<mrow><mstyle class="text"><mtext>flavanoids</mtext></mstyle></mrow></mfrac> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle class="text"><mtext>color intensity</mtext></mstyle><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle> <mo class="MathClass-bin" stretchy="false">⋅</mo><mstyle class="text"><mtext>ash</mtext></mstyle><mo class="MathClass-punc" stretchy="false">,</mo>
+</mrow></math></td></tr></table>
+<!-- l. 111 --><p class="indent">
+<!-- tex4ht:inline --></p><!-- l. 111 --><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mtable class="multline-star" displaystyle="true">
+<mtr><mtd class="multline-star"><msub><mrow><mi>z</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mn>3.738</mn> <mo class="MathClass-bin" stretchy="false">−</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>flavanoids</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">−</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>proline</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.19em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle>
+</mtd></mtr><mtr><mtd class="multline-star"> <mo class="MathClass-bin" stretchy="false">×</mo><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> (</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mfrac><mrow><mstyle class="text"><mtext>flavanoids</mtext></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle class="text"><mtext>color intensity</mtext></mstyle></mrow>
+<mrow><msup><mrow><mstyle class="text"><mtext>od280</mtext></mstyle></mrow><mrow><mn>2</mn></mrow></msup></mrow></mfrac> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mstyle class="text"><mtext>proline</mtext></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mstyle mathsize="1.61em"><mrow><mo fence="true" form="prefix"> )</mo><mrow></mrow><mo fence="true" form="postfix"></mo></mrow></mstyle><mo class="MathClass-punc" stretchy="false">,</mo> </mtd></mtr></mtable>
+</mrow></math>
+<!-- l. 114 --><p class="nopar">and use five of the 13 variables. The three cultivars form three compact, well
+separated groups in the map, while the first two principal components of all 13
+standardized variables show overlapping groups (fig. <a href="#x10-121009r3">8.3</a>). The features
+name the chemistry that separates the cultivars: flavanoids, proline and
+color intensity. The parameter study compares three goals without the
+variable penalty: the Fisher and the kNN goal give different maps from the
+same eight variables, and the Sammon goal, which ignores the classes,
+gives a map from seven variables in which the classes are visible but less
+separated.
+</p>
+<figure class="figure">
+<!-- l. 117 --><p class="noindent"><img alt="Figure 8.3" class="exfig" src="figures/07_beyond/plot_27_goal_oriented_projection_1.png"/> <a id="x10-121009r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.3. </span></span><span class="content"><span class="ec-lmr-10">The wine data in the plane of the first two principal components of
+all 13 standardized variables (left) and of two symbolic features evolved for class
+separation (right). The features use five variables and separate the three cultivars.</span></span></figcaption><!-- tex4ht:label?: x10-121009r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/07_beyond/plot_27_goal_oriented_projection.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_beyond/plot_27_goal_oriented_projection.html" target="_blank" rel="noopener">Example <code>plot_27_goal_oriented_projection.py</code> in the gallery</a></p></figure>
+<!-- l. 119 --><p class="noindent"><span class="paragraphHead"><a id="x10-122000"></a><span class="ec-lmbx-10x-x-109">Features for a soft sensor.</span></span>
+   Twenty correlated absorbances imitate a spectral analyzer; the quality
+depends nonlinearly on three of them. Two features are evolved with the target
+goal on 300 samples:
+</p>
+<!-- l. 121 --><pre class="lstinputlisting" id="listing-31"><span class="label"><a id="x10-122002r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicTransformer(n_components=2, goal=</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">target</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">population_size=250, generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">variable_penalty=0.002, feature_names=names, random_state=0)</span> 
+</span><span class="label"><a id="x10-122003r32"></a></span><span style="color:#000000"><span class="ec-lmtt-9">Z</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= st.fit_transform(X[:300], quality[:300])</span> 
+</span><span class="label"><a id="x10-122004r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">([</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">str</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">e</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">st.equations_],</span> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">cost</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">round</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">st</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">cost_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">4))</span> 
+</span><span class="label"><a id="x10-122005r34"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">from</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sklearn.linear_model</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">import</span></span><span style="color:#000000"> <span class="ec-lmtt-9">LinearRegression</span>  </span><span style="color:#6B7785"><span class="ec-lmtti-10x-x-90">#</span></span><span style="color:#6B7785"> <span class="ec-lmtti-10x-x-90">noqa: E402</span> 
+</span><span class="label"><a id="x10-122006r35"></a></span> 
+<span class="label"><a id="x10-122007r36"></a></span><span style="color:#000000"><span class="ec-lmtt-9">lin</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= LinearRegression().fit(Z, quality[:300])</span> 
+</span><span class="label"><a id="x10-122008r37"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">test</span></span><span style="color:#008662"> <span class="ec-lmtt-9">R2 of the linear soft sensor on the two features:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lin.score(st.transform(X[300:]), quality[300:]))</span></span>
+   </pre>
+<!-- l. 123 --><p class="indent">   The features <!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>0</mn></mrow></msub><mo class="MathClass-bin" stretchy="false">∕</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mn>15</mn></mrow></msub></mrow></math>
+and <!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>a</mi></mrow><mrow><mn>3</mn></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mn>15</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>a</mi></mrow><mrow><mn>13</mn></mrow></msub><msub><mrow><mi>a</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math> use
+five absorbances, and a linear model of the two features predicts the quality of 100 test
+samples with <!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.957</mn></mrow></math>
+(fig. <a href="#x10-122011r4">8.4</a>). The variable penalty trades accuracy for parsimony: penalties of 0,
+0.002, 0.01 and 0.05 lead to features with 5, 4, 3 and 3 variables and a test
+<!-- l. 123 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of
+0.972, 0.942, 0.929 and 0.928.
+</p>
+<figure class="figure">
+<!-- l. 125 --><p class="noindent"><img alt="Figure 8.4" class="exfig" src="figures/07_beyond/plot_28_soft_sensor_projection_1.png"/> <a id="x10-122011r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 8.4.  </span></span><span class="content"><span class="ec-lmr-10">Two  symbolic  features  for  a  linear  soft  sensor.  Left:  the  training
+samples in the feature plane, colored by the quality. Right: test predictions of the
+linear model of the two features.</span> </span></figcaption><!-- tex4ht:label?: x10-122011r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/07_beyond/plot_28_soft_sensor_projection.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/07_beyond/plot_28_soft_sensor_projection.html" target="_blank" rel="noopener">Example <code>plot_28_soft_sensor_projection.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">8.5   </span> <a id="x10-1230008.5"></a>Further reading</h3>
+<!-- l. 129 --><p class="noindent">Kummer, Varga and Abonyi [<a id="x10-123001"></a><a href="bibliography.html#cite.0@kummer:2019:runaway">2</a>] derive thermal runaway criteria by genetic
+programming and compare them with the classical criteria of process safety.
+Kulcsár et al. [<a id="x10-123002"></a><a href="bibliography.html#cite.0@kulcsar:2014:visualization">4</a>] and Dörgő, Kulcsár and Abonyi [<a id="x10-123003"></a><a href="bibliography.html#cite.0@dorgo:2021:goal">3</a>] develop GP-based
+visualization and goal-oriented dimension reduction for process monitoring
+and soft sensor design. Sammon [<a id="x10-123004"></a><a href="bibliography.html#cite.0@sammon:1969">86</a>] introduced the stress function of
+nonlinear mapping, and Borg and Groenen [<a id="x10-123005"></a><a href="bibliography.html#cite.0@borg:2005:mds">88</a>] treat multidimensional
+scaling in depth. Fisher’s criterion goes back to his analysis of the iris data
+[<a id="x10-123006"></a><a href="bibliography.html#cite.0@fisher:1936">87</a>].
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch8.html"></a> </p>
+<nav class='pager'><a class='prev' href='07-dynamic-systems.html'><small>Previous</small>Dynamic systems</a><a class='next' href='09-domain-knowledge.html'><small>Next</small>Domain knowledge</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x10-1140008.1'>8.1 Problem and idea</a></li><li><a href='#x10-1150008.2'>8.2 Theory</a></li><li><a href='#x10-1180008.3'>8.3 Using it in eqdisco</a></li><li><a href='#x10-1190008.4'>8.4 Examples</a></li><li><a href='#x10-1230008.5'>8.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

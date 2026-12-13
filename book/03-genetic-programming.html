@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3 Genetic programming · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/03-genetic-programming.html" />
+<meta property="og:title" content="3 Genetic programming · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/03-genetic-programming.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li class='current'><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 3</span><br/><a id="x5-330003"></a>Genetic programming</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   Genetic programming is the oldest and most widely used search method of
+symbolic regression. This chapter builds it from its parts: the initial population,
+the variation operators that create new expressions from old ones, the selection
+schemes that decide which expressions reproduce, the control of bloat, the
+tuning of constants inside the search, the island model, and the archive of
+non-dominated equations from which one model is finally selected. It closes
+with library learning, a new mechanism of <span class="ec-lmtt-10x-x-109">eqdisco </span>that reuses building
+blocks found during the run. The examples compare the alternatives on
+benchmark problems and report where they help and where they do
+not.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">3.1   </span> <a id="x5-340003.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">The space of expressions is too large to enumerate beyond a handful of nodes
+(section <a href="02-expressions-search-spaces-and-parameters.html#x4-220002.2.5">2.2.5</a>), but it has structure: an expression that is close to the target
+usually contains parts that are useful in other expressions too. Genetic
+programming [<a id="x5-34001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>, <a id="x5-34002"></a><a href="bibliography.html#cite.0@poli:2008:fieldguide">28</a>] exploits this structure in the way evolution does. It keeps a
+population of candidate expressions, lets the better ones reproduce more often,
+and creates offspring by recombining parts of two parents (crossover) or by
+changing a random part of one parent (mutation). Over the generations good
+parts spread through the population and are combined into better wholes
+(fig. <a href="#x5-34003r1">3.1</a>).
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 3.1" src="main_web3x.svg"/>
+<a id="x5-34003r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.1. </span></span><span class="content"><span class="ec-lmr-10">The loop of genetic programming in </span><span class="ec-lmtt-10">eqdisco</span><span class="ec-lmr-10">. Every box is a separate,
+exchangeable  component;  the  non-dominated  equations  of  every  generation  are
+collected in an archive, from which one model is selected at the end of the run.</span>
+</span></figcaption><!-- tex4ht:label?: x5-34003r1  -->
+</figure>
+<!-- l. 33 --><p class="indent">   The difficulty of GP is not to make it work but to make it work reliably. The
+search is stochastic, it converges prematurely to a few structures, its
+programs grow without improving (bloat), and the numerical constants are
+hard to evolve by random changes. Each section of the theory addresses
+one of these problems with the remedies that the literature found most
+effective.
+</p>
+<h3 class="sectionHead"><span class="titlemark">3.2   </span> <a id="x5-350003.2"></a>Theory</h3>
+<!-- l. 37 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.1   </span> <a id="x5-360003.2.1"></a>Initialization</h4>
+<!-- l. 39 --><p class="noindent">The <span class="ec-lmri-10x-x-109">grow </span>method builds a random tree top-down, choosing at each node between
+functions and terminals until a maximum depth forces terminals; the <span class="ec-lmri-10x-x-109">full </span>method
+uses only functions above the maximum depth, which gives bushy trees. Koza’s
+<span class="ec-lmri-10x-x-109">ramped half-and-half </span>[<a id="x5-36001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>] creates half of the population by each method, with
+maximum depths spread over a range (by default 2 to 5), so that the initial
+population contains trees of many shapes and sizes. Luke’s PTC2 [<a id="x5-36002"></a><a href="bibliography.html#cite.0@luke:2000:ptc2">44</a>] draws a
+target size first and grows the tree breadth-first until the size is reached, which
+controls the size distribution directly. Duplicates are discarded. Terminals are
+variables or, with probability <span class="ec-lmtt-10x-x-109">p_constant</span>, constants drawn uniformly from
+<span class="ec-lmtt-10x-x-109">const_range</span>.
+</p><!-- l. 41 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.2   </span> <a id="x5-370003.2.2"></a>Variation</h4>
+<!-- l. 43 --><p class="noindent"><span class="ec-lmri-10x-x-109">Subtree crossover </span>replaces a random subtree of the first parent by a random
+subtree of the second; inner nodes are chosen with probability 0.9, Koza’s bias
+against exchanging single leaves. <span class="ec-lmri-10x-x-109">Subtree mutation </span>replaces a random subtree by
+a new random tree; <span class="ec-lmri-10x-x-109">point mutation </span>replaces a node by another of the same arity;
+<span class="ec-lmri-10x-x-109">hoist mutation </span>replaces the tree by one of its subtrees and <span class="ec-lmri-10x-x-109">shrink mutation </span>a
+                                                                     
+
+                                                                     
+subtree by a terminal, both of which reduce size; <span class="ec-lmri-10x-x-109">insertion </span>wraps a subtree into a
+new function; <span class="ec-lmri-10x-x-109">constant mutation </span>perturbs the parameters by Gaussian noise. An
+offspring that violates the size or depth limit is discarded and replaced by a copy
+of its parent.
+</p><!-- l. 45 --><p class="indent">   Syntactic crossover ignores what the exchanged subtrees compute: a large
+subtree can be replaced by one with identical outputs (no change) or with
+completely different outputs (a random jump). Uy et al. [<a id="x5-37001"></a><a href="bibliography.html#cite.0@uy:2011:semantic">45</a>] proposed <span class="ec-lmri-10x-x-109">semantic
+similarity-based crossover</span>: subtree pairs are drawn until the mean absolute difference
+of their outputs on the training data lies between a lower and an upper threshold
+(<!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math> and
+0.4 by default), so that offspring differ from their parents in small but real
+semantic steps.
+</p><!-- l. 47 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.3   </span> <a id="x5-380003.2.3"></a>Selection</h4>
+<!-- l. 49 --><p class="noindent"><span class="ec-lmri-10x-x-109">Tournament selection </span>draws <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>
+individuals at random and selects the one with the lowest loss; the tournament
+size <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math>
+sets the selection pressure. <span class="ec-lmri-10x-x-109">Double tournament </span>[<a id="x5-38001"></a><a href="bibliography.html#cite.0@luke:2002:bloat">46</a>] holds two fitness
+tournaments and lets the smaller of the two winners win with probability
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo class="MathClass-bin" stretchy="false">∕</mo><mn>2</mn></mrow></math>
+(<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.4</mn></mrow></math> by
+default), which adds a mild, non-parametric pressure toward small programs.
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math><span class="ec-lmri-10x-x-109">-lexicase
+selection </span>[<a id="x5-38002"></a><a href="bibliography.html#cite.0@helmuth:2015:lexicase">47</a>, <a id="x5-38003"></a><a href="bibliography.html#cite.0@lacava:2016:lexicase">48</a>] does not aggregate the errors over the training cases: it shuffles the
+cases and, case by case, keeps only the candidates whose absolute error is within
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math> of the best on
+that case, where <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>
+is the median absolute deviation of the population’s errors on the case.
+Individuals that are excellent on a subset of the cases survive even if their mean
+error is mediocre, which maintains diversity.
+</p><!-- l. 51 --><p class="indent"> <span class="ec-lmri-10x-x-109">NSGA-II </span>[<a id="x5-38004"></a><a href="bibliography.html#cite.0@deb:2002:nsga2">49</a>] treats error and complexity as two objectives. Parents and
+offspring are sorted into non-dominated fronts; the next population is filled front
+by front, and the last front that does not fit is thinned by the crowding distance,
+which prefers isolated points. In symbolic regression the small expressions tend to
+fill the first front with copies, so <span class="ec-lmtt-10x-x-109">eqdisco </span>removes structural duplicates
+                                                                     
+
+                                                                     
+before the sorting. <span class="ec-lmri-10x-x-109">Age–fitness Pareto optimization </span>(AFP) [<a id="x5-38005"></a><a href="bibliography.html#cite.0@schmidt:2011:afp">50</a>] replaces
+complexity by age: every individual carries the number of generations since
+its oldest ancestor was created, offspring inherit the age of their older
+parent plus one, and a few new random individuals of age zero enter every
+generation. Selection on the two objectives protects young individuals from
+being eliminated by old, highly optimized ones before they had time to
+improve.
+</p><!-- l. 53 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.4   </span> <a id="x5-390003.2.4"></a>Bloat and its control</h4>
+<!-- l. 55 --><p class="noindent">The average size of the programs in a GP run usually grows over the generations,
+much faster than their accuracy improves. The growth comes from inactive code
+(introns) that protects good programs from destructive variation and from the
+bias of crossover toward larger offspring; Silva and Costa [<a id="x5-39001"></a><a href="bibliography.html#cite.0@silva:2009:bloat">51</a>] review
+the competing theories, Luke and Panait [<a id="x5-39002"></a><a href="bibliography.html#cite.0@luke:2006:bloat">52</a>] compare the remedies.
+<span class="ec-lmtt-10x-x-109">eqdisco </span>offers four. Hard limits on size and depth (by default 60 nodes
+and depth 10) are always active. <span class="ec-lmri-10x-x-109">Parsimony pressure </span>adds a penalty
+<!-- l. 55 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mspace class="thinspace" width="0.17em"></mspace><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo></mrow></math> to
+the loss; the coefficient is scale-dependent and hard to tune. <span class="ec-lmri-10x-x-109">Double tournament</span>
+prefers the smaller of two good programs without a coefficient. <span class="ec-lmri-10x-x-109">Multi-objective
+selection </span>with NSGA-II keeps the best program of every size and lets size
+compete with error on equal terms [<a id="x5-39003"></a><a href="bibliography.html#cite.0@smits:2005:pareto">53</a>, <a id="x5-39004"></a><a href="bibliography.html#cite.0@kommenda:2016:complexity">54</a>].
+</p><!-- l. 57 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.5   </span> <a id="x5-400003.2.5"></a>Constants inside the search</h4>
+<!-- l. 59 --><p class="noindent">Linear scaling (section <a href="02-expressions-search-spaces-and-parameters.html#x4-250002.2.8">2.2.8</a>) handles the outer offset and scale of every
+candidate; the constants inside nonlinear functions remain. <span class="ec-lmtt-10x-x-109">eqdisco </span>tunes them
+by the Levenberg–Marquardt method of section <a href="02-expressions-search-spaces-and-parameters.html#x4-260002.2.9">2.2.9</a>, applied after every
+generation to the best share of the offspring (<span class="ec-lmtt-10x-x-109">optimize_fraction</span>, 10% by
+default) with a small number of iterations, and writes the tuned values back into
+the genome. The offspring of a tuned individual inherit the acquired constants,
+which is Lamarckian rather than Darwinian evolution. Kommenda et al. [<a id="x5-40001"></a><a href="bibliography.html#cite.0@kommenda:2020:nls">24</a>]
+found that this kind of local optimization is one of the most effective
+improvements of GP for symbolic regression; Operon [<a id="x5-40002"></a><a href="bibliography.html#cite.0@burlacu:2020:operon">23</a>] and PySR [<a id="x5-40003"></a><a href="bibliography.html#cite.0@cranmer:2023:pysr">25</a>] use it by
+                                                                     
+
+                                                                     
+default.
+</p><!-- l. 61 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.6   </span> <a id="x5-410003.2.6"></a>Islands</h4>
+<!-- l. 63 --><p class="noindent">The island model splits the population into
+<!-- l. 63 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math>
+sub-populations that evolve separately and exchange their best individuals every
+<span class="ec-lmtt-10x-x-109">migration_interval </span>generations along a ring. Each island can converge to a
+different structure, and migration combines them; the model also parallelizes
+naturally. Too frequent migration makes the islands one population, too rare
+migration makes them independent runs.
+</p><!-- l. 65 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.7   </span> <a id="x5-420003.2.7"></a>The archive and the choice of one model</h4>
+<!-- l. 67 --><p class="noindent">A run produces many good equations, and the most accurate one
+is rarely the most useful: on noisy data it overfits, on exact data it is
+often a large equivalent of a small law. <span class="ec-lmtt-10x-x-109">eqdisco </span>keeps an archive
+<!-- l. 67 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="script"><mi>A</mi></mstyle></math> of
+the equations that are non-dominated in (training error, complexity) over the
+whole run and selects one of them by an explicit rule (<span class="ec-lmtt-10x-x-109">model_selection</span>):
+     </p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">best</span> </dt><dd class="description">
+<!-- l. 70 --><p class="noindent"> the lowest training error;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">bic</span><span class="ec-lmbx-10x-x-109">, </span><span class="ec-lmtk-10x-x-109">aic</span> </dt><dd class="description">
+<!-- l. 71 --><p class="noindent"> the lowest information criterion (<a href="02-expressions-search-spaces-and-parameters.html#x4-24001r3">2.3<!-- tex4ht:ref: eq:expr:ic  --></a>) (the default is BIC); the residual
+     sum of squares is floored at <!-- l. 71 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>10</mn></mrow></msup></mrow></math>
+     of the total sum of squares, so that equations that fit exact data to
+     machine precision tie, and ties go to the simplest equation;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">knee</span> </dt><dd class="description">
+<!-- l. 72 --><p class="noindent"> the point of the front farthest below the straight line between its
+                                                                     
+
+                                                                     
+     extremes, with log-error and complexity scaled to <!-- l. 72 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">[</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>1</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">tolerance</span> </dt><dd class="description">
+<!-- l. 73 --><p class="noindent"> the simplest equation whose error is at most <!-- l. 73 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">(</mo><mn>1</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>τ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+     times the lowest;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">score</span> </dt><dd class="description">
+<!-- l. 74 --><p class="noindent"> the rule of PySR [<a id="x5-42001"></a><a href="bibliography.html#cite.0@cranmer:2023:pysr">25</a>]: among the equations whose error is at most 1.5
+     times the lowest, the one with the largest decrease of the log-error per
+     unit of complexity relative to the next simpler equation;
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">validation</span> </dt><dd class="description">
+<!-- l. 75 --><p class="noindent"> the lowest error on held-out data (<span class="ec-lmtt-10x-x-109">validation_fraction</span>).</p></dd></dl>
+<!-- l. 78 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">3.2.8   </span> <a id="x5-430003.2.8"></a>Library learning</h4>
+<!-- l. 80 --><p class="noindent">Many laws contain a motif more than once: a product that appears in a
+numerator and in a denominator, a sum of two exponentials of similar form.
+Crossover can copy a useful subtree from one individual to another, but only by
+chance. With <span class="ec-lmtt-10x-x-109">library_learning=True</span>, <span class="ec-lmtt-10x-x-109">eqdisco </span>mines the frequent subtrees of
+the best fifth of the population every few generations (section <a href="10-analysis-of-discovered-models.html#x12-14300010.2.5">10.2.5</a>), keeps up
+to eight blocks that contain a variable and occur in at least 20% of these
+individuals, and inserts randomly chosen blocks into random positions of a share
+<span class="ec-lmtt-10x-x-109">p_library </span>of new offspring. The idea is related to the automatically defined
+functions of Koza and to the concept libraries of LaSR [<a id="x5-43001"></a><a href="bibliography.html#cite.0@grayeli:2024:lasr">55</a>], which abstract
+good hypotheses into textual concepts with a language model; here the
+abstraction is syntactic and needs no model. This mechanism is <span class="ec-lmbx-10x-x-109">new in
+</span><span class="ec-lmtk-10x-x-109">eqdisco</span>.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web4x.svg"/><a id="x5-43002r1"></a><a id="x5-43003r1"></a><a id="x5-43004r2"></a><a id="x5-43005r1"></a><a id="x5-43006r2"></a><a id="x5-43007r3"></a><a id="x5-43008r4"></a><a id="x5-43009r3"></a><a id="x5-43010r4"></a>
+</p><div class="box summarybox">
+<!-- l. 99 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Genetic programming</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A   population   of   expressions   evolves   by   selection,   crossover
+     and   mutation   (algorithm <a href="#x5-43002r1">3.1</a>);   linear   scaling   and   Lamarckian
+     Levenberg–Marquardt tuning take care of the constants.
+     </li>
+<li class="itemize">Selection: tournament (pressure by its size), double tournament (mild
+     parsimony), <!-- l. 102 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>-lexicase
+                                                                     
+
+                                                                     
+     (case-wise, diverse), NSGA-II (error and size), AFP (error and age).
+     </li>
+<li class="itemize">Bloat is controlled by limits, parsimony pressure, double tournament
+     or multi-objective selection; semantic crossover and islands maintain
+     diversity.
+     </li>
+<li class="itemize">The archive of non-dominated equations is the real result of a run; one
+     model is selected from it by an explicit rule, BIC by default.
+     </li>
+<li class="itemize">Library learning (new) reinserts frequent building blocks of the best
+     individuals into offspring.</li></ul>
+</div>
+<!-- l. 109 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">3.3   </span> <a id="x5-440003.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 111 --><p class="noindent"><span class="ec-lmtk-10x-x-109">SymbolicRegressor(population_size=500, generations=50, functions=...,
+selection="tournament", ...)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmbx-10x-x-109">Search space</span> </dt><dd class="description">
+<!-- l. 113 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">functions   </span>(names     of     primitives),     <span class="ec-lmtt-10x-x-109">init_depth=(2, 5)</span>,
+     <span class="ec-lmtt-10x-x-109">max_depth=10</span>, <span class="ec-lmtt-10x-x-109">max_size=60</span>, <span class="ec-lmtt-10x-x-109">p_constant</span>, <span class="ec-lmtt-10x-x-109">const_range</span>, <span class="ec-lmtt-10x-x-109">complexity</span>
+     (<span class="ec-lmtt-10x-x-109">"size"</span>, <span class="ec-lmtt-10x-x-109">"weighted"</span>, <span class="ec-lmtt-10x-x-109">"recursive"</span>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Selection</span> </dt><dd class="description">
+<!-- l. 114 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">selection </span>(<span class="ec-lmtt-10x-x-109">"tournament"</span>,  <span class="ec-lmtt-10x-x-109">"double_tournament"</span>,  <span class="ec-lmtt-10x-x-109">"lexicase"</span>,
+     <span class="ec-lmtt-10x-x-109">"nsga2"</span>,     <span class="ec-lmtt-10x-x-109">"afp"</span>),     <span class="ec-lmtt-10x-x-109">tournament_size</span>,     <span class="ec-lmtt-10x-x-109">parsimony</span>,     <span class="ec-lmtt-10x-x-109">elitism</span>,
+     <span class="ec-lmtt-10x-x-109">lexicase_epsilon</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Variation</span> </dt><dd class="description">
+<!-- l. 115 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">p_crossover</span>,     <span class="ec-lmtt-10x-x-109">crossover   </span>(<span class="ec-lmtt-10x-x-109">"subtree"   </span>or     <span class="ec-lmtt-10x-x-109">"semantic"</span>),
+                                                                     
+
+                                                                     
+     <span class="ec-lmtt-10x-x-109">p_subtree_mutation</span>,     <span class="ec-lmtt-10x-x-109">p_point_mutation</span>,     <span class="ec-lmtt-10x-x-109">p_hoist_mutation</span>,
+     <span class="ec-lmtt-10x-x-109">p_constant_mutation</span>, <span class="ec-lmtt-10x-x-109">p_shrink_mutation</span>, <span class="ec-lmtt-10x-x-109">p_insert_mutation</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Constants</span> </dt><dd class="description">
+<!-- l. 116 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">linear_scaling=True</span>,     <span class="ec-lmtt-10x-x-109">optimize   </span>(<span class="ec-lmtt-10x-x-109">"none"   </span>or     <span class="ec-lmtt-10x-x-109">"lm"</span>),
+     <span class="ec-lmtt-10x-x-109">optimize_fraction</span>, <span class="ec-lmtt-10x-x-109">optimize_iterations</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Structure of the run</span> </dt><dd class="description">
+<!-- l. 117 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">n_islands</span>,   <span class="ec-lmtt-10x-x-109">migration_interval</span>,   <span class="ec-lmtt-10x-x-109">migration_size</span>,   <span class="ec-lmtt-10x-x-109">patience</span>,
+     <span class="ec-lmtt-10x-x-109">time_limit</span>, <span class="ec-lmtt-10x-x-109">max_evaluations</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Model choice</span> </dt><dd class="description">
+<!-- l. 118 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">model_selection </span>(<span class="ec-lmtt-10x-x-109">"bic"</span>,  <span class="ec-lmtt-10x-x-109">"aic"</span>,  <span class="ec-lmtt-10x-x-109">"best"</span>,  <span class="ec-lmtt-10x-x-109">"knee"</span>,  <span class="ec-lmtt-10x-x-109">"tolerance"</span>,
+     <span class="ec-lmtt-10x-x-109">"score"</span>,              <span class="ec-lmtt-10x-x-109">"validation"</span>),              <span class="ec-lmtt-10x-x-109">selection_tolerance</span>,
+     <span class="ec-lmtt-10x-x-109">validation_fraction</span>, <span class="ec-lmtt-10x-x-109">refit</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Knowledge and guidance</span> </dt><dd class="description">
+<!-- l. 119 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">constraints</span>,     <span class="ec-lmtt-10x-x-109">units</span>,     <span class="ec-lmtt-10x-x-109">constraint_weight   </span>(chapter <a href="09-domain-knowledge.html#x11-1240009">9</a>);
+     <span class="ec-lmtt-10x-x-109">seed_equations</span>, <span class="ec-lmtt-10x-x-109">library</span>, <span class="ec-lmtt-10x-x-109">library_learning</span>, <span class="ec-lmtt-10x-x-109">library_interval</span>,
+     <span class="ec-lmtt-10x-x-109">p_library</span>; <span class="ec-lmtt-10x-x-109">llm_proposer</span>, <span class="ec-lmtt-10x-x-109">llm_interval </span>(chapter <a href="06-probabilistic-and-language-guided-search.html#x8-860006">6</a>).
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 120 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">analysis.select_model(front, rule, X, y)</span>, <span class="ec-lmtt-10x-x-109">viz.plot_pareto</span>,
+     <span class="ec-lmtt-10x-x-109">viz.plot_convergence</span>, <span class="ec-lmtt-10x-x-109">viz.plot_tree</span>.</p></dd></dl>
+</div>
+<!-- l. 124 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">3.4   </span> <a id="x5-450003.4"></a>Examples</h3>
+<!-- l. 126 --><p class="noindent"><span class="paragraphHead"><a id="x5-46000"></a><span class="ec-lmbx-10x-x-109">Five selection schemes.</span></span>
+   Keijzer-14, <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8</mn><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>, is sampled
+at 100 training points in <!-- l. 126 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo class="MathClass-open" stretchy="false">[</mo><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn><mo class="MathClass-punc" stretchy="false">,</mo><mn>3</mn><mo class="MathClass-close" stretchy="false">]</mo></mrow><mrow><mn>2</mn></mrow></msup></math>
+and searched five times with each selection scheme, with the four arithmetic
+operations, a population of 200 and 25 generations:
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 128 --><pre class="lstinputlisting" id="listing-7"><span class="label"><a id="x5-46002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x5-46003r26"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">sel</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">schemes:</span> 
+</span><span class="label"><a id="x5-46004r27"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[sel] = []</span> 
+</span><span class="label"><a id="x5-46005r28"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">seed</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(5)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x5-46006r29"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">sr = eq.SymbolicRegressor(population_size=200, generations=25, selection=sel, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=seed)</span> 
+</span><span class="label"><a id="x5-46007r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">sr.fit(prob.X_train, prob.y_train)</span> 
+</span><span class="label"><a id="x5-46008r31"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">runs[sel].append(sr)</span></span>
+   </pre>
+<!-- l. 130 --><p class="indent">   The result is a lesson about local optima more than about
+selection (fig. <a href="#x5-46011r2">3.2</a>). In every scheme most runs end at the paraboloid
+<!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mi>b</mi><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>y</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+which explains about 74% of the training variance and has a test
+<!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of 0.706; the
+medians of all five schemes are this same equation. Only one of the 25 runs found the exact
+law, with <!-- l. 130 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>𝜀</mi></math>-lexicase
+selection; its test error is zero to machine precision and is drawn at the bottom of
+the right panel. The schemes differ in the size of what they return: plain
+tournament selection reaches the paraboloid through equations with a
+median of 31 nodes, double tournament, NSGA-II and AFP return the
+11-node paraboloid itself, lexicase a 13-node equation. The parameter
+study shows the effect of the tournament size on diversity: the share
+of distinct structures in the last generation is 0.91, 0.95 and 0.86 for
+tournaments of 2, 4 and 7 and drops to 0.57 for tournaments of 12, where a few
+structures take over the population. A larger budget or the constant tuning of
+section <a href="#x5-400003.2.5">3.2.5</a> helps more on this problem than the choice of the selection
+scheme.
+</p>
+<figure class="figure">
+<!-- l. 132 --><p class="noindent"><img alt="Figure 3.2" class="exfig" src="figures/02_gp/plot_05_selection_schemes_1.png"/> <a id="x5-46011r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.2. </span></span><span class="content"><span class="ec-lmr-10">Five selection schemes on Keijzer-14. Left: median normalized training
+error of the best equation over five runs. Right: test error against the size of the
+selected equation for every run. Most runs end at the same paraboloid; the schemes
+differ mainly in the size of the equations they return.</span> </span></figcaption><!-- tex4ht:label?: x5-46011r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_05_selection_schemes.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_05_selection_schemes.html" target="_blank" rel="noopener">Example <code>plot_05_selection_schemes.py</code> in the gallery</a></p></figure>
+<!-- l. 134 --><p class="noindent"><span class="paragraphHead"><a id="x5-47000"></a><span class="ec-lmbx-10x-x-109">Bloat.</span></span>
+   Nguyen-6, <!-- l. 134 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+is searched four times under four policies: the size limit only, parsimony pressure
+with coefficient 0.001, double tournament, and NSGA-II on error and
+size:
+</p>
+<!-- l. 136 --><pre class="lstinputlisting" id="listing-8"><span class="label"><a id="x5-47002r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x5-47003r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, kw</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">policies.items():</span> 
+</span><span class="label"><a id="x5-47004r33"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">results[name] = [eq.SymbolicRegressor(random_state=s, **base, **kw).fit(prob.X_train, prob.y_train)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(4)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span>
+   </pre>
+<!-- l. 138 --><p class="indent">   With the size limit only, the mean program size grows to 53.8 nodes after 30
+generations, close to the limit of 60 (fig. <a href="#x5-47007r3">3.3</a>). It also gives the lowest training error
+(<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.4</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>) and a
+test error <!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>8.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>,
+because the data are noise-free and large programs can approximate the target closely.
+Parsimony pressure keeps the mean size at 5.8 nodes but raises the test error to
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>; double tournament
+gives 16.7 nodes and <!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>.
+NSGA-II keeps the mean size at 15.3 nodes and reaches the lowest test error of
+all, <!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.7</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>:
+it preserves good equations of every size and lets the small ones
+improve without being crowded out. The parameter study confirms
+that the parsimony coefficient is a blunt instrument: coefficients 0,
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math>,
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math> and
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>2</mn></mrow></msup></mrow></math> give
+mean sizes of 51.8, 13.6, 6.4 and 4.1 nodes, and the test error grows from
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.3</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math> to
+<!-- l. 138 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.6</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>.
+</p>
+<figure class="figure">
+<!-- l. 140 --><p class="noindent"><img alt="Figure 3.3" class="exfig" src="figures/02_gp/plot_06_bloat_control_1.png"/> <a id="x5-47007r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.3. </span></span><span class="content"><span class="ec-lmr-10">Bloat under four policies on Nguyen-6. Left: mean program size in
+the population. Right: median training error of the best equation. Without control
+the programs grow to the size limit; NSGA-II keeps them small and still reaches
+the lowest test error.</span> </span></figcaption><!-- tex4ht:label?: x5-47007r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_06_bloat_control.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_06_bloat_control.html" target="_blank" rel="noopener">Example <code>plot_06_bloat_control.py</code> in the gallery</a></p></figure>
+<!-- l. 142 --><p class="noindent"><span class="paragraphHead"><a id="x5-48000"></a><span class="ec-lmbx-10x-x-109">Constants inside the search.</span></span>
+   The target <!-- l. 142 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>2.5</mn><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>e</mi></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>0.8</mn><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub></mrow></msup><mtext class="qopname"> sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>
+has a constant inside the exponential. Five runs without and five with
+Levenberg–Marquardt tuning of the best 10% of the offspring are compared:
+</p>
+<!-- l. 144 --><pre class="lstinputlisting" id="listing-9"><span class="label"><a id="x5-48002r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x5-48003r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">opt</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">none</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lm</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x5-48004r29"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[opt] = [</span> 
+</span><span class="label"><a id="x5-48005r30"></a></span><span style="color:#000000">        <span class="ec-lmtt-9">eq.SymbolicRegressor(population_size=200, generations=20, optimize=opt, optimize_fraction=0.1, optimize_iterations=10, functions=funcs, random_state=s).fit(X, y)</span> 
+</span><span class="label"><a id="x5-48006r31"></a></span><span style="color:#000000">        </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(5)</span></span> 
+<span class="label"><a id="x5-48007r32"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">]</span> 
+</span><span class="label"><a id="x5-48008r33"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">opt, rr</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">runs.items():</span> 
+</span><span class="label"><a id="x5-48009r34"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">opt</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">str</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">r</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rr[:2]])</span></span>
+   </pre>
+<!-- l. 146 --><p class="indent">   With tuning, the median normalized error after 20 generations is
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>; without,
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.0</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>, with
+practically the same number of fitness evaluations (3 319 against 3 262; the
+function evaluations inside Levenberg–Marquardt are not counted, and
+they make a tuned run several times slower in wall-clock time). The
+left panel of fig. <a href="#x5-48012r4">3.4</a> shows that one tuned run finds the exact law after
+about 1 700 evaluations, its error dropping to the level of rounding, and
+that the other tuned runs stay below the untuned ones throughout. The
+evolved equations show the other side of tuning: free constants make it easy
+to build very accurate but convoluted equations, such as a constant of
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>7.2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mn>13</mn></mrow></msup></mrow></math>
+that switches a term off, so tuning should be combined with complexity
+control and the simplification of chapter <a href="10-analysis-of-discovered-models.html#x12-13600010">10</a>. Tuning a larger share of
+the offspring helps further: with 0, 5, 20 and 50% tuned, the median
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math> after 15
+generations is <!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>3</mn></mrow></msup></mrow></math>,
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.1</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>4</mn></mrow></msup></mrow></math> and
+<!-- l. 146 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.5</mn> <mo class="MathClass-bin" stretchy="false">⋅</mo><mn>1</mn><msup><mrow><mn>0</mn></mrow><mrow><mo class="MathClass-bin" stretchy="false">−</mo><mn>5</mn></mrow></msup></mrow></math>.
+</p>
+<figure class="figure">
+<!-- l. 148 --><p class="noindent"><img alt="Figure 3.4" class="exfig" src="figures/02_gp/plot_07_parameter_optimization_1.png"/> <a id="x5-48012r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.4. </span></span><span class="content"><span class="ec-lmr-10">Levenberg–Marquardt tuning inside the search. Left: normalized error
+of  the  best  equation  against  the  number  of  fitness  evaluations,  five  runs  each.
+Right: the Pareto fronts of one run with and one without tuning, with the selected
+equations circled.</span> </span></figcaption><!-- tex4ht:label?: x5-48012r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_07_parameter_optimization.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_07_parameter_optimization.html" target="_blank" rel="noopener">Example <code>plot_07_parameter_optimization.py</code> in the gallery</a></p></figure>
+<!-- l. 150 --><p class="noindent"><span class="paragraphHead"><a id="x5-49000"></a><span class="ec-lmbx-10x-x-109">One front, six rules.</span></span>
+   Nguyen-7, <!-- l. 150 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mo class="MathClass-open" stretchy="false">(</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>1</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>,
+is sampled at 100 points with 2% noise. One run produces a front, and six rules
+choose from it:
+</p>
+<!-- l. 152 --><pre class="lstinputlisting" id="listing-10"><span class="label"><a id="x5-49002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.SymbolicRegressor(population_size=300, generations=30, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">log</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sqrt</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=2)</span> 
+</span><span class="label"><a id="x5-49003r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">sr</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_train</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_train)</span> 
+</span><span class="label"><a id="x5-49004r27"></a></span><span style="color:#000000"><span class="ec-lmtt-9">front</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= sr.pareto_front_</span> 
+</span><span class="label"><a id="x5-49005r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">chosen</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {rule: select_model(front, rule, prob.X_train, prob.y_train)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rule</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">best</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">aic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">knee</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">tolerance</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">score</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x5-49006r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">rule, e</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">chosen.items():</span> 
+</span><span class="label"><a id="x5-49007r30"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">rule</span></span><span style="color:#008662"><span class="ec-lmtt-9">:9</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">size {e.complexity:3d}  test R2 {e.score(prob.X_test, prob.y_test):.5f}  {e}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 154 --><p class="indent">   The lowest error, BIC, AIC and the tolerance rule all select the 31-node equation,
+whose test <!-- l. 154 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math>
+is 0.99999; the knee and the score rule select a 17-node polynomial-like equation with
+test <!-- l. 154 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.99993</mn></mrow></math>
+(fig. <a href="#x5-49010r5">3.5</a>). On these data the larger equation is better on the test set as well, so
+the information criteria are right to prefer it; the smaller one is a cubic
+approximation that a human would find easier to read. The parameter
+study repeats the run at noise levels 0, 1, 5 and 10%. The most accurate
+equation has 25, 36, 16 and 24 nodes, without a trend; BIC selects 25, 13,
+13 and 5 nodes and the knee 16, 13, 13 and 8, so both become more
+conservative as the noise grows, which is what a selection rule should
+do.
+</p>
+<figure class="figure">
+<!-- l. 156 --><p class="noindent"><img alt="Figure 3.5" class="exfig" src="figures/02_gp/plot_08_pareto_selection_1.png"/> <a id="x5-49010r5"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.5. </span></span><span class="content"><span class="ec-lmr-10">Six rules for choosing one equation from the front of a run on Nguyen-7
+with 2% noise. Left: training front (blue) and test errors of the same equations
+(green) with the choices of the rules. Right: the data with the equations chosen by
+the lowest error, BIC and the knee rule.</span> </span></figcaption><!-- tex4ht:label?: x5-49010r5  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_08_pareto_selection.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_08_pareto_selection.html" target="_blank" rel="noopener">Example <code>plot_08_pareto_selection.py</code> in the gallery</a></p></figure>
+<!-- l. 158 --><p class="noindent"><span class="paragraphHead"><a id="x5-50000"></a><span class="ec-lmbx-10x-x-109">Diversity.</span></span>
+   Vladislavleva-7 is a difficult two-variable problem with trigonometric
+interactions. Standard subtree crossover, semantic similarity-based crossover and
+four islands are compared, four runs each:
+</p>
+<!-- l. 160 --><pre class="lstinputlisting" id="listing-11"><span class="label"><a id="x5-50002r29"></a></span><span style="color:#000000"><span class="ec-lmtt-9">results</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {name: [eq.SymbolicRegressor(population_size=240, generations=25, functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sin</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">random_state=s, **kw).fit(prob.X_train, prob.y_train)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(4)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">name, kw</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">variants.items()}</span></span>
+   </pre>
+<!-- l. 162 --><p class="indent">   The share of distinct structures stays high in all three variants (on average
+0.956, 0.909 and 0.917 over the run), so the population does not collapse on this
+problem. Semantic crossover reduces the median final error slightly, from 0.180 to
+0.165, and four islands reduce it to 0.145 (fig. <a href="#x5-50005r6">3.6</a>). The differences are of the size
+of the run-to-run variation with four runs, and none of the variants solves the
+problem in 25 generations. The migration interval of the island model has no
+consistent effect between 2 and 25 generations (median errors 0.151, 0.137, 0.159
+and 0.160).
+</p>
+<figure class="figure">
+<!-- l. 164 --><p class="noindent"><img alt="Figure 3.6" class="exfig" src="figures/02_gp/plot_09_diversity_1.png"/> <a id="x5-50005r6"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.6.  </span></span><span class="content"><span class="ec-lmr-10">Semantic  crossover  and  islands  on  Vladislavleva-7.  Left:  share  of
+distinct structures in the population. Right: median normalized error of the best
+equation over four runs.</span> </span></figcaption><!-- tex4ht:label?: x5-50005r6  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_09_diversity.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_09_diversity.html" target="_blank" rel="noopener">Example <code>plot_09_diversity.py</code> in the gallery</a></p></figure>
+<!-- l. 166 --><p class="noindent"><span class="paragraphHead"><a id="x5-51000"></a><span class="ec-lmbx-10x-x-109">Library learning.</span></span>
+   The target <!-- l. 166 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msup><mrow><mi>m</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-bin" stretchy="false">+</mo><mtext class="qopname"> sin</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>m</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>m</mi><mspace class="thinspace" width="0.17em"></mspace><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub></mrow></math>
+with <!-- l. 166 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>
+repeats one block three times. Six runs without and six with library learning are
+compared:
+</p>
+<!-- l. 168 --><pre class="lstinputlisting" id="listing-12"><span class="label"><a id="x5-51002r28"></a></span><span style="color:#000000"><span class="ec-lmtt-9">runs</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {}</span> 
+</span><span class="label"><a id="x5-51003r29"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">lib</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">False</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">:</span></span> 
+<span class="label"><a id="x5-51004r30"></a></span><span style="color:#000000">    <span class="ec-lmtt-9">runs[lib] = [eq.SymbolicRegressor(population_size=250, generations=30, functions=funcs, library_learning=lib, library_interval=3, p_library=0.05, random_state=s).fit(X, y)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">range</span></span><span style="color:#000000"><span class="ec-lmtt-9">(6)</span></span><span style="color:#000000"><span class="ec-lmtt-9">]</span></span> 
+<span class="label"><a id="x5-51005r31"></a></span><span style="color:#000000"><span class="ec-lmtt-9">learned</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.analysis.mine_library([r.ind</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">r</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">runs[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">True</span></span><span style="color:#000000"><span class="ec-lmtt-9">][0].</span></span><span style="color:#000000"><span class="ec-lmtt-9">_final_population</span></span><span style="color:#000000"><span class="ec-lmtt-9">[:50]],</span></span><span style="color:#000000"> <span class="ec-lmtt-9">max_blocks=5)</span> 
+</span><span class="label"><a id="x5-51006r32"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">library</span></span><span style="color:#008662"> <span class="ec-lmtt-9">of run 0:"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">[</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">str</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">blk</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">blk</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">learned])</span></span>
+   </pre>
+<!-- l. 170 --><p class="indent">   The library of the first run contains the blocks
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>0</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>,
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>,
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>1</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>,
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub><msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math> and
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <msub><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msub></mrow></math>:
+products of the right variables, but not the whole block
+<!-- l. 170 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi></math>. Even
+these partial blocks help: the median final error falls from 0.097 without the
+library to 0.047 with it (fig. <a href="#x5-51009r7">3.7</a>). The injection rate matters less than the
+presence of the library: rates of 0, 2, 5, 10 and 20% give median errors of 0.051,
+0.046, 0.042, 0.042 and 0.030 in three runs each. On problems without
+repeated motifs the library is harmless but useless; it pays off when the same
+subexpression is needed in several places.
+</p>
+<figure class="figure">
+<!-- l. 172 --><p class="noindent"><img alt="Figure 3.7" class="exfig" src="figures/02_gp/plot_10_library_learning_1.png"/> <a id="x5-51009r7"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 3.7. </span></span><span class="content"><span class="ec-lmr-10">Library learning on a target with a repeated block. Left: normalized
+error of the best equation in six runs without (vermilion) and with (blue) library
+learning;  thick  lines  are  the  medians.  Right:  error  against  size  of  the  selected
+equations.</span> </span></figcaption><!-- tex4ht:label?: x5-51009r7  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/02_gp/plot_10_library_learning.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/02_gp/plot_10_library_learning.html" target="_blank" rel="noopener">Example <code>plot_10_library_learning.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">3.5   </span> <a id="x5-520003.5"></a>Further reading</h3>
+<!-- l. 176 --><p class="noindent">Koza [<a id="x5-52001"></a><a href="bibliography.html#cite.0@koza:1992">16</a>] and the field guide of Poli, Langdon and McPhee [<a id="x5-52002"></a><a href="bibliography.html#cite.0@poli:2008:fieldguide">28</a>] cover the
+classical operators; Langdon and Poli [<a id="x5-52003"></a><a href="bibliography.html#cite.0@langdon:2002:foundations">56</a>] develop the schema theory of GP;
+Eiben and Smith [<a id="x5-52004"></a><a href="bibliography.html#cite.0@eiben:2015">57</a>] place GP among the other evolutionary algorithms.
+Lexicase selection was introduced by Helmuth, Spector and Matheson [<a id="x5-52005"></a><a href="bibliography.html#cite.0@helmuth:2015:lexicase">47</a>] and
+adapted to regression by La Cava, Spector and Danai [<a id="x5-52006"></a><a href="bibliography.html#cite.0@lacava:2016:lexicase">48</a>]. Smits and Kotanchek
+[<a id="x5-52007"></a><a href="bibliography.html#cite.0@smits:2005:pareto">53</a>] made the Pareto front of error and complexity central to industrial symbolic
+regression; Kommenda et al. [<a id="x5-52008"></a><a href="bibliography.html#cite.0@kommenda:2016:complexity">54</a>] study NSGA-II with complexity measures;
+Schmidt and Lipson [<a id="x5-52009"></a><a href="bibliography.html#cite.0@schmidt:2011:afp">50</a>] introduced age–fitness Pareto optimization.
+Silva and Costa [<a id="x5-52010"></a><a href="bibliography.html#cite.0@silva:2009:bloat">51</a>] and Luke and Panait [<a id="x5-52011"></a><a href="bibliography.html#cite.0@luke:2006:bloat">52</a>] review bloat. The book of
+Kronberger et al. [<a id="x5-52012"></a><a href="bibliography.html#cite.0@kronberger:2024:book">18</a>] gives practical advice on all these choices for symbolic
+regression.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch3.html"></a> </p>
+<nav class='pager'><a class='prev' href='02-expressions-search-spaces-and-parameters.html'><small>Previous</small>Expressions, search spaces and parameters</a><a class='next' href='04-linear-in-parameters-models-ols.html'><small>Next</small>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x5-340003.1'>3.1 Problem and idea</a></li><li><a href='#x5-350003.2'>3.2 Theory</a></li><li><a href='#x5-440003.3'>3.3 Using it in eqdisco</a></li><li><a href='#x5-450003.4'>3.4 Examples</a></li><li><a href='#x5-520003.5'>3.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>

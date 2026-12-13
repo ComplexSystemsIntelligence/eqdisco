@@ -1,0 +1,12 @@
+﻿eqdisco.export.sanitize\_names
+==============================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: sanitize_names
+
+.. include:: eqdisco.export.sanitize_names.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

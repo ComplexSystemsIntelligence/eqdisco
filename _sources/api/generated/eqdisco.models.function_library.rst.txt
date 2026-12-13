@@ -1,0 +1,12 @@
+﻿eqdisco.models.function\_library
+================================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: function_library
+
+.. include:: eqdisco.models.function_library.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

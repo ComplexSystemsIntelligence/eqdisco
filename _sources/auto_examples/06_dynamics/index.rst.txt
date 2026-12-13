@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_auto_examples_06_dynamics:
+
+Dynamic systems: NARX models and differential equations
+--------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The benchmark system of Narendra and Parthasarathy (1990),">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_dynamics/images/thumb/sphx_glr_plot_22_narx_gpols_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_dynamics/plot_22_narx_gpols`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Nonlinear input--output identification with GP-OLS</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Which lags matter? For every pair of orders (n_a, n_b), narx_order_scan builds a second-degree polynomial NARX library and selects terms by forward orthogonal least squares with the Bayesian information criterion -- the classical FROLS approach of the NARMAX literature (Billings, 2013). The system is a second-order Hammerstein model with a quadratic input nonlinearity and equation-error noise, so the scan should point to n_a=2. With measurement noise on the output instead, the equation error becomes colored and higher orders are selected to compensate -- the parameter study shows the effect.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_dynamics/images/thumb/sphx_glr_plot_23_order_selection_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_dynamics/plot_23_order_selection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Model order selection for NARX models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="SINDy (Brunton, Proctor and Kutz, 2016) regresses the time derivatives of the states on a library of candidate terms and keeps few of them by thresholded least squares. On the chaotic Lorenz system it recovers the three equations \dot x=\sigma(y-x), \dot y=x(\rho-z)-y, \dot z=xy-\beta z from a single trajectory. The identified model is then simulated from the same initial state: the trajectories agree for a while and diverge later, as two runs of any chaotic system do, but stay on the same attractor.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_dynamics/images/thumb/sphx_glr_plot_24_sindy_lorenz_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_dynamics/plot_24_sindy_lorenz`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sparse identification of the Lorenz system</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="When the right-hand side is not a sparse combination of library terms, any symbolic regressor can be fitted to the estimated derivatives, one state at a time (~eqdisco.SymbolicODE). The predator--prey model of Lotka and Volterra, \dot x=ax-bxy, \dot y=dxy-cy, is identified from a noisy trajectory: the derivatives are estimated by a smoothing spline, the equations by genetic programming with parameter optimization.">
+
+.. only:: html
+
+  .. image:: /auto_examples/06_dynamics/images/thumb/sphx_glr_plot_25_symbolic_ode_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/06_dynamics/plot_25_symbolic_ode`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Differential equations by genetic programming</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/06_dynamics/plot_22_narx_gpols
+   /auto_examples/06_dynamics/plot_23_order_selection
+   /auto_examples/06_dynamics/plot_24_sindy_lorenz
+   /auto_examples/06_dynamics/plot_25_symbolic_ode
+

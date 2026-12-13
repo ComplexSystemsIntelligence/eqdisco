@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_phase\_portrait
+=================================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_phase_portrait
+
+.. include:: eqdisco.viz.plot_phase_portrait.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

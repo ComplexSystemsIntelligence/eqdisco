@@ -1,0 +1,6 @@
+﻿eqdisco.fitness.LOSSES
+======================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autodata:: LOSSES

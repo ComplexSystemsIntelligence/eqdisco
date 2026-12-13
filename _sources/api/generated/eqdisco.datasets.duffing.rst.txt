@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.duffing
+========================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: duffing
+
+.. include:: eqdisco.datasets.duffing.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

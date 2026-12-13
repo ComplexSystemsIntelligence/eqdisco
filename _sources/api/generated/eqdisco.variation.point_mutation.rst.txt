@@ -1,0 +1,12 @@
+﻿eqdisco.variation.point\_mutation
+=================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: point_mutation
+
+.. include:: eqdisco.variation.point_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

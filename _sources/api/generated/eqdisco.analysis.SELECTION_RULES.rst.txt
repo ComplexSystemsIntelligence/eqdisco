@@ -1,0 +1,6 @@
+﻿eqdisco.analysis.SELECTION\_RULES
+=================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autodata:: SELECTION_RULES

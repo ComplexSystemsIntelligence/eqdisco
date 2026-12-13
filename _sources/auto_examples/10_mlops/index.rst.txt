@@ -1,0 +1,102 @@
+
+
+.. _sphx_glr_auto_examples_10_mlops:
+
+From model to deployment: export, registry, monitoring, benchmarks
+--------------------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A discovered equation is small enough to run anywhere: in a PLC, a spreadsheet, a simulator or a scoring engine. eqdisco.export writes it as Python, C, MATLAB/Octave or Julia source, as an Excel formula, as LaTeX, and as a PMML 4.4 document. With protected=True the code reproduces the protected operators of eqdisco exactly; this example verifies that the generated Python and NumPy code predict the same values as the equation itself.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_mlops/images/thumb/sphx_glr_plot_38_export_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_mlops/plot_38_export`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Exporting equations to code, spreadsheets and PMML</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An equation in production needs the same care as any model. This example registers a soft-sensor equation with its data fingerprint and validity domain (~eqdisco.mlops.ModelRegistry), writes its model card (~eqdisco.mlops.ModelCard; Mitchell et al., 2019), and then monitors a stream of new data in which the process slowly drifts: the population stability index of the inputs, the share of samples outside the training box, and a Page--Hinkley test on the residuals (~eqdisco.mlops.DriftMonitor).">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_mlops/images/thumb/sphx_glr_plot_39_registry_monitoring_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_mlops/plot_39_registry_monitoring`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Registry, model card and drift monitoring</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="run_benchmark runs several estimators on several problems with repeated seeds and records test accuracy, model size, time and the recovery of the ground truth by the criterion of SRBench (La Cava et al., 2021). The budgets here are small so that the example runs in a minute; the same call with larger budgets and more problems reproduces a proper comparison.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_mlops/images/thumb/sphx_glr_plot_40_benchmark_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_mlops/plot_40_benchmark`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A small benchmark of methods</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="plot_dashboard summarizes a fitted search on one page: the selected equation, its tree, the Pareto front on test data, a parity plot and the convergence of the run. Together with the model card it documents a model for colleagues who did not run the search. The data are Feynman I.12.2, Coulomb&#x27;s law F=q_1q_2/(4\pi\varepsilon r^2), with 0.5 % noise.">
+
+.. only:: html
+
+  .. image:: /auto_examples/10_mlops/images/thumb/sphx_glr_plot_41_dashboard_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/10_mlops/plot_41_dashboard`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">A one-page report of a search</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/10_mlops/plot_38_export
+   /auto_examples/10_mlops/plot_39_registry_monitoring
+   /auto_examples/10_mlops/plot_40_benchmark
+   /auto_examples/10_mlops/plot_41_dashboard
+

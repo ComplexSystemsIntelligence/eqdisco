@@ -1,0 +1,84 @@
+
+
+.. _sphx_glr_auto_examples_04_sparse:
+
+Deterministic search: sparse regression, FFX and exhaustive enumeration
+------------------------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="If the unknown law is a sparse combination of candidate terms, regression can replace search. SparseRegressor builds a library -- here all monomials up to degree 3 in three variables, 19 terms -- and selects a few by sequentially thresholded least squares (STLSQ; Brunton, Proctor and Kutz, 2016), the cross-validated Lasso, forward orthogonal least squares (FROLS) or best-subset search. The target is a polynomial heat-release model with three terms.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_sparse/images/thumb/sphx_glr_plot_16_sparse_library_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_sparse/plot_16_sparse_library`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sparse regression over a library of terms</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="FFX (McConaghy, 2011) avoids evolution altogether: it generates thousands of basis functions -- powers, absolute values, logarithms, hinge functions and their pairwise products -- and runs the elastic-net regularization path. Every point of the path is a model with a different number of bases; the non-dominated ones form a front of accuracy versus size, computed in a fraction of a second. The test problem is Vladislavleva-1, a ratio of a Gaussian bump and a quadratic.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_sparse/images/thumb/sphx_glr_plot_17_ffx_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_sparse/plot_17_ffx`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Fast Function Extraction (FFX)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="For small formulas the whole space can be searched. ExhaustiveRegressor enumerates every canonical expression up to a given size, fits its parameters, removes functions that compute the same values, and ranks the rest by a description length -- the cost of the data given the model plus the cost of the model -- following the minimum description length approach of exhaustive symbolic regression (Bartlett, Desmond and Ferreira, 2024). The data are the energy of a spring, E=\tfrac12 kx^2, with 1 % noise.">
+
+.. only:: html
+
+  .. image:: /auto_examples/04_sparse/images/thumb/sphx_glr_plot_18_exhaustive_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/04_sparse/plot_18_exhaustive`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Exhaustive search with a description length</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/04_sparse/plot_16_sparse_library
+   /auto_examples/04_sparse/plot_17_ffx
+   /auto_examples/04_sparse/plot_18_exhaustive
+

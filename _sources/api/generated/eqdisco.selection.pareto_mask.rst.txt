@@ -1,0 +1,12 @@
+﻿eqdisco.selection.pareto\_mask
+==============================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: pareto_mask
+
+.. include:: eqdisco.selection.pareto_mask.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

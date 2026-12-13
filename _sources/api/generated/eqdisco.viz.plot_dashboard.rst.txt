@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_dashboard
+===========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_dashboard
+
+.. include:: eqdisco.viz.plot_dashboard.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

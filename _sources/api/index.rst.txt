@@ -1,0 +1,28 @@
+API reference
+=============
+
+The public API of ``eqdisco`` by module. Every estimator follows the scikit-learn API (``fit``, ``predict``, ``score``) and exposes the selected model as ``equation_`` and the non-dominated models as ``pareto_front_``. The notation is the one of the :doc:`book <../book>`.
+
+.. toctree::
+   :maxdepth: 1
+
+   expr
+   equation
+   fitness
+   optimize
+   ols
+   generate
+   variation
+   selection
+   models
+   llm
+   dynamics
+   knowledge
+   simplify
+   analysis
+   viz
+   interactive
+   export
+   mlops
+   datasets
+   benchmarks

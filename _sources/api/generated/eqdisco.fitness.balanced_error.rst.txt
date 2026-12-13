@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.balanced\_error
+===============================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: balanced_error
+
+.. include:: eqdisco.fitness.balanced_error.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

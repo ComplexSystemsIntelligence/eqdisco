@@ -1,0 +1,12 @@
+﻿eqdisco.selection.double\_tournament
+====================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: double_tournament
+
+.. include:: eqdisco.selection.double_tournament.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

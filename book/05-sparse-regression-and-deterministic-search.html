@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5 Sparse regression and deterministic search · Discovering Equations from Data with Python</title>
+<meta name="description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<meta name="author" content="János Abonyi" />
+<link rel="canonical" href="https://complexsystemsintelligence.github.io/eqdisco/book/05-sparse-regression-and-deterministic-search.html" />
+<meta property="og:title" content="5 Sparse regression and deterministic search · Discovering Equations from Data with Python" />
+<meta property="og:type" content="book" />
+<meta property="og:url" content="https://complexsystemsintelligence.github.io/eqdisco/book/05-sparse-regression-and-deterministic-search.html" />
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/eqdisco/book/cover.png" />
+<meta property="og:description" content="Open-access book on symbolic regression and equation discovery in Python with the eqdisco toolbox: genetic programming, GP-OLS and multi-gene models, sparse regression, exhaustive, Bayesian and language-model-guided search, dynamic systems, domain knowledge, model analysis and MLOps, with runnable examples." />
+<link rel="icon" href="../_static/favicon.png" />
+<link rel="stylesheet" href="main_web.css" />
+<link rel="stylesheet" href="web.css" />
+</head>
+<body class="">
+<header class='topbar'><a class='brand' href='index.html'><img src='logo.svg' alt='' width='34' height='34' /><span><b>Discovering Equations from Data with Python</b><small>Symbolic regression, genetic programming and the eqdisco toolbox</small></span></a><nav class='toplinks'><a href='../'>Documentation</a><a href='../auto_examples/index.html' target="_blank" rel="noopener">Examples</a><a href='../eqdisco-book.pdf'>PDF</a><a href='../eqdisco-book.epub'>EPUB</a><a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">GitHub</a><a class='hub' href='https://complexsystemsintelligence.github.io/#textbooks'>All textbooks</a></nav></header>
+<div class="layout">
+<aside class="left"><nav class='toc' aria-label='Contents'><p class='toc-title'>Contents</p><ol><li><a href='preface.html'><span class='num'></span>Preface</a></li><li><a href='01-introduction.html'><span class='num'>1</span>Introduction</a></li><li><a href='02-expressions-search-spaces-and-parameters.html'><span class='num'>2</span>Expressions, search spaces and parameters</a></li><li><a href='03-genetic-programming.html'><span class='num'>3</span>Genetic programming</a></li><li><a href='04-linear-in-parameters-models-ols.html'><span class='num'>4</span>Linear-in-parameters models: OLS, MGGP and GP-OLS</a></li><li class='current'><a href='05-sparse-regression-and-deterministic-search.html'><span class='num'>5</span>Sparse regression and deterministic search</a></li><li><a href='06-probabilistic-and-language-guided-search.html'><span class='num'>6</span>Probabilistic and language-guided search</a></li><li><a href='07-dynamic-systems.html'><span class='num'>7</span>Dynamic systems</a></li><li><a href='08-beyond-regression-classifiers-and-projections.html'><span class='num'>8</span>Beyond regression: classifiers and projections</a></li><li><a href='09-domain-knowledge.html'><span class='num'>9</span>Domain knowledge</a></li><li><a href='10-analysis-of-discovered-models.html'><span class='num'>10</span>Analysis of discovered models</a></li><li><a href='11-from-discovery-to-deployment.html'><span class='num'>11</span>From discovery to deployment</a></li><li><a href='12-synthesis-choosing-and-combining-methods.html'><span class='num'>12</span>Synthesis: choosing and combining methods</a></li><li><a href='a-api-reference.html'><span class='num'>A</span>API reference</a></li><li><a href='b-from-the-gp-ols-matlab.html'><span class='num'>B</span>From the GP-OLS MATLAB toolbox</a></li><li><a href='c-the-example-gallery.html'><span class='num'>C</span>The example gallery</a></li><li><a href='bibliography.html'><span class='num'></span>Bibliography</a></li></ol></nav></aside>
+<main class="content">
+
+<!-- l. 1 -->
+<h2 class="chapterHead"><span class="titlemark">Chapter 5</span><br/><a id="x7-690005"></a>Sparse regression and deterministic search</h2>
+<div class="box roadmap">
+<!-- l. 3 --><p class="indent">   If the unknown law is a short combination of terms from a known list, the
+search for an equation becomes a regression problem with a sparsity requirement.
+This chapter presents the libraries of candidate terms and four ways to select a
+few of them: sequentially thresholded least squares, the Lasso, forward
+orthogonal least squares and best-subset search. It then describes fast function
+extraction, which generates thousands of nonlinear bases and follows a
+regularization path, and exhaustive search, which enumerates every expression up
+to a given size and ranks them by their description length. All three are
+deterministic: the same data give the same answer, which genetic programming
+cannot promise.
+</p>
+</div>
+<h3 class="sectionHead"><span class="titlemark">5.1   </span> <a id="x7-700005.1"></a>Problem and idea</h3>
+<!-- l. 8 --><p class="noindent">Genetic programming searches the space of expressions without assuming
+anything about the form of the answer. Often a weaker but useful assumption
+is possible: the law is a linear combination of a few terms taken from
+a large, known list. In chemical kinetics the list contains products of
+concentrations; in mechanics, polynomials of positions and velocities and
+trigonometric functions of angles; in empirical correlations, powers and
+logarithms of dimensionless groups. Once the list, the <span class="ec-lmri-10x-x-109">library</span>, is fixed, the
+search is replaced by a regression with a sparsity requirement: among the
+<!-- l. 8 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi></math>
+candidate terms, find the few whose combination explains the data (fig. <a href="#x7-70001r1">5.1</a>). The
+problem is still combinatorial, but it has excellent heuristics, and their results are
+reproducible.
+</p>
+<figure class="figure">
+<!-- l. 11 --><p class="noindent"><img alt="Figure 5.1" src="main_web8x.svg"/>
+<a id="x7-70001r1"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.1. </span></span><span class="content"><span class="ec-lmr-10">Sparse regression over a library of candidate terms. Every column of</span>
+<!-- l. 31 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo></mrow></math>
+<span class="ec-lmr-10">is    one    term    evaluated    on    the    data;    a    sparse    coefficient    vector</span>
+<!-- l. 31 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></math>
+<span class="ec-lmr-10">selects the few that form the equation.</span>
+</span></figcaption><!-- tex4ht:label?: x7-70001r1  -->
+</figure>
+<!-- l. 35 --><p class="indent">   The price of the library is that a term outside it cannot be found, and a
+library that is too large makes the selection ambiguous. The second half of the
+chapter goes in the opposite direction: exhaustive search makes no library
+assumption at all but restricts the size of the equations, and enumerates the
+whole space below that size.
+</p>
+<h3 class="sectionHead"><span class="titlemark">5.2   </span> <a id="x7-710005.2"></a>Theory</h3>
+<!-- l. 39 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.1   </span> <a id="x7-720005.2.1"></a>Libraries</h4>
+<!-- l. 41 --><p class="noindent">A library <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-rel" stretchy="false">=</mo> <mo class="MathClass-open" stretchy="false">[</mo><msub><mrow><mi>𝜃</mi></mrow><mrow><mn>1</mn></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-punc" stretchy="false">,</mo><mi>…</mi><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>𝜃</mi></mrow><mrow><mi>M</mi></mrow></msub><mo class="MathClass-open" stretchy="false">(</mo><mstyle mathvariant="bold"><mi>X</mi></mstyle><mo class="MathClass-close" stretchy="false">)</mo><mo class="MathClass-close" stretchy="false">]</mo></mrow></math>
+holds candidate terms evaluated on the data. <span class="ec-lmtt-10x-x-109">eqdisco </span>builds three
+kinds: all monomials of the inputs up to a given degree (with
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>3</mn></mrow></math> and degree
+3 there are 19 terms besides the constant), unary functions of the inputs (sines, cosines,
+exponentials, logarithms) optionally multiplied by the monomials, and hinge functions
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mi>κ</mi><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> and
+<!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">max</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><mo class="MathClass-open" stretchy="false">(</mo><mn>0</mn><mo class="MathClass-punc" stretchy="false">,</mo><mi>κ</mi> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub><mo class="MathClass-close" stretchy="false">)</mo></mrow></math> at quantile
+knots <!-- l. 41 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>κ</mi></math>,
+the building blocks of multivariate adaptive regression splines [<a id="x7-72001"></a><a href="bibliography.html#cite.0@friedman:1991:mars">65</a>]. Every term is
+an <span class="ec-lmtt-10x-x-109">Expression</span>, so the selected model is an ordinary <span class="ec-lmtt-10x-x-109">Equation </span>that can be
+analyzed and exported like any other.
+</p><!-- l. 43 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.2   </span> <a id="x7-730005.2.2"></a>Selecting terms</h4>
+<!-- l. 45 --><p class="noindent">The model is <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-rel" stretchy="false">=</mo> <msub><mrow><mi>ξ</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle> <mo class="MathClass-bin" stretchy="false">+</mo> <mstyle mathvariant="bold"><mi>e</mi></mstyle></mrow></math>
+with a sparse <!-- l. 45 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></math>.
+Four selection methods are available.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 47 --><p class="noindent"><span class="paragraphHead"><a id="x7-74000"></a><span class="ec-lmbx-10x-x-109">Sequentially thresholded least squares (STLSQ).</span></span>
+   Brunton, Proctor and Kutz [<a id="x7-74001"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>] estimate
+<!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></math>
+by least squares, set the coefficients below a threshold
+<!-- l. 47 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> to
+zero, refit on the remaining terms, and repeat until the support no longer
+changes. With normalized columns the threshold is relative to the scale of
+each term. STLSQ is simple and fast, and on well-conditioned libraries it
+recovers the true support reliably; its weakness is the threshold, which
+must lie between the smallest true coefficient and the largest spurious
+one.
+</p>
+<!-- l. 49 --><p class="noindent"><span class="paragraphHead"><a id="x7-75000"></a><span class="ec-lmbx-10x-x-109">The Lasso.</span></span>
+   The <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>1</mn></mrow></msub></math>-penalized
+least squares problem <!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">min</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><msup><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold"><mi>y</mi></mstyle> <mo class="MathClass-bin" stretchy="false">−</mo><msub><mrow><mi>ξ</mi></mrow><mrow><mn>0</mn></mrow></msub> <mo class="MathClass-bin" stretchy="false">−</mo><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>Θ</mi></mstyle></mstyle><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-bin" stretchy="false">∕</mo><mo class="MathClass-open" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo class="MathClass-close" stretchy="false">)</mo> <mo class="MathClass-bin" stretchy="false">+</mo> <mi>α</mi><msub><mrow> <mrow><mo fence="true" form="prefix"> ‖</mo><mrow><mstyle mathvariant="bold-italic"><mstyle mathvariant="bold"><mi>ξ</mi></mstyle></mstyle></mrow><mo fence="true" form="postfix">‖</mo></mrow></mrow><mrow><mn>1</mn></mrow></msub></mrow></math>
+[<a id="x7-75001"></a><a href="bibliography.html#cite.0@tibshirani:1996:lasso">67</a>] sets coefficients exactly to zero; the penalty
+<!-- l. 49 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>α</mi></math>
+is chosen by cross-validation along the regularization path computed
+by coordinate descent [<a id="x7-75002"></a><a href="bibliography.html#cite.0@friedman:2010:glmnet">68</a>]. The Lasso shrinks the surviving coefficients
+and, with correlated terms, tends to keep several of them with small
+weights.
+</p>
+<!-- l. 51 --><p class="noindent"><span class="paragraphHead"><a id="x7-76000"></a><span class="ec-lmbx-10x-x-109">Forward orthogonal least squares.</span></span>
+   FROLS (algorithm <a href="04-linear-in-parameters-models-ols.html#x6-56004r1">4.1</a>) adds the term with the largest error reduction ratio
+until an information criterion stops improving.
+</p>
+<!-- l. 53 --><p class="noindent"><span class="paragraphHead"><a id="x7-77000"></a><span class="ec-lmbx-10x-x-109">Best subset.</span></span>
+   For small libraries and few terms, every subset of up to
+<!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> terms is
+fitted and the one with the lowest information criterion is kept. The search is exact but
+                                                                     
+
+                                                                     
+grows as <!-- l. 53 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mo fence="true" form="prefix">(</mo><mfrac linethickness="0.0pt"><mrow><mi>M</mi></mrow>
+<mrow><mi>k</mi></mrow></mfrac><mo fence="true" form="postfix">)</mo></mrow> </mrow></math>;
+Bertsimas, King and Mazumder [<a id="x7-77001"></a><a href="bibliography.html#cite.0@bertsimas:2016:subset">69</a>] solve larger instances by mixed-integer
+optimization.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web9x.svg"/><a id="x7-77002r1"></a><a id="x7-77003r1"></a><a id="x7-77004r2"></a><a id="x7-77005r3"></a>
+</p><!-- l. 64 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.3   </span> <a id="x7-780005.2.3"></a>Fast function extraction</h4>
+<!-- l. 66 --><p class="noindent">McConaghy’s FFX [<a id="x7-78001"></a><a href="bibliography.html#cite.0@mcconaghy:2011:ffx">70</a>] takes the library idea to its limit
+and drops evolution altogether. It generates univariate bases
+(<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow><mrow><mn>2</mn></mrow></msubsup></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><mrow><mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>x</mi></mrow><mrow>
+<mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></msqrt></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow></math>,
+<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --> <mrow><mo fence="true" form="prefix"> |</mo><mrow><msub><mrow><mi>x</mi></mrow><mrow><mi>j</mi></mrow></msub></mrow><mo fence="true" form="postfix">|</mo></mrow></mrow></math> and
+hinge functions at quantile knots) and, optionally, all pairwise products
+of them, and follows the regularization path of the elastic net with a
+mostly-<!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>1</mn></mrow></msub></math> penalty
+(<span class="ec-lmtt-10x-x-109">l1_ratio</span><!-- l. 66 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.95</mn></mrow></math>).
+Every point of the path selects a different set of bases; <span class="ec-lmtt-10x-x-109">eqdisco </span>refits each
+support by least squares and keeps the models that are non-dominated in the
+number of bases and the error, which gives a Pareto front in a fraction of a
+second. The front is selected from by the rules of section <a href="03-genetic-programming.html#x5-420003.2.7">3.2.7</a>. FFX is
+deterministic and fast; its models are sums of many simple bases, accurate but
+less compact than evolved equations.
+                                                                     
+
+                                                                     
+</p><!-- l. 68 --><p class="noindent">
+</p>
+<h4 class="subsectionHead"><span class="titlemark">5.2.4   </span> <a id="x7-790005.2.4"></a>Exhaustive search</h4>
+<!-- l. 70 --><p class="noindent">For small equations the whole space can be searched. <span class="ec-lmtt-10x-x-109">ExhaustiveRegressor</span>
+enumerates every canonical expression up to a maximum size (section <a href="02-expressions-search-spaces-and-parameters.html#x4-220002.2.5">2.2.5</a>):
+commutative arguments are ordered, subtrees without variables are merged into a
+single parameter, at most <span class="ec-lmtt-10x-x-109">max_params </span>parameters are allowed, and nestings that
+are rarely meaningful (an exponential inside an exponential, a logarithm of a
+logarithm) are pruned. The parameters of every candidate are fitted by
+Levenberg–Marquardt, candidates that compute the same values on the data as
+an earlier, not larger one are removed, and the rest are ranked by a criterion.
+Bartlett, Desmond and Ferreira [<a id="x7-79001"></a><a href="bibliography.html#cite.0@bartlett:2024:esr">38</a>] showed with their exhaustive symbolic
+regression that the ranking criterion matters as much as the search, and proposed
+the minimum description length: the number of nats needed to transmit the data
+given the model plus the number needed to transmit the model. <span class="ec-lmtt-10x-x-109">eqdisco </span>uses the
+simplified two-part code of section <a href="02-expressions-search-spaces-and-parameters.html#x4-240002.2.7">2.2.7</a>, which charges the structure by
+<!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-rel" stretchy="false">|</mo><mi>f</mi><mo class="MathClass-rel" stretchy="false">|</mo><mtext class="qopname">ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><msub><mrow><mi>n</mi></mrow><mrow><mi>s</mi></mrow></msub></mrow></math> and each
+parameter by <!-- l. 70 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mtext class="qopname"> ln</mtext><mo> ⁡<!-- FUNCTION APPLICATION --> </mo><!-- nolimits --><mi>N</mi></mrow></math>;
+the BIC and the AIC can be chosen instead. Kammerer et al. [<a id="x7-79002"></a><a href="bibliography.html#cite.0@kammerer:2020:exhaustive">71</a>] reduce the
+search space further by a grammar and deduplicate structures by semantic
+hashing. The number of candidates grows exponentially with the maximum size,
+so exhaustive search is practical up to about seven nodes with a few variables,
+where it gives a guarantee that no other method gives: no equation of that size
+was missed.
+</p>
+<p><img alt="Algorithm" class="algobox" src="main_web10x.svg"/><a id="x7-79003r2"></a><a id="x7-79004r1"></a><a id="x7-79005r2"></a><a id="x7-79006r3"></a><a id="x7-79007r4"></a>
+</p><div class="box summarybox">
+<!-- l. 82 --><p class="noindent"><span class="ec-lmbx-10x-x-109">In a nutshell: Sparse and deterministic search</span>
+</p>
+<ul class="itemize1">
+<li class="itemize">A library of candidate terms turns the search into sparse regression;
+     terms outside the library cannot be found.
+     </li>
+<li class="itemize">STLSQ (algorithm <a href="#x7-77002r1">5.1</a>) thresholds and refits; the Lasso penalizes the
+     <!-- l. 85 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+     norm;  FROLS  adds  terms  by  error  reduction  ratio;  best  subset  is
+     exact for small problems.
+     </li>
+<li class="itemize">FFX  follows  the  elastic-net  path  over  thousands  of  univariate  and
+     pairwise bases and returns a front in a fraction of a second.
+     </li>
+<li class="itemize">Exhaustive                        search                        (algorithm <a href="#x7-79003r2">5.2</a>)
+     enumerates all canonical expressions up to a size, removes duplicates
+     and ranks by description length; it guarantees that no small equation
+     was missed.
+     </li>
+<li class="itemize">All are deterministic: the same data give the same equation.</li></ul>
+</div>
+<!-- l. 92 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">5.3   </span> <a id="x7-800005.3"></a>Using it in <span class="ec-lmtt-10x-x-109">eqdisco</span></h3>
+<div class="box apibox">
+<!-- l. 94 --><p class="noindent"><span class="ec-lmtk-10x-x-109">SparseRegressor(library=None, degree=2, functions=(), method="stlsq",
+threshold=0.05, max_terms=None, criterion="bic", ...)</span>
+</p><dl class="description"><dt class="description">
+<span class="ec-lmtk-10x-x-109">library</span> </dt><dd class="description">
+<!-- l. 96 --><p class="noindent"> a list of <span class="ec-lmtt-10x-x-109">Expression </span>terms; if <span class="ec-lmtt-10x-x-109">None</span>, monomials up to <span class="ec-lmtt-10x-x-109">degree </span>and the
+     unary <span class="ec-lmtt-10x-x-109">functions </span>of the inputs (<span class="ec-lmtt-10x-x-109">interactions </span>adds their products
+     with the monomials).
+     </p></dd><dt class="description">
+<span class="ec-lmtk-10x-x-109">method</span> </dt><dd class="description">
+<!-- l. 97 --><p class="noindent"><span class="ec-lmtt-10x-x-109">"stlsq"</span>, <span class="ec-lmtt-10x-x-109">"lasso"</span>, <span class="ec-lmtt-10x-x-109">"frols" </span>or <span class="ec-lmtt-10x-x-109">"best_subset"</span>; <span class="ec-lmtt-10x-x-109">threshold </span>and <span class="ec-lmtt-10x-x-109">ridge</span>
+     for STLSQ, <span class="ec-lmtt-10x-x-109">criterion </span>and <span class="ec-lmtt-10x-x-109">err_tol </span>for FROLS and best subset.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Results</span> </dt><dd class="description">
+<!-- l. 98 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">equation_</span>, <span class="ec-lmtt-10x-x-109">terms_</span>, <span class="ec-lmtt-10x-x-109">coef_</span>, <span class="ec-lmtt-10x-x-109">support_</span>.
+     </p></dd><dt class="description">
+<span class="ec-lmbx-10x-x-109">Related</span> </dt><dd class="description">
+<!-- l. 99 --><p class="noindent"> <span class="ec-lmtt-10x-x-109">FFXRegressor(interactions, n_knots, operators, l1_ratio,
+     max_bases, model_selection)</span>;
+     <span class="ec-lmtt-10x-x-109">ExhaustiveRegressor(functions, max_size, max_params,
+     criterion="mdl", restarts)  </span>with   <span class="ec-lmtt-10x-x-109">results_</span>,   <span class="ec-lmtt-10x-x-109">n_candidates_</span>;
+     <span class="ec-lmtt-10x-x-109">models.polynomial_library</span>,  <span class="ec-lmtt-10x-x-109">function_library</span>,  <span class="ec-lmtt-10x-x-109">hinge_library</span>,
+     <span class="ec-lmtt-10x-x-109">library_matrix</span>, <span class="ec-lmtt-10x-x-109">stlsq</span>; <span class="ec-lmtt-10x-x-109">models.enumerate_expressions</span>.</p></dd></dl>
+</div>
+<!-- l. 103 --><p class="noindent">
+</p>
+<h3 class="sectionHead"><span class="titlemark">5.4   </span> <a id="x7-810005.4"></a>Examples</h3>
+<!-- l. 105 --><p class="noindent"><span class="paragraphHead"><a id="x7-82000"></a><span class="ec-lmbx-10x-x-109">Four ways to select terms.</span></span>
+   A polynomial heat-release model, <!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>1.5</mn><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>T</mi></mrow><mrow><mn>2</mn></mrow></msup><mi>p</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.8</mn><mspace class="thinspace" width="0.17em"></mspace><mi>c</mi> <mo class="MathClass-bin" stretchy="false">+</mo> <mn>0.6</mn><mspace class="thinspace" width="0.17em"></mspace><mi mathvariant="italic">Tc</mi></mrow></math>
+with 2% noise, is regressed on all 19 monomials of
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math>,
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi></math> and
+<!-- l. 105 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> up to
+degree 3:
+</p>
+<!-- l. 107 --><pre class="lstinputlisting" id="listing-18"><span class="label"><a id="x7-82002r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">models</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= {m: eq.SparseRegressor(degree=3, method=m, threshold=0.05, max_terms=4, feature_names=[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">T</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">p</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">c</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">])</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">X</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">y)</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">stlsq</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">lasso</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">frols</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">best_subset</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">}</span></span> 
+<span class="label"><a id="x7-82003r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">for</span></span><span style="color:#000000"> <span class="ec-lmtt-9">m, s</span> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">in</span></span><span style="color:#000000"> <span class="ec-lmtt-9">models.items():</span> 
+</span><span class="label"><a id="x7-82004r28"></a></span><span style="color:#000000">    </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">f</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">{</span></span><span style="color:#008662"><span class="ec-lmtt-9">m</span></span><span style="color:#008662"><span class="ec-lmtt-9">:12</span></span><span style="color:#008662"><span class="ec-lmtt-9">s</span></span><span style="color:#008662"><span class="ec-lmtt-9">}</span></span><span style="color:#008662"> <span class="ec-lmtt-9">{s.support_.sum():2d} terms  R2 {s.score(X, y):.5f}  {s.equation_}"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 109 --><p class="indent">   STLSQ, FROLS and best subset return the same three terms with coefficients
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.501</mn></mrow></math>,
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow> <mo class="MathClass-bin" stretchy="false">−</mo><mn>0.799</mn></mrow></math> and
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.602</mn></mrow></math> and
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.99898</mn></mrow></math>
+(fig. <a href="#x7-82007r2">5.2</a>). The cross-validated Lasso reaches a marginally higher training
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup></math> of
+0.99904 with twelve terms, nine of them with coefficients below 0.012: the
+<!-- l. 109 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mrow><mi>ℓ</mi></mrow><mrow><mn>1</mn></mrow></msub></math>
+penalty that is optimal for prediction keeps small spurious terms, which is why
+the sparse identification literature prefers thresholding or forward selection. The
+parameter study shows how the threshold of STLSQ interacts with the noise. At
+2% noise, thresholds of 0.001, 0.007, 0.043 and 0.285 keep 16, 5, 3 and 3 terms; at
+10% noise, 19, 14, 3 and 3; at 30% noise, 18, 16, 6 and 3. The larger the noise,
+the larger the threshold needed to separate the true terms from the spurious
+ones.
+</p>
+<figure class="figure">
+<!-- l. 111 --><p class="noindent"><img alt="Figure 5.2" class="exfig" src="figures/04_sparse/plot_16_sparse_library_1.png"/> <a id="x7-82007r2"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.2.  </span></span><span class="content"><span class="ec-lmr-10">Coefficients  of  the  19  monomials  selected  by  STLSQ,  the  Lasso,
+FROLS and best-subset search for a three-term polynomial target. The Lasso keeps
+nine additional terms with tiny coefficients.</span> </span></figcaption><!-- tex4ht:label?: x7-82007r2  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/04_sparse/plot_16_sparse_library.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_sparse/plot_16_sparse_library.html" target="_blank" rel="noopener">Example <code>plot_16_sparse_library.py</code> in the gallery</a></p></figure>
+<!-- l. 113 --><p class="noindent"><span class="paragraphHead"><a id="x7-83000"></a><span class="ec-lmbx-10x-x-109">Fast function extraction.</span></span>
+   Vladislavleva-1, a Gaussian bump divided by a quadratic in two variables, is a
+hard target for a sum of bases:
+</p>
+<!-- l. 115 --><pre class="lstinputlisting" id="listing-19"><span class="label"><a id="x7-83002r23"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ffx</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.FFXRegressor(n_knots=3, max_bases=15).fit(prob.X_train, prob.y_train)</span> 
+</span><span class="label"><a id="x7-83003r24"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ffx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">bases_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">candidate</span></span><span style="color:#008662"> <span class="ec-lmtt-9">bases;"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ffx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">pareto_front_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">models</span></span><span style="color:#008662"> <span class="ec-lmtt-9">on the front"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x7-83004r25"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ffx</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">equation_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span>
+   </pre>
+<!-- l. 117 --><p class="indent">   FFX generates 36 candidate bases and returns a front of 14 models in
+a fraction of a second. The selected model uses 14 bases (a logarithm,
+eight hinge functions and five products) and reaches a test error of
+<!-- l. 117 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn> <mo class="MathClass-bin" stretchy="false">−</mo><msup><mrow><mi>R</mi></mrow><mrow><mn>2</mn></mrow></msup> <mo class="MathClass-rel" stretchy="false">=</mo> <mn>0.034</mn></mrow></math>
+(fig. <a href="#x7-83007r3">5.3</a>); it is accurate but not a closed-form law. The parameter study switches
+the two kinds of bases on and off: univariate bases alone give a best test error
+of 0.160, adding hinges 0.138, adding pairwise interactions 0.035, and
+both 0.034. The interactions matter because the target couples the two
+variables.
+</p>
+<figure class="figure">
+<!-- l. 119 --><p class="noindent"><img alt="Figure 5.3" class="exfig" src="figures/04_sparse/plot_17_ffx_1.png"/> <a id="x7-83007r3"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.3. </span></span><span class="content"><span class="ec-lmr-10">The FFX front on Vladislavleva-1. Left: training and test error against
+the number of bases. Right: test predictions of the selected model.</span> </span></figcaption><!-- tex4ht:label?: x7-83007r3  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/04_sparse/plot_17_ffx.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_sparse/plot_17_ffx.html" target="_blank" rel="noopener">Example <code>plot_17_ffx.py</code> in the gallery</a></p></figure>
+<!-- l. 121 --><p class="noindent"><span class="paragraphHead"><a id="x7-84000"></a><span class="ec-lmbx-10x-x-109">Exhaustive search.</span></span>
+   The energy of a spring, <!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi> <mo class="MathClass-rel" stretchy="false">=</mo> <mstyle displaystyle="false"><mfrac><mrow><mn>1</mn>
+</mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mi>k</mi><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math>
+(Feynman I.14.4), is sampled at 100 points with 1% noise, and every
+canonical expression of up to six nodes with at most two parameters over
+<!-- l. 121 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo class="MathClass-open" stretchy="false">{</mo><mo class="MathClass-bin" stretchy="false">+</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">−</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">×</mo><mo class="MathClass-punc" stretchy="false">,</mo><mo class="MathClass-bin" stretchy="false">÷</mo><mo class="MathClass-punc" stretchy="false">,</mo><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mo class="MathClass-close" stretchy="false">}</mo></mrow></math> is
+enumerated:
+</p>
+<!-- l. 123 --><pre class="lstinputlisting" id="listing-20"><span class="label"><a id="x7-84002r25"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ex</span></span><span style="color:#000000"> <span class="ec-lmtt-9">= eq.ExhaustiveRegressor(functions=(</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">add</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">sub</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mul</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">div</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">square</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">max_size=6, max_params=2, feature_names=prob.feature_names)</span> 
+</span><span class="label"><a id="x7-84003r26"></a></span><span style="color:#000000"><span class="ec-lmtt-9">ex</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">fit</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">prob</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">X_train</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> <span class="ec-lmtt-9">prob.y_train)</span> 
+</span><span class="label"><a id="x7-84004r27"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ex</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">n_candidates_</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">expressions</span></span><span style="color:#008662"><span class="ec-lmtt-9">,</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">len</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ex</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">results_</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">distinct</span></span><span style="color:#008662"> <span class="ec-lmtt-9">functions"</span></span><span style="color:#000000"><span class="ec-lmtt-9">)</span></span> 
+<span class="label"><a id="x7-84005r28"></a></span><span style="color:#285780"><span class="ec-lmtk-10x-x-90">print</span></span><span style="color:#000000"><span class="ec-lmtt-9">(</span></span><span style="color:#000000"><span class="ec-lmtt-9">ex</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">results_</span></span><span style="color:#000000"><span class="ec-lmtt-9">.</span></span><span style="color:#000000"><span class="ec-lmtt-9">head</span></span><span style="color:#000000"><span class="ec-lmtt-9">(6)</span></span><span style="color:#000000"><span class="ec-lmtt-9">[[</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">equation</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">size</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">n_params</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mse</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">bic</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">,</span></span><span style="color:#000000"> </span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#008662"><span class="ec-lmtt-9">mdl</span></span><span style="color:#008662"><span class="ec-lmtt-9">"</span></span><span style="color:#000000"><span class="ec-lmtt-9">]])</span></span>
+   </pre>
+<!-- l. 125 --><p class="indent">   There are 2 461 candidates, which compute 913 distinct functions on the data. The description
+length ranks <!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.5005</mn><mspace class="thinspace" width="0.17em"></mspace><msup><mrow><mi>x</mi></mrow><mrow><mn>2</mn></mrow></msup><mi>k</mi></mrow></math>
+first, by more than 300 nats ahead of the next candidate,
+<!-- l. 125 --><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mrow><mo class="MathClass-open" stretchy="false">(</mo><mi>x</mi> <mo class="MathClass-bin" stretchy="false">−</mo><mn>1.219</mn><mo class="MathClass-close" stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></msup><mi>k</mi></mrow></math>
+(fig. <a href="#x7-84008r4">5.4</a>): the law is found, and the margin says that nothing of this size
+competes. The cost of the guarantee grows quickly: with a maximum size of 3, 4,
+5 and 6 nodes there are 29, 89, 591 and 2 461 candidates, enumerated and fitted
+in 0.03, 0.06, 0.49 and 2.2 seconds.
+</p>
+<figure class="figure">
+<!-- l. 127 --><p class="noindent"><img alt="Figure 5.4" class="exfig" src="figures/04_sparse/plot_18_exhaustive_1.png"/> <a id="x7-84008r4"></a>
+</p>
+<figcaption class="caption"><span class="id"><span class="ec-lmbx-10">Figure 5.4. </span></span><span class="content"><span class="ec-lmr-10">Exhaustive search for the energy of a spring. Left: description length
+of all distinct candidates by size; the best is circled. Right: the ten best candidates,
+with the description length above the best on a logarithmic scale.</span> </span></figcaption><!-- tex4ht:label?: x7-84008r4  -->
+<p class="runbox"><a class="colab" href="https://colab.research.google.com/github/ComplexSystemsIntelligence/eqdisco/blob/gh-pages/notebooks/auto_examples/04_sparse/plot_18_exhaustive.ipynb" target="_blank" rel="noopener">Open in Colab</a><a href="../auto_examples/04_sparse/plot_18_exhaustive.html" target="_blank" rel="noopener">Example <code>plot_18_exhaustive.py</code> in the gallery</a></p></figure>
+<h3 class="sectionHead"><span class="titlemark">5.5   </span> <a id="x7-850005.5"></a>Further reading</h3>
+<!-- l. 131 --><p class="noindent">Brunton, Proctor and Kutz [<a id="x7-85001"></a><a href="bibliography.html#cite.0@brunton:2016:sindy">66</a>] introduced sparse identification of nonlinear
+dynamics with STLSQ; PySINDy [<a id="x7-85002"></a><a href="bibliography.html#cite.0@kaptanoglu:2022:pysindy">27</a>] implements many of its variants.
+Tibshirani [<a id="x7-85003"></a><a href="bibliography.html#cite.0@tibshirani:1996:lasso">67</a>] introduced the Lasso and Friedman, Hastie and Tibshirani [<a id="x7-85004"></a><a href="bibliography.html#cite.0@friedman:2010:glmnet">68</a>]
+the coordinate-descent path; Hastie, Tibshirani and Friedman [<a id="x7-85005"></a><a href="bibliography.html#cite.0@hastie:2009:esl">72</a>] cover subset
+selection, shrinkage and splines. McConaghy [<a id="x7-85006"></a><a href="bibliography.html#cite.0@mcconaghy:2011:ffx">70</a>] describes FFX. Bartlett,
+Desmond and Ferreira [<a id="x7-85007"></a><a href="bibliography.html#cite.0@bartlett:2024:esr">38</a>] and Kammerer et al. [<a id="x7-85008"></a><a href="bibliography.html#cite.0@kammerer:2020:exhaustive">71</a>] develop exhaustive
+symbolic regression with description-length ranking and grammar-based
+enumeration.
+                                                                     
+
+                                                                     
+</p>
+<!-- l. 1 -->
+<!-- l. 1 --><p class="indent"> <a id="tailmain_webch5.html"></a> </p>
+<nav class='pager'><a class='prev' href='04-linear-in-parameters-models-ols.html'><small>Previous</small>Linear-in-parameters models: OLS, MGGP and GP-OLS</a><a class='next' href='06-probabilistic-and-language-guided-search.html'><small>Next</small>Probabilistic and language-guided search</a></nav>
+</main>
+<aside class="right"><nav class='onpage' aria-label='On this page'><p class='toc-title'>On this page</p><ul><li><a href='#x7-700005.1'>5.1 Problem and idea</a></li><li><a href='#x7-710005.2'>5.2 Theory</a></li><li><a href='#x7-800005.3'>5.3 Using it in eqdisco</a></li><li><a href='#x7-810005.4'>5.4 Examples</a></li><li><a href='#x7-850005.5'>5.5 Further reading</a></li></ul></nav></aside>
+</div>
+<footer class='foot'>© 2026 János Abonyi, University of Pannonia · licensed under <a href='https://creativecommons.org/licenses/by/4.0/' target="_blank" rel="noopener">CC BY 4.0</a> · web edition of the book, generated from the same LaTeX source as the <a href='../eqdisco-book.pdf'>PDF</a> · software: <a href='https://github.com/ComplexSystemsIntelligence/eqdisco' target="_blank" rel="noopener">eqdisco</a> (MIT) · <code>pip install eqdisco</code></footer>
+</body>
+</html>
