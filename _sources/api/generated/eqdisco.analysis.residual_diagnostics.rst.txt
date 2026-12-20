@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.residual\_diagnostics
+======================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: residual_diagnostics
+
+.. include:: eqdisco.analysis.residual_diagnostics.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

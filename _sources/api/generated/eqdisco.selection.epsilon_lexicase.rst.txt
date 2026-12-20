@@ -1,0 +1,12 @@
+﻿eqdisco.selection.epsilon\_lexicase
+===================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: epsilon_lexicase
+
+.. include:: eqdisco.selection.epsilon_lexicase.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

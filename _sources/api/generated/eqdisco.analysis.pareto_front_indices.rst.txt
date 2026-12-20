@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.pareto\_front\_indices
+=======================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: pareto_front_indices
+
+.. include:: eqdisco.analysis.pareto_front_indices.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

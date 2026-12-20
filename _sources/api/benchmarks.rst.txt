@@ -1,0 +1,20 @@
+Benchmarks
+==========
+
+.. currentmodule:: eqdisco.benchmarks
+
+.. automodule:: eqdisco.benchmarks
+   :no-members:
+
+Benchmark runner and the SRBench solution criterion.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   is_symbolic_solution
+   run_benchmark
+   summarize

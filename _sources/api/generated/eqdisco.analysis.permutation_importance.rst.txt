@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.permutation\_importance
+========================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: permutation_importance
+
+.. include:: eqdisco.analysis.permutation_importance.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

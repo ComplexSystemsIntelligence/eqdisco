@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_drift
+=======================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_drift
+
+.. include:: eqdisco.viz.plot_drift.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.cross\_validate\_search
+========================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: cross_validate_search
+
+.. include:: eqdisco.analysis.cross_validate_search.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

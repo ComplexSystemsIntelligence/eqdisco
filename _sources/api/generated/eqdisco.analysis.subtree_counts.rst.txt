@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.subtree\_counts
+================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: subtree_counts
+
+.. include:: eqdisco.analysis.subtree_counts.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

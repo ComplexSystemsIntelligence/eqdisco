@@ -1,0 +1,12 @@
+﻿eqdisco.interactive.convergence\_figure
+=======================================
+
+.. currentmodule:: eqdisco.interactive
+
+.. autofunction:: convergence_figure
+
+.. include:: eqdisco.interactive.convergence_figure.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

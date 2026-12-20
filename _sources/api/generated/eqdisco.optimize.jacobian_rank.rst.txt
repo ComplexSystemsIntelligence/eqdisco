@@ -1,0 +1,12 @@
+﻿eqdisco.optimize.jacobian\_rank
+===============================
+
+.. currentmodule:: eqdisco.optimize
+
+.. autofunction:: jacobian_rank
+
+.. include:: eqdisco.optimize.jacobian_rank.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

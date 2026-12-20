@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_convergence
+=============================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_convergence
+
+.. include:: eqdisco.viz.plot_convergence.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

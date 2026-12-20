@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.load\_kepler
+=============================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: load_kepler
+
+.. include:: eqdisco.datasets.load_kepler.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

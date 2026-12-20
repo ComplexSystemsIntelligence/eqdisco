@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.huber
+=====================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: huber
+
+.. include:: eqdisco.fitness.huber.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_posterior
+===========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_posterior
+
+.. include:: eqdisco.viz.plot_posterior.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

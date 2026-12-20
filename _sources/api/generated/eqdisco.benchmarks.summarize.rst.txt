@@ -1,0 +1,12 @@
+﻿eqdisco.benchmarks.summarize
+============================
+
+.. currentmodule:: eqdisco.benchmarks
+
+.. autofunction:: summarize
+
+.. include:: eqdisco.benchmarks.summarize.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

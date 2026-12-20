@@ -1,0 +1,12 @@
+﻿eqdisco.variation.within\_limits
+================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: within_limits
+
+.. include:: eqdisco.variation.within_limits.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

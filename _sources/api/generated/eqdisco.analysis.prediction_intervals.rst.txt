@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.prediction\_intervals
+======================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: prediction_intervals
+
+.. include:: eqdisco.analysis.prediction_intervals.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

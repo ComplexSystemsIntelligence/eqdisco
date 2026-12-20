@@ -1,0 +1,45 @@
+Losses and criteria
+===================
+
+.. currentmodule:: eqdisco.fitness
+
+.. automodule:: eqdisco.fitness
+   :no-members:
+
+Losses, complexity measures, information criteria and description length.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   mse
+   rmse
+   nmse
+   mae
+   r2
+   max_error
+   huber
+   log_loss
+   misclassification
+   balanced_error
+   get_loss
+   complexity
+   gaussian_loglik
+   aic
+   aicc
+   bic
+   information_criterion
+   description_length
+   per_case_errors
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   LOSSES
+   COMPLEXITY_KINDS

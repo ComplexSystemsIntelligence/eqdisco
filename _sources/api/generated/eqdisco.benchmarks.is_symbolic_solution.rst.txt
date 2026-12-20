@@ -1,0 +1,12 @@
+﻿eqdisco.benchmarks.is\_symbolic\_solution
+=========================================
+
+.. currentmodule:: eqdisco.benchmarks
+
+.. autofunction:: is_symbolic_solution
+
+.. include:: eqdisco.benchmarks.is_symbolic_solution.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

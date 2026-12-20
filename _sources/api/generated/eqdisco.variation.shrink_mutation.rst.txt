@@ -1,0 +1,12 @@
+﻿eqdisco.variation.shrink\_mutation
+==================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: shrink_mutation
+
+.. include:: eqdisco.variation.shrink_mutation.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

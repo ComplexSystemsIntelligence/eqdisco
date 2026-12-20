@@ -1,0 +1,28 @@
+Orthogonal least squares
+========================
+
+.. currentmodule:: eqdisco.ols
+
+.. automodule:: eqdisco.ols
+   :no-members:
+
+OLS with error reduction ratios and forward regression (FROLS).
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   OLSResult
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   ols_err
+   forward_ols

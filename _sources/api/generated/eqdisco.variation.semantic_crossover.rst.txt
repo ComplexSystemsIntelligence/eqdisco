@@ -1,0 +1,12 @@
+﻿eqdisco.variation.semantic\_crossover
+=====================================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: semantic_crossover
+
+.. include:: eqdisco.variation.semantic_crossover.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

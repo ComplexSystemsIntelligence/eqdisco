@@ -1,0 +1,15 @@
+﻿eqdisco.ols.OLSResult
+=====================
+
+.. currentmodule:: eqdisco.ols
+
+.. autoclass:: OLSResult
+   :members:
+   :inherited-members:
+   :exclude-members: set_fit_request, set_predict_request, set_score_request, set_transform_request, set_partial_fit_request, set_output
+
+.. include:: eqdisco.ols.OLSResult.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

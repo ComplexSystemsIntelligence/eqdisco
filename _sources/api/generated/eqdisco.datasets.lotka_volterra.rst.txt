@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.lotka\_volterra
+================================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: lotka_volterra
+
+.. include:: eqdisco.datasets.lotka_volterra.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

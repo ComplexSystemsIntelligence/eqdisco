@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.mae
+===================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: mae
+
+.. include:: eqdisco.fitness.mae.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

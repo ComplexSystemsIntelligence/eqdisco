@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.nmse
+====================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: nmse
+
+.. include:: eqdisco.fitness.nmse.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

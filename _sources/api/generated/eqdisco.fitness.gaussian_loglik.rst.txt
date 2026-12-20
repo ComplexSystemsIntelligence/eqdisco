@@ -1,0 +1,12 @@
+﻿eqdisco.fitness.gaussian\_loglik
+================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autofunction:: gaussian_loglik
+
+.. include:: eqdisco.fitness.gaussian_loglik.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

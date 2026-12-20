@@ -1,0 +1,12 @@
+﻿eqdisco.generate.random\_expression
+===================================
+
+.. currentmodule:: eqdisco.generate
+
+.. autofunction:: random_expression
+
+.. include:: eqdisco.generate.random_expression.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

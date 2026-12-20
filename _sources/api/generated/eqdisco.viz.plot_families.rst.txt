@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_families
+==========================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_families
+
+.. include:: eqdisco.viz.plot_families.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

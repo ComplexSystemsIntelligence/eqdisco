@@ -1,0 +1,12 @@
+﻿eqdisco.selection.nondominated\_sort
+====================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: nondominated_sort
+
+.. include:: eqdisco.selection.nondominated_sort.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

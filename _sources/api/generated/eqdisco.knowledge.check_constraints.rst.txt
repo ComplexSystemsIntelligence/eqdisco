@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.check\_constraints
+====================================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: check_constraints
+
+.. include:: eqdisco.knowledge.check_constraints.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,12 @@
+﻿eqdisco.viz.plot\_prediction\_band
+==================================
+
+.. currentmodule:: eqdisco.viz
+
+.. autofunction:: plot_prediction_band
+
+.. include:: eqdisco.viz.plot_prediction_band.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

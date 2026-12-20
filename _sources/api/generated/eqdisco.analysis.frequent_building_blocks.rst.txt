@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.frequent\_building\_blocks
+===========================================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: frequent_building_blocks
+
+.. include:: eqdisco.analysis.frequent_building_blocks.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

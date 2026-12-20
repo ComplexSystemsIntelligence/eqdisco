@@ -1,0 +1,12 @@
+﻿eqdisco.llm.parse\_proposals
+============================
+
+.. currentmodule:: eqdisco.llm
+
+.. autofunction:: parse_proposals
+
+.. include:: eqdisco.llm.parse_proposals.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

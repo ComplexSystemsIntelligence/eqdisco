@@ -1,0 +1,6 @@
+﻿eqdisco.expr.PRIMITIVES
+=======================
+
+.. currentmodule:: eqdisco.expr
+
+.. autodata:: PRIMITIVES

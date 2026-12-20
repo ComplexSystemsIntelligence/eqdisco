@@ -1,0 +1,27 @@
+Variation operators
+===================
+
+.. currentmodule:: eqdisco.variation
+
+.. automodule:: eqdisco.variation
+   :no-members:
+
+Crossover and mutation operators on expression trees.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   choose_node
+   within_limits
+   subtree_crossover
+   subtree_mutation
+   point_mutation
+   hoist_mutation
+   shrink_mutation
+   insert_mutation
+   constant_mutation
+   semantic_crossover

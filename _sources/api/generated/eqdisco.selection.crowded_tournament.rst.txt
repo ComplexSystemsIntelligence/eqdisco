@@ -1,0 +1,12 @@
+﻿eqdisco.selection.crowded\_tournament
+=====================================
+
+.. currentmodule:: eqdisco.selection
+
+.. autofunction:: crowded_tournament
+
+.. include:: eqdisco.selection.crowded_tournament.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

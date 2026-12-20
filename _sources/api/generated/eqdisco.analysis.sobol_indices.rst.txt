@@ -1,0 +1,12 @@
+﻿eqdisco.analysis.sobol\_indices
+===============================
+
+.. currentmodule:: eqdisco.analysis
+
+.. autofunction:: sobol_indices
+
+.. include:: eqdisco.analysis.sobol_indices.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

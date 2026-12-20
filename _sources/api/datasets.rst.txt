@@ -1,0 +1,46 @@
+Data sets
+=========
+
+.. currentmodule:: eqdisco.datasets
+
+.. automodule:: eqdisco.datasets
+   :no-members:
+
+Benchmark problems, Feynman equations, Kepler, thermal runaway and dynamical systems.
+
+Classes
+-------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/class.rst
+
+   Problem
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   get_problem
+   list_problems
+   load_kepler
+   make_runaway
+   make_regression_problem
+   lorenz
+   van_der_pol
+   lotka_volterra
+   duffing
+   pendulum
+   narendra_parthasarathy
+
+Constants
+---------
+
+.. autosummary::
+   :toctree: generated/
+
+   PROBLEMS
+   FEYNMAN

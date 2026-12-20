@@ -1,0 +1,12 @@
+﻿eqdisco.knowledge.parse\_unit
+=============================
+
+.. currentmodule:: eqdisco.knowledge
+
+.. autofunction:: parse_unit
+
+.. include:: eqdisco.knowledge.parse_unit.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

@@ -1,0 +1,6 @@
+﻿eqdisco.fitness.COMPLEXITY\_KINDS
+=================================
+
+.. currentmodule:: eqdisco.fitness
+
+.. autodata:: COMPLEXITY_KINDS

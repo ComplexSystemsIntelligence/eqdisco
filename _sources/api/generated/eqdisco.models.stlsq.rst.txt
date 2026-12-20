@@ -1,0 +1,12 @@
+﻿eqdisco.models.stlsq
+====================
+
+.. currentmodule:: eqdisco.models
+
+.. autofunction:: stlsq
+
+.. include:: eqdisco.models.stlsq.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

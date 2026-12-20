@@ -1,0 +1,12 @@
+﻿eqdisco.export.to\_python
+=========================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: to_python
+
+.. include:: eqdisco.export.to_python.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

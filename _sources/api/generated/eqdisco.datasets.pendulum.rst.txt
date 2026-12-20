@@ -1,0 +1,12 @@
+﻿eqdisco.datasets.pendulum
+=========================
+
+.. currentmodule:: eqdisco.datasets
+
+.. autofunction:: pendulum
+
+.. include:: eqdisco.datasets.pendulum.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

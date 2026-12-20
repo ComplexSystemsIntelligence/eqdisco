@@ -1,0 +1,12 @@
+﻿eqdisco.variation.choose\_node
+==============================
+
+.. currentmodule:: eqdisco.variation
+
+.. autofunction:: choose_node
+
+.. include:: eqdisco.variation.choose_node.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>

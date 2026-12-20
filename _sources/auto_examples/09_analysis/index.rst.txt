@@ -1,0 +1,138 @@
+
+
+.. _sphx_glr_auto_examples_09_analysis:
+
+Analysis of models: simplification, validation, uncertainty, structure
+-----------------------------------------------------------------------
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Evolved expressions carry introns and redundant parameters. The simplification pipeline (eqdisco.simplify.simplify) folds constant subtrees, rewrites identities, merges parameters of addition and multiplication chains (a rule-based form of the parameter reduction of de França and Kronberger, 2023), optionally calls SymPy, refits and rounds the coefficients. The function is unchanged except for the final rounding, which is checked against a tolerance on the error.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_32_simplification_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_32_simplification`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Simplification of evolved models</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A discovered equation is a nonlinear regression model and can be checked like one. This example fits the Arrhenius law to noisy rate constants, inspects the residuals (normality, autocorrelation, heteroscedasticity), and computes Wald, profile-likelihood and bootstrap intervals of the parameters (Bates and Watts, 1988) and the prediction band of the model.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_33_validation_uncertainty_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_33_validation_uncertainty`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Validation and uncertainty of a discovered law</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="An explicit formula can be probed exactly. On the Friedman-1 benchmark, 10\sin(\pi x_0x_1)+20(x_2-0.5)^2+10x_3+5x_4 plus five irrelevant inputs, a multi-gene model is identified and analysed: partial dependence curves, derivative-based sensitivities, and variance-based Sobol indices (Saltelli et al., 2010; Jansen, 1999), whose gap between total and first-order index reveals the interaction of x_0 and x_1.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_34_sensitivity_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_34_sensitivity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sensitivity analysis of a discovered model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Which subtrees does the search keep reusing, and which variables does it combine nonlinearly? The frequent subtrees of a final population form a co-occurrence network (~eqdisco.analysis.building_block_network), and the joint occurrence of variables under nonlinear functions a variable interaction network in the spirit of Kronberger et al. (2011). The target is Vladislavleva-7, (x-3)(y-3)+2\sin((x-4)(y-4)).">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_35_building_blocks_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_35_building_blocks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Building blocks and variable interactions</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The models of a Pareto front, of an ensemble or of repeated runs often compute nearly the same function in different forms. Grouping them by their predictions (~eqdisco.analysis.model_families) shows how many genuinely different explanations remain. With noisy data from Nguyen-5, \sin(x^2)\cos x-1, on a narrow range, several families fit equally well inside the data but differ outside -- a warning against over-interpreting one of them.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_36_model_families_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_36_model_families`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Model families: how many different models do the data support? (new in eqdisco)</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Refitting the search on bootstrap samples of the data (Breiman, 1996) shows which parts of the model the data really support. SymbolicEnsemble aggregates the members&#x27; predictions, reports their spread -- largest where the data are sparse -- and counts how often each variable and building block appears.">
+
+.. only:: html
+
+  .. image:: /auto_examples/09_analysis/images/thumb/sphx_glr_plot_37_ensemble_thumb.png
+    :alt:
+
+  :doc:`/auto_examples/09_analysis/plot_37_ensemble`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Bootstrap ensembles: model uncertainty and stable structure</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /auto_examples/09_analysis/plot_32_simplification
+   /auto_examples/09_analysis/plot_33_validation_uncertainty
+   /auto_examples/09_analysis/plot_34_sensitivity
+   /auto_examples/09_analysis/plot_35_building_blocks
+   /auto_examples/09_analysis/plot_36_model_families
+   /auto_examples/09_analysis/plot_37_ensemble
+

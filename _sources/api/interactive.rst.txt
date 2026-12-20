@@ -1,0 +1,20 @@
+Interactive figures
+===================
+
+.. currentmodule:: eqdisco.interactive
+
+.. automodule:: eqdisco.interactive
+   :no-members:
+
+Plotly Pareto fronts, response surfaces and convergence plots.
+
+Functions
+---------
+
+.. autosummary::
+   :toctree: generated/
+   :template: autosummary/function.rst
+
+   pareto_figure
+   response_surface
+   convergence_figure

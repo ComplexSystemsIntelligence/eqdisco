@@ -1,0 +1,12 @@
+﻿eqdisco.export.to\_julia
+========================
+
+.. currentmodule:: eqdisco.export
+
+.. autofunction:: to_julia
+
+.. include:: eqdisco.export.to_julia.examples
+
+.. raw:: html
+
+    <div class="clearer"></div>
