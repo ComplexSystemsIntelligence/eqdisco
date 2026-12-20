@@ -7,7 +7,7 @@ chapter of the book lists them.
 
    J. Abonyi, *eqdisco: equation discovery, symbolic regression and genetic
    programming in Python*, version 1.0, 2026,
-   `doi:10.5281/zenodo.24646548 <https://doi.org/10.5281/zenodo.24646548>`__.
+   `doi:10.5281/zenodo.24646547 <https://doi.org/10.5281/zenodo.24646547>`__.
 
 This DOI identifies version 1.0; `doi:10.5281/zenodo.24646547 <https://doi.org/10.5281/zenodo.24646547>`__ always
 resolves to the latest version.

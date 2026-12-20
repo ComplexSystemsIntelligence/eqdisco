@@ -4,7 +4,7 @@ type: software
 title: "eqdisco: equation discovery, symbolic regression and genetic programming in Python"
 version: "1.0"
 date-released: 2026-11-29
-doi: 10.5281/zenodo.24646548
+doi: 10.5281/zenodo.24646547
 license: MIT
 identifiers:
   - type: doi

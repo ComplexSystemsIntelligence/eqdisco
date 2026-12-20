@@ -7,7 +7,7 @@
 [![book](https://img.shields.io/badge/book-PDF%20%C2%B7%20EPUB%20%C2%B7%20web-D55E00)](https://complexsystemsintelligence.github.io/eqdisco/book.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ComplexSystemsIntelligence/eqdisco/blob/main/LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/eqdisco.svg)](https://pypi.org/project/eqdisco/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646548.svg)](https://doi.org/10.5281/zenodo.24646548)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646547.svg)](https://doi.org/10.5281/zenodo.24646547)
 
 **eqdisco** searches the space of mathematical expressions for equations that
 explain data, and then helps to understand, check and deploy what it found. It
@@ -21,6 +21,8 @@ optimization and multi-objective selection, multi-gene GP, sparse regression
 (SINDy, FFX), exhaustive and Bayesian search, grammar-based cross-entropy search,
 and LLM-proposed expressions — and adds tools for domain knowledge, model
 analysis and MLOps. All estimators follow the scikit-learn API.
+
+How does eqdisco compare with other packages for equation discovery and symbolic regression? See [choosing a package](https://complexsystemsintelligence.github.io/eqdisco/choosing.html).
 
 | Module | Contents |
 |---|---|
@@ -82,7 +84,7 @@ print(eq.export.to_c(sr.equation_))                       # deployable code
 
 Please cite the toolbox and the original publications of the methods you use (see `CITATION.cff`). The DOI below identifies version 1.0; [10.5281/zenodo.24646547](https://doi.org/10.5281/zenodo.24646547) always resolves to the latest version.
 
-> J. Abonyi, *eqdisco: equation discovery, symbolic regression and genetic programming in Python*, version 1.0, 2026, doi:[10.5281/zenodo.24646548](https://doi.org/10.5281/zenodo.24646548).
+> J. Abonyi, *eqdisco: equation discovery, symbolic regression and genetic programming in Python*, version 1.0, 2026, doi:[10.5281/zenodo.24646547](https://doi.org/10.5281/zenodo.24646547).
 >
 > J. Madár, J. Abonyi, F. Szeifert, Genetic programming for the identification of nonlinear input–output models, *Industrial & Engineering Chemistry Research* 44(9) (2005) 3178–3186, doi:10.1021/ie049626e.
 

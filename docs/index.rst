@@ -105,6 +105,7 @@ Quick start
    auto_examples/index
    api/index
    book
+   choosing
    migration
    citing
    changelog

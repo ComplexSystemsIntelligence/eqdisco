@@ -57,6 +57,10 @@ Repository = "https://github.com/ComplexSystemsIntelligence/eqdisco"
 Issues = "https://github.com/ComplexSystemsIntelligence/eqdisco/issues"
 Changelog = "https://github.com/ComplexSystemsIntelligence/eqdisco/blob/main/CHANGELOG.md"
 "Book (PDF)" = "https://complexsystemsintelligence.github.io/eqdisco/eqdisco-book.pdf"
+"Book (online)" = "https://complexsystemsintelligence.github.io/eqdisco/book/"
+Citation = "https://complexsystemsintelligence.github.io/eqdisco/citing.html"
+DOI = "https://doi.org/10.5281/zenodo.24646547"
+"Choosing a package" = "https://complexsystemsintelligence.github.io/eqdisco/choosing.html"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/eqdisco"]
